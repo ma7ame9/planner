@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="2.1.4">
+<html lang="ar" dir="rtl" data-version="2.2.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -103,8 +103,31 @@
   .wadd{border:1px dashed var(--line);background:transparent;color:var(--dim);border-radius:9px;padding:8px;font-size:12px;font-weight:700;cursor:pointer;min-height:38px}
 
   /* day */
-  .daybar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap}
-  .daybar .ttl{font-size:15px;font-weight:800}
+  .daybar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:nowrap}
+  .daybar .ttl{font-size:15px;font-weight:800;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .daybar .btn{flex:0 0 auto}
+  /* day: four evening slots */
+  .dcards{display:flex;flex-direction:column;gap:10px}
+  .dcard{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);overflow:hidden}
+  .dcard.now{border-color:rgba(13,148,136,.45);box-shadow:0 0 0 2px rgba(13,148,136,.12)}
+  .dhead{display:flex;align-items:center;gap:9px;padding:10px 14px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#f5faf9,#fff)}
+  .dtime{font-size:14px;font-weight:800;color:var(--acc2)}
+  .dcount{font-size:12px;font-weight:700;color:var(--dim)}
+  .dadd{margin-inline-start:auto;width:34px;height:34px;border:0;border-radius:11px;background:#eaf3f2;color:var(--acc2);
+    font-size:18px;font-weight:800;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  .dbody{padding:10px 12px;display:flex;flex-direction:column;gap:7px;min-height:62px}
+  .dempty{color:#bcc4cc;font-size:13px;padding:4px 2px}
+  /* week: compact slot rows */
+  .wslots{display:flex;flex-direction:column;gap:4px;margin:2px 0 4px}
+  .wsrow{display:flex;align-items:center;gap:5px;min-height:24px}
+  .wsl{flex:0 0 32px;text-align:center;font-size:10.5px;font-weight:800;color:var(--dim);background:#f0f4f6;border-radius:6px;padding:2px 0}
+  .wst{flex:1;min-width:0;font:inherit;font-size:11.5px;font-weight:700;color:var(--tx);text-align:right;background:#fff;
+    border:0;border-inline-start:3px solid #999;border-radius:6px;padding:3px 6px;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;cursor:pointer}
+  .wst.done{opacity:.6}
+  .wst .wsm{color:var(--acc2);font-weight:800}
+  .wse{flex:1;font-size:11px;color:#c4ccd3;padding:3px 6px}
   .untimed{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
   .timed{display:grid;grid-template-columns:54px 1fr;gap:0;position:relative}
   .hours{position:relative}
@@ -181,6 +204,9 @@
     .period{font-size:14px;min-height:0;flex:0 1 auto}
     .iconbtn{width:44px;height:44px}
     .btn{height:44px;padding:0 12px;font-size:13.5px}
+    .daybar{gap:6px}
+    .daybar .ttl{font-size:14px}
+    .daybar .btn{padding:0 10px;font-size:12.5px}
     .mhead div{font-size:10.5px}
     .wgrid{grid-template-columns:1fr;gap:10px}
     .wblocks{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -226,9 +252,23 @@
     .wtask{font-size:7pt;padding:1mm;border-radius:1mm;border-inline-start-width:2.5pt;line-height:1.35}
     .wtask .t{font-size:6.3pt}
     .wadd{display:none !important}
-    /* day */
+    /* day: four slots, one A4 page */
     .daybar{margin:0 0 2mm}
     .daybar .ttl{font-size:10pt}
+    .dcards{gap:2.5mm}
+    .dcard{border:.6pt solid #cfd3cd !important;border-radius:2mm !important;box-shadow:none !important;
+      min-height:50mm;break-inside:avoid}
+    .dhead{padding:1.6mm 2mm !important;background:#f4f8f7 !important;border-bottom:.5pt solid #cfd3cd !important}
+    .dtime{font-size:9.5pt !important}
+    .dcount{font-size:7pt !important}
+    .dadd{display:none !important}
+    .dbody{padding:1.6mm 2mm !important;gap:1.2mm !important;min-height:0 !important}
+    .dempty{font-size:7pt !important}
+    .wslots{gap:.5mm !important;margin:0 0 .6mm !important}
+    .wsrow{min-height:0 !important;height:4.4mm !important;gap:.6mm !important}
+    .wsl{flex:0 0 10mm !important;font-size:6.2pt !important;background:#f0f4f6 !important;border-radius:1mm !important;padding:0 !important}
+    .wst{font-size:6.6pt !important;padding:.3mm .7mm !important;border-inline-start-width:1.6pt !important;border-radius:1mm !important;background:#fff !important}
+    .wse{font-size:6.4pt !important;padding:.3mm .7mm !important}
     .untimed{gap:1mm;margin-bottom:2mm}
     .timed{grid-template-columns:12mm 1fr}
     .hour,.slotrow{height:11.2mm !important}
@@ -414,6 +454,8 @@ function load(){
     if (SUBJECT_IDS.indexOf(t.subjectId) >= 0) return;
     t.subjectId = OLD_SUBJECT_MAP[t.subjectId] || '';
   });
+  /* older tasks had no time or a time outside the evening: move them quietly into the four slots */
+  s.tasks.forEach(t => { if (snapSlot(t.start) !== t.start) t.start = snapSlot(t.start); });
   s.view = (s.view === 'week' || s.view === 'day') ? s.view : 'month';
   s.cursor = /^\d{4}-\d{2}-\d{2}$/.test(s.cursor || '') ? s.cursor : todayYmd();
   s.filter = Array.isArray(s.filter) ? s.filter.filter(x => SUBJECT_IDS.indexOf(x) >= 0) : [];
@@ -556,39 +598,68 @@ function weekView(ws){
   let h = '<div class="wgrid">';
   for (let i = 0; i < 7; i++){
     const d = addDays(ws, i), ds = ymd(d), list = tasksOn(ds);
+    const by = [[],[],[],[]];
+    list.forEach(t => by[slotIdx(t)].push(t));
+    let rows = '';
+    SLOTS.forEach((sl, si) => {
+      const arr = by[si], first = arr[0];
+      rows += '<div class="wsrow">' +
+        '<span class="wsl">' + sl.short + '</span>' +
+        (first
+          ? '<button class="wst' + (first.done ? ' done' : '') + '" data-task="' + esc(first.id) + '" style="border-inline-start-color:' + esc(colorOf(first.subjectId)) + '">' +
+              esc(cut(first.title, 22)) + (arr.length > 1 ? ' <span class="wsm">+' + (arr.length - 1) + '</span>' : '') + '</button>'
+          : '<span class="wse">—</span>') +
+        '</div>';
+    });
     h += '<div class="wcol' + (ds === today ? ' today' : '') + '">' +
       '<div class="whead"><span>' + WEEK[i] + '</span><span class="dt">' + d.getDate() + ' ' + MONTHS[d.getMonth()] + '</span></div>' +
-      list.map(t => '<button class="wtask' + (t.done ? ' done' : '') + '" data-task="' + esc(t.id) + '" style="border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .10) + '">' +
-        esc(cut(t.title, 44)) + '<span class="t">' + (t.start ? esc(t.start) : 'من غير وقت') + ' · ' + esc(nameOf(t.subjectId)) + '</span></button>').join('') +
+      '<div class="wslots">' + rows + '</div>' +
       '<button class="wadd" data-add="' + ds + '">＋ ضيف</button></div>';
   }
   return h + '</div>';
 }
 
-const DAY_START = 6, DAY_END = 24;
+/* the day is four evening slots: 5–6, 6–7, 7–8, 8–9 مساءً */
+const SLOT_HOURS = [17,18,19,20];
+const SLOT_FIRST = 17*60, SLOT_LAST = 21*60;
+const SLOTS = [
+  {h:17, label:'5:00 – 6:00 م', short:'5-6'},
+  {h:18, label:'6:00 – 7:00 م', short:'6-7'},
+  {h:19, label:'7:00 – 8:00 م', short:'7-8'},
+  {h:20, label:'8:00 – 9:00 م', short:'8-9'}
+];
+function slotIdx(t){
+  const m = toMins(t && t.start);
+  if (!t || !t.start) return 0;
+  return Math.max(0, Math.min(3, Math.floor((m - SLOT_FIRST) / 60)));
+}
+function snapSlot(v){
+  const m = toMins(v);
+  if (!v || m < SLOT_FIRST) return '17:00';
+  if (m >= SLOT_LAST) return '20:00';
+  return String(17 + Math.floor((m - SLOT_FIRST) / 60)).padStart(2,'0') + ':00';
+}
 function dayView(cur){
   const ds = ymd(cur), list = tasksOn(ds);
-  const timed = list.filter(t => t.start);
-  const untimed = list.filter(t => !t.start);
+  const by = [[],[],[],[]];
+  list.forEach(t => by[slotIdx(t)].push(t));
+  const now = new Date();
+  const nowSlot = (ds === todayYmd()) ? Math.floor((now.getHours()*60 + now.getMinutes() - SLOT_FIRST) / 60) : -1;
   let h = '<div class="daybar noprint"><div class="ttl">' + WEEK[(cur.getDay()+1)%7] + ' · ' + cur.getDate() + ' ' + MONTHS[cur.getMonth()] + '</div>' +
     '<button class="btn pri" data-add="' + ds + '">＋ ضيف مهمة</button></div>';
-  h += '<div class="untimed">' + (untimed.length ? untimed.map(t =>
-    '<button class="wtask' + (t.done ? ' done' : '') + '" data-task="' + esc(t.id) + '" style="border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .10) + '">' +
-    esc(cut(t.title, 52)) + '<span class="t">' + esc(nameOf(t.subjectId)) + ' · من غير وقت</span></button>').join('')
-    : '<div class="hint noprint">مفيش مهام من غير وقت.</div>') + '</div>';
-  h += '<div class="timed"><div class="hours">';
-  for (let hh = DAY_START; hh < DAY_END; hh++) h += '<div class="hour">' + String(hh).padStart(2,'0') + ':00</div>';
-  h += '</div><div class="slots">';
-  for (let hh = DAY_START; hh < DAY_END; hh++) h += '<div class="slotrow" data-slot="' + hh + '" data-slot-date="' + ds + '"></div>';
-  timed.forEach(t => {
-    const start = Math.max(DAY_START*60, Math.min(DAY_END*60, toMins(t.start)));
-    const dur = Math.max(30, Number(t.dur) || 60);
-    const top = (start - DAY_START*60) / 60 * 52;
-    const height = Math.min(dur, (DAY_END*60 - start)) / 60 * 52 - 3;
-    h += '<div class="blk' + (t.done ? ' done' : '') + '" data-task="' + esc(t.id) + '" style="top:' + top + 'px;height:' + Math.max(26, height) + 'px;border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .13) + '">' +
-      esc(cut(t.title, 46)) + '<span class="t">' + esc(t.start) + ' · ' + dur + ' دقيقة · ' + esc(nameOf(t.subjectId)) + '</span></div>';
+  h += '<div class="dcards">';
+  SLOTS.forEach((sl, i) => {
+    const arr = by[i];
+    h += '<div class="dcard' + (i === nowSlot ? ' now' : '') + '">' +
+      '<div class="dhead"><span class="dtime">' + sl.label + '</span>' +
+        '<span class="dcount">' + (arr.length ? arr.length + ' مهمة' : 'فاضي') + '</span>' +
+        '<button class="dadd noprint" data-slot="' + sl.h + '" data-slot-date="' + ds + '" aria-label="ضيف مهمة في ' + sl.label + '">＋</button></div>' +
+      '<div class="dbody">' + (arr.length
+        ? arr.map(t => '<button class="wtask' + (t.done ? ' done' : '') + '" data-task="' + esc(t.id) + '" style="border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .10) + '">' +
+            esc(cut(t.title, 46)) + '<span class="t">' + esc(nameOf(t.subjectId)) + '</span></button>').join('')
+        : '<div class="dempty">—</div>') + '</div></div>';
   });
-  h += '</div></div>';
+  h += '</div>';
   return h;
 }
 
@@ -773,7 +844,7 @@ function saveTask(id){
   const title = (document.getElementById('f-title').value || '').trim();
   if (!title) { toast('اكتب اسم المهمة'); return; }
   const date = document.getElementById('f-date').value || todayYmd();
-  const start = document.getElementById('f-start').value || '';
+  const start = snapSlot(document.getElementById('f-start').value || '');
   const dur = Number(document.getElementById('f-dur').value) || 60;
   const subjectId = document.getElementById('f-sub').value || state.subjects[0].id;
   const doneEl = document.getElementById('f-done');
