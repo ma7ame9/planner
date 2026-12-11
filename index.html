@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="2.1.2">
+<html lang="ar" dir="rtl" data-version="2.1.4">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -35,7 +35,8 @@
   .seg{display:flex;background:#e6ebef;border-radius:14px;padding:3px;gap:2px}
   .seg button{border:0;background:transparent;padding:9px 15px;border-radius:11px;font-size:14px;font-weight:700;color:var(--dim);min-height:40px;cursor:pointer;transition:color .15s}
   .seg button.on{background:var(--card);color:var(--acc2);box-shadow:var(--shadow-sm)}
-  .navrow{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .navrow{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:nowrap}
+  .navspace{flex:1 1 auto;min-width:6px}
   .iconbtn{width:var(--tap);height:var(--tap);border-radius:14px;border:1px solid transparent;background:var(--card);
     font-size:18px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:var(--tx);
     box-shadow:var(--shadow-sm)}
@@ -44,7 +45,9 @@
   .btn.pri{background:linear-gradient(180deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;box-shadow:0 6px 16px -8px rgba(13,148,136,.9)}
   .btn.ghost{background:rgba(255,255,255,.6);box-shadow:none}
   .btn.danger{color:var(--danger);background:#fdf3f2;box-shadow:none}
-  .period{font-size:15px;font-weight:800;color:var(--tx);min-height:24px}
+  .period{font-size:15px;font-weight:800;color:var(--tx);min-height:24px;min-width:0;flex:0 1 auto;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wday,.cell{scroll-margin-top:120px}
 
   /* ---------- subject filter ---------- */
   .filters{display:flex;flex-wrap:wrap;gap:7px;padding:10px 0 6px}
@@ -153,8 +156,19 @@
   /* ---------- phone ---------- */
   @media (max-width:720px){
     .app{padding:10px 12px 0}
-    .fchip{padding:7px 10px;font-size:12.5px;min-height:36px;gap:5px}
-    .filters{gap:6px;padding:8px 0 4px}
+    body{padding-bottom:106px}
+    .fchip{padding:7px 8px;font-size:11.8px;min-height:34px;gap:0;letter-spacing:0}
+    .fchip .dot{display:none}
+    .top .fchip{background:color-mix(in srgb,var(--c,#0d9488) 11%,#fff);
+      border:1px solid color-mix(in srgb,var(--c,#0d9488) 30%,#fff)}
+    .top .fchip.off{background:color-mix(in srgb,var(--c,#0d9488) 5%,#fff);border-color:#e4e9ee;opacity:.9}
+    .top .fchip.all{padding:7px 11px;background:linear-gradient(180deg,var(--acc),var(--acc2));border-color:transparent;color:#fff}
+    .top .fchip.all.off{background:var(--card);border-color:#e4e9ee;color:var(--dim)}
+    .filters{gap:5px;padding:8px 0 4px;flex-wrap:nowrap;overflow:hidden}
+    .filters .fchip{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+    .top .modeseg{margin:10px 0 2px;gap:6px;flex-wrap:nowrap;width:100%}
+    .top .modeseg button{flex:1 1 0;justify-content:center;text-align:center;padding:7px 6px;min-width:0}
+    .wday,.cell{scroll-margin-top:230px}
     h1{font-size:17px}
     .seg button{padding:8px 11px;font-size:13.5px}
     .cell{min-height:62px;padding:4px;border-radius:9px}
@@ -163,8 +177,8 @@
     .chip{font-size:10.5px;padding:3px 4px;border-inline-start-width:3px}
     .deskonly{display:none !important}
     #more{display:inline-flex}
-    .navrow{gap:6px}
-    .period{flex-basis:100%;order:9;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0}
+    .navrow{gap:6px;flex-wrap:nowrap}
+    .period{font-size:14px;min-height:0;flex:0 1 auto}
     .iconbtn{width:44px;height:44px}
     .btn{height:44px;padding:0 12px;font-size:13.5px}
     .mhead div{font-size:10.5px}
@@ -332,10 +346,11 @@
       </div>
     </div>
     <div class="navrow">
+      <div class="period" id="period"></div>
+      <button class="btn ghost" id="today">النهارده</button>
       <button class="iconbtn" id="prev" aria-label="السابق">‹</button>
       <button class="iconbtn" id="next" aria-label="التالي">›</button>
-      <button class="btn ghost" id="today">النهارده</button>
-      <div class="period grow" id="period"></div>
+      <div class="grow navspace"></div>
       <button class="btn deskonly" id="subjects">المواد</button>
       <button class="btn deskonly" id="print">طباعة</button>
       <button class="btn ghost deskonly" id="export">تصدير</button>
@@ -494,7 +509,7 @@ function renderFilters(){
   let h = '<button class="fchip all' + (state.filter.length ? '' : ' on') + '" data-filter="__all">الكل</button>';
   state.subjects.forEach(s => {
     const on = state.filter.indexOf(s.id) >= 0;
-    h += '<button class="fchip' + (on ? '' : ' off') + '" data-filter="' + esc(s.id) + '"><span class="dot" style="background:' + esc(s.color) + '"></span>' + esc(s.name) + '</button>';
+    h += '<button class="fchip' + (on ? '' : ' off') + '" data-filter="' + esc(s.id) + '" style="--c:' + esc(s.color) + '"><span class="dot" style="background:' + esc(s.color) + '"></span>' + esc(s.name) + '</button>';
   });
   f.innerHTML = h;
 }
