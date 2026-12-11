@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="2.1.0">
+<html lang="ar" dir="rtl" data-version="2.1.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -239,6 +239,10 @@
     .wkbhead{margin-bottom:.4mm !important;font-size:6.6pt !important}
     .wkdays{display:block !important;height:auto !important}
     .wday{display:flex !important;align-items:center !important;height:4mm !important;max-height:4mm !important;overflow:hidden !important;margin:0 !important}
+    .tdbadge{display:none !important}
+    .wday.today{background:#e7f5f2 !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+    .wday.today .dn{color:#0d9488 !important;font-weight:900 !important}
+    .wday.today.before{opacity:1 !important}
     .wkblocks{gap:1mm !important}
     .wblocks{gap:2mm !important}
     .goalrow input{font-size:8.5pt !important;min-height:0 !important;padding:.5mm 0 !important;border-bottom:.6pt dashed #b9bdb7 !important}
@@ -272,6 +276,9 @@
   .wday{display:flex;align-items:center;gap:8px;width:100%;text-align:right;background:transparent;border:0;border-radius:11px;padding:7px 6px;cursor:pointer;font:inherit;min-height:42px;transition:background .12s}
   .wday:hover{background:#f3f8f8}
   .wday.today{background:linear-gradient(90deg,rgba(13,148,136,.10),rgba(13,148,136,.03))}
+  .wday.today{box-shadow:inset 0 0 0 1.5px rgba(13,148,136,.30)}
+  .wday.today.before{opacity:1}
+  .tdbadge{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#0f766e;background:#e3f4f1;border-radius:999px;padding:2px 7px;margin-inline-start:2px;white-space:nowrap}
   .wday.before{opacity:.5}
   .wday.before .dn{color:#94a3b8}
   .wday .dn{font-size:12.5px;font-weight:800;color:var(--dim);flex:0 0 76px;white-space:nowrap}
@@ -632,6 +639,7 @@ function paperMonthView(cur){
       count += list.length;
       days += '<button class="wday' + (ds === today ? ' today' : '') + (beforePlan(ds) ? ' before' : '') + '" data-day="' + ds + '">' +
         '<span class="dn">' + WEEK[(d.getDay()+1)%7] + ' ' + day + '</span>' +
+        (ds === today ? '<span class="tdbadge">النهارده</span>' : '') +
         '<span class="dchips">' + (list.length
           ? list.slice(0, 3).map(t => '<span class="dchip" style="border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .12) + '">' + esc(cut(t.title, 24)) + '</span>').join('') + (list.length > 3 ? '<span class="dchip">+' + (list.length - 3) + '</span>' : '')
           : '<span class="dnone">—</span>') + '</span></button>';
