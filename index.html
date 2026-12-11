@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="2.1.1">
+<html lang="ar" dir="rtl" data-version="2.1.2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -480,7 +480,8 @@ function render(){
   if (!window.__scrolledToToday) {
     window.__scrolledToToday = 1;
     const t = document.querySelector('.wday.today, .cell.today');
-    if (t && t.scrollIntoView) setTimeout(() => { try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { t.scrollIntoView(); } }, 120);
+    const showNote = !!(state.planStart && todayYmd() < state.planStart);
+    if (t && t.scrollIntoView && !showNote) setTimeout(() => { try { t.scrollIntoView({ block: 'center' }); } catch (e) {} }, 60);
   }
   syncHash();
   const pt = document.getElementById('printhead');
