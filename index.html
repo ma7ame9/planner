@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="2.2.0">
+<html lang="ar" dir="rtl" data-version="2.2.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -201,7 +201,8 @@
     .deskonly{display:none !important}
     #more{display:inline-flex}
     .navrow{gap:6px;flex-wrap:nowrap}
-    .period{font-size:14px;min-height:0;flex:0 1 auto}
+    .period{font-size:13.5px;min-height:0;flex:1 1 auto}
+    .navspace{flex:0 0 auto;min-width:0}
     .iconbtn{width:44px;height:44px}
     .btn{height:44px;padding:0 12px;font-size:13.5px}
     .daybar{gap:6px}
@@ -517,14 +518,16 @@ function render(){
   else if (state.view === 'week') {
     if (state.mode.week === 'days') {
       const ws = weekStart(cur), we = addDays(ws, 6);
-      document.getElementById('period').textContent = ws.getDate() + ' ' + MONTHS[ws.getMonth()] + ' — ' + we.getDate() + ' ' + MONTHS[we.getMonth()];
+      document.getElementById('period').textContent = (ws.getMonth() === we.getMonth())
+        ? ws.getDate() + ' – ' + we.getDate() + ' ' + MONTHS[we.getMonth()]
+        : ws.getDate() + ' ' + MONTHS[ws.getMonth()] + ' – ' + we.getDate() + ' ' + MONTHS[we.getMonth()];
       v.innerHTML = weekView(ws);
     } else {
       document.getElementById('period').textContent = 'أهداف ' + MONTHS[cur.getMonth()] + ' ' + cur.getFullYear();
       v.innerHTML = paperWeekGoalsView(cur);
     }
   } else {
-    document.getElementById('period').textContent = WEEK[(cur.getDay()+1)%7] + ' · ' + cur.getDate() + ' ' + MONTHS[cur.getMonth()] + ' ' + cur.getFullYear();
+    document.getElementById('period').textContent = WEEK[(cur.getDay()+1)%7] + ' ' + cur.getDate() + ' ' + MONTHS[cur.getMonth()];
     v.innerHTML = dayView(cur);
   }
   const note = document.getElementById('startnote');
