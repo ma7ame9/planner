@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="2.2.1">
+<html lang="ar" dir="rtl" data-version="2.4.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -106,18 +106,20 @@
   .daybar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:nowrap}
   .daybar .ttl{font-size:15px;font-weight:800;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .daybar .btn{flex:0 0 auto}
-  /* day: four evening slots */
-  .dcards{display:flex;flex-direction:column;gap:10px}
-  .dcard{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);overflow:hidden}
-  .dcard.now{border-color:rgba(13,148,136,.45);box-shadow:0 0 0 2px rgba(13,148,136,.12)}
-  .dhead{display:flex;align-items:center;gap:9px;padding:10px 14px;border-bottom:1px solid var(--line);
-    background:linear-gradient(180deg,#f5faf9,#fff)}
-  .dtime{font-size:14px;font-weight:800;color:var(--acc2)}
-  .dcount{font-size:12px;font-weight:700;color:var(--dim)}
-  .dadd{margin-inline-start:auto;width:34px;height:34px;border:0;border-radius:11px;background:#eaf3f2;color:var(--acc2);
-    font-size:18px;font-weight:800;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-  .dbody{padding:10px 12px;display:flex;flex-direction:column;gap:7px;min-height:62px}
-  .dempty{color:#bcc4cc;font-size:13px;padding:4px 2px}
+  /* day: one plain list of tasks, each with its own من – لـ */
+  .dlist{display:flex;flex-direction:column;gap:8px}
+  .trow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;
+    border:0;border-inline-start:5px solid #999;border-radius:12px;padding:11px 12px;text-align:right;
+    font:inherit;cursor:pointer;background:#eef2f0;box-shadow:var(--shadow-sm)}
+  .trow .ttime{font-size:12.5px;font-weight:800;color:var(--acc2);white-space:nowrap;min-width:104px}
+  .trow .ttl{font-size:14px;font-weight:800;color:var(--tx);line-height:1.5;min-width:0;overflow-wrap:anywhere}
+  .trow .tsub{font-size:11px;font-weight:800;opacity:.85;white-space:nowrap}
+  .trow.done .ttl{text-decoration:line-through;opacity:.55}
+  .dunt{margin-top:14px}
+  .dunt .dh{font-size:12px;font-weight:800;color:var(--dim);margin:0 4px 6px}
+  .dblank{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:26px 16px;text-align:center}
+  .dblank .db1{font-size:15px;font-weight:800;color:var(--tx)}
+  .dblank .db2{font-size:12.5px;color:var(--dim);margin-top:6px}
   /* week: compact slot rows */
   .wslots{display:flex;flex-direction:column;gap:4px;margin:2px 0 4px}
   .wsrow{display:flex;align-items:center;gap:5px;min-height:24px}
@@ -128,6 +130,10 @@
   .wst.done{opacity:.6}
   .wst .wsm{color:var(--acc2);font-weight:800}
   .wse{flex:1;font-size:11px;color:#c4ccd3;padding:3px 6px}
+  .wst .wt{font-size:10.5px;font-weight:800;color:var(--acc2);margin-inline-end:5px}
+  .wsum{font-size:10.5px;font-weight:800;color:var(--dim);background:#f4f8f7;border-radius:6px;padding:2px 6px;text-align:center}
+  .wsum.none{background:#f7f8f9;color:#b3bcc4}
+  .wmore{font-size:10px;font-weight:800;color:var(--acc2);padding:1px 4px}
   .untimed{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
   .timed{display:grid;grid-template-columns:54px 1fr;gap:0;position:relative}
   .hours{position:relative}
@@ -244,6 +250,8 @@
     /* at 6.8pt a strike line runs through the Arabic glyphs and smears them; mark done with a tick instead */
     .chip.done,.wtask.done,.blk.done{text-decoration:none !important;opacity:.62}
     .chip.done::before,.wtask.done::before,.blk.done::before{content:"\2713  ";color:#1f9d8b;font-weight:800}
+    .trow.done .ttl{text-decoration:none !important;opacity:.62}
+    .trow.done .ttl::before{content:"\2713  ";color:#1f9d8b;font-weight:800}
     .more{font-size:6pt}
     /* week */
     .wgrid{gap:1.5mm}
@@ -253,18 +261,23 @@
     .wtask{font-size:7pt;padding:1mm;border-radius:1mm;border-inline-start-width:2.5pt;line-height:1.35}
     .wtask .t{font-size:6.3pt}
     .wadd{display:none !important}
-    /* day: four slots, one A4 page */
+    /* day: plain list — one A4 page when it fits, a row never splits across pages */
     .daybar{margin:0 0 2mm}
     .daybar .ttl{font-size:10pt}
-    .dcards{gap:2.5mm}
-    .dcard{border:.6pt solid #cfd3cd !important;border-radius:2mm !important;box-shadow:none !important;
-      min-height:50mm;break-inside:avoid}
-    .dhead{padding:1.6mm 2mm !important;background:#f4f8f7 !important;border-bottom:.5pt solid #cfd3cd !important}
-    .dtime{font-size:9.5pt !important}
-    .dcount{font-size:7pt !important}
-    .dadd{display:none !important}
-    .dbody{padding:1.6mm 2mm !important;gap:1.2mm !important;min-height:0 !important}
-    .dempty{font-size:7pt !important}
+    .dlist{gap:1.3mm}
+    .trow{grid-template-columns:27mm 1fr 24mm !important;gap:2mm !important;padding:1.3mm 2mm !important;
+      border-radius:1.5mm !important;border-inline-start-width:2.5pt !important;box-shadow:none !important;
+      break-inside:avoid;page-break-inside:avoid}
+    .trow .ttime{font-size:8pt !important;min-width:0 !important}
+    .trow .ttl{font-size:8.6pt !important;line-height:1.35 !important}
+    .trow .tsub{font-size:6.6pt !important}
+    .dunt{margin-top:3mm !important}
+    .dunt .dh{font-size:7pt !important;margin:0 0 1mm !important}
+    .dblank{border:0 !important;padding:0 !important;text-align:right !important}
+    .dblank .db1{font-size:8pt !important}
+    .dblank .db2{display:none !important}
+    .wsum{font-size:6.2pt !important;padding:.2mm 1mm !important}
+    .wmore{font-size:5.8pt !important;padding:0 !important}
     .wslots{gap:.5mm !important;margin:0 0 .6mm !important}
     .wsrow{min-height:0 !important;height:4.4mm !important;gap:.6mm !important}
     .wsl{flex:0 0 10mm !important;font-size:6.2pt !important;background:#f0f4f6 !important;border-radius:1mm !important;padding:0 !important}
@@ -455,8 +468,18 @@ function load(){
     if (SUBJECT_IDS.indexOf(t.subjectId) >= 0) return;
     t.subjectId = OLD_SUBJECT_MAP[t.subjectId] || '';
   });
-  /* older tasks had no time or a time outside the evening: move them quietly into the four slots */
-  s.tasks.forEach(t => { if (snapSlot(t.start) !== t.start) t.start = snapSlot(t.start); });
+  /* a task keeps whatever time it had: start stays, and a task that only recorded a start
+     keeps that start and gets the end its old duration implies. untimed stays untimed. */
+  s.tasks.forEach(t => {
+    t.start = /^\d{1,2}:\d{2}$/.test(String(t.start || '')) ? t.start : '';
+    t.end = /^\d{1,2}:\d{2}$/.test(String(t.end || '')) ? t.end : '';
+    if (t.start && !t.end) {
+      const d = Number(t.dur);
+      t.end = d > 0 ? hhmm(Math.min(toMins(t.start) + d, 23*60 + 59)) : '';
+    }
+    if (t.start && t.end && toMins(t.end) <= toMins(t.start)) t.end = '';
+    if (!t.start) t.end = '';
+  });
   s.view = (s.view === 'week' || s.view === 'day') ? s.view : 'month';
   s.cursor = /^\d{4}-\d{2}-\d{2}$/.test(s.cursor || '') ? s.cursor : todayYmd();
   s.filter = Array.isArray(s.filter) ? s.filter.filter(x => SUBJECT_IDS.indexOf(x) >= 0) : [];
@@ -593,7 +616,7 @@ function cut(str, n){
 }
 function chipHtml(t){
   return '<button class="chip' + (t.done ? ' done' : '') + '" data-task="' + esc(t.id) + '" style="border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .10) + '">' +
-    (t.start ? '<span class="t">' + esc(t.start) + '</span>' : '') + '<span class="ti">' + esc(cut(t.title, 18)) + '</span></button>';
+    (t.start ? '<span class="t">' + esc(timeShort(t)) + '</span>' : '') + '<span class="ti">' + esc(cut(t.title, 18)) + '</span></button>';
 }
 
 function weekView(ws){
@@ -601,68 +624,64 @@ function weekView(ws){
   let h = '<div class="wgrid">';
   for (let i = 0; i < 7; i++){
     const d = addDays(ws, i), ds = ymd(d), list = tasksOn(ds);
-    const by = [[],[],[],[]];
-    list.forEach(t => by[slotIdx(t)].push(t));
-    let rows = '';
-    SLOTS.forEach((sl, si) => {
-      const arr = by[si], first = arr[0];
-      rows += '<div class="wsrow">' +
-        '<span class="wsl">' + sl.short + '</span>' +
-        (first
-          ? '<button class="wst' + (first.done ? ' done' : '') + '" data-task="' + esc(first.id) + '" style="border-inline-start-color:' + esc(colorOf(first.subjectId)) + '">' +
-              esc(cut(first.title, 22)) + (arr.length > 1 ? ' <span class="wsm">+' + (arr.length - 1) + '</span>' : '') + '</button>'
-          : '<span class="wse">—</span>') +
-        '</div>';
-    });
+    /* each day lists its own tasks with their من – لـ, compact — never sixteen empty hour rows */
+    const shown = list.slice(0, 4);
+    let rows = shown.map(t =>
+      '<div class="wsrow">' +
+        '<button class="wst' + (t.done ? ' done' : '') + '" data-task="' + esc(t.id) + '" style="border-inline-start-color:' + esc(colorOf(t.subjectId)) + '">' +
+          (t.start ? '<span class="wt">' + esc(timeShort(t)) + '</span>' : '') + esc(t.title) +
+        '</button>' +
+      '</div>').join('');
+    if (list.length > shown.length) rows += '<div class="wmore">+' + (list.length - shown.length) + ' مهمة</div>';
+    const summary = list.length ? list.length + (list.length === 1 ? ' مهمة' : ' مهام') : 'فاضي';
     h += '<div class="wcol' + (ds === today ? ' today' : '') + '">' +
       '<div class="whead"><span>' + WEEK[i] + '</span><span class="dt">' + d.getDate() + ' ' + MONTHS[d.getMonth()] + '</span></div>' +
-      '<div class="wslots">' + rows + '</div>' +
+      '<div class="wsum' + (list.length ? '' : ' none') + '">' + summary + '</div>' +
+      '<div class="wslots">' + (rows || '<div class="wsrow"><span class="wse">—</span></div>') + '</div>' +
       '<button class="wadd" data-add="' + ds + '">＋ ضيف</button></div>';
   }
   return h + '</div>';
 }
 
-/* the day is four evening slots: 5–6, 6–7, 7–8, 8–9 مساءً */
-const SLOT_HOURS = [17,18,19,20];
-const SLOT_FIRST = 17*60, SLOT_LAST = 21*60;
-const SLOTS = [
-  {h:17, label:'5:00 – 6:00 م', short:'5-6'},
-  {h:18, label:'6:00 – 7:00 م', short:'6-7'},
-  {h:19, label:'7:00 – 8:00 م', short:'7-8'},
-  {h:20, label:'8:00 – 9:00 م', short:'8-9'}
-];
-function slotIdx(t){
-  const m = toMins(t && t.start);
-  if (!t || !t.start) return 0;
-  return Math.max(0, Math.min(3, Math.floor((m - SLOT_FIRST) / 60)));
+/* ============ time: the user picks من – لـ himself, any range he wants ============ */
+function hmLabel(v, compact, forceMin){
+  const m = toMins(v), h = Math.floor(m / 60), mm = m % 60;
+  const showMin = compact ? (forceMin || mm > 0) : true;
+  return ((h % 12) || 12) + (showMin ? ':' + String(mm).padStart(2, '0') : '');
 }
-function snapSlot(v){
-  const m = toMins(v);
-  if (!v || m < SLOT_FIRST) return '17:00';
-  if (m >= SLOT_LAST) return '20:00';
-  return String(17 + Math.floor((m - SLOT_FIRST) / 60)).padStart(2,'0') + ':00';
+function ampm(v){ return toMins(v) < 12*60 ? 'ص' : 'م'; }
+function timeRange(t, compact){
+  if (!t || !t.start) return '';
+  /* a range that lands on the half hour keeps the minutes on both ends: 6:00–6:45 م, not 6–6:45 */
+  const forceMin = compact && !!(toMins(t.start) % 60 || (t.end && toMins(t.end) % 60));
+  const a = hmLabel(t.start, compact, forceMin), pa = ampm(t.start);
+  if (!t.end) return compact ? a + pa : a + ' ' + pa;
+  const b = hmLabel(t.end, compact, forceMin), pb = ampm(t.end);
+  if (pa === pb) return compact ? a + '–' + b + pb : a + ' – ' + b + ' ' + pb;
+  return compact ? a + pa + '–' + b + pb : a + ' ' + pa + ' – ' + b + ' ' + pb;
 }
+function timeShort(t){ return timeRange(t, true); }
+
+function taskRow(t){
+  return '<button class="trow' + (t.done ? ' done' : '') + '" data-task="' + esc(t.id) + '" style="border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .10) + '">' +
+    '<span class="ttime">' + esc(timeRange(t)) + '</span>' +
+    '<span class="ttl">' + esc(t.title) + '</span>' +
+    '<span class="tsub" style="color:' + esc(colorOf(t.subjectId)) + '">' + esc(nameOf(t.subjectId)) + '</span></button>';
+}
+
 function dayView(cur){
   const ds = ymd(cur), list = tasksOn(ds);
-  const by = [[],[],[],[]];
-  list.forEach(t => by[slotIdx(t)].push(t));
-  const now = new Date();
-  const nowSlot = (ds === todayYmd()) ? Math.floor((now.getHours()*60 + now.getMinutes() - SLOT_FIRST) / 60) : -1;
+  const timed = list.filter(t => t.start), untimed = list.filter(t => !t.start);
   let h = '<div class="daybar noprint"><div class="ttl">' + WEEK[(cur.getDay()+1)%7] + ' · ' + cur.getDate() + ' ' + MONTHS[cur.getMonth()] + '</div>' +
     '<button class="btn pri" data-add="' + ds + '">＋ ضيف مهمة</button></div>';
-  h += '<div class="dcards">';
-  SLOTS.forEach((sl, i) => {
-    const arr = by[i];
-    h += '<div class="dcard' + (i === nowSlot ? ' now' : '') + '">' +
-      '<div class="dhead"><span class="dtime">' + sl.label + '</span>' +
-        '<span class="dcount">' + (arr.length ? arr.length + ' مهمة' : 'فاضي') + '</span>' +
-        '<button class="dadd noprint" data-slot="' + sl.h + '" data-slot-date="' + ds + '" aria-label="ضيف مهمة في ' + sl.label + '">＋</button></div>' +
-      '<div class="dbody">' + (arr.length
-        ? arr.map(t => '<button class="wtask' + (t.done ? ' done' : '') + '" data-task="' + esc(t.id) + '" style="border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .10) + '">' +
-            esc(cut(t.title, 46)) + '<span class="t">' + esc(nameOf(t.subjectId)) + '</span></button>').join('')
-        : '<div class="dempty">—</div>') + '</div></div>';
-  });
-  h += '</div>';
+  if (!list.length){
+    return h + '<div class="dblank"><div class="db1">مفيش مهام في اليوم ده</div>' +
+      '<div class="db2 noprint">اضغط «＋ ضيف مهمة» وحدد الوقت اللي يناسبك</div></div>';
+  }
+  h += '<div class="dlist">' + timed.map(taskRow).join('') + '</div>';
+  if (untimed.length){
+    h += '<div class="dunt"><div class="dh">من غير وقت</div><div class="dlist">' + untimed.map(taskRow).join('') + '</div></div>';
+  }
   return h;
 }
 
@@ -786,19 +805,19 @@ function taskSheet(id, dateStr, startStr){
   const t = id ? state.tasks.filter(x => x.id === id)[0] : null;
   const date = t ? t.date : (dateStr || state.cursor || todayYmd());
   const startVal = t ? (t.start || '') : (startStr || '');
+  const endVal = t ? (t.end || '') : (startStr ? hhmm(Math.min(toMins(startStr) + 60, 23*60 + 59)) : '');
   const subOpts = state.subjects.map(s => '<option value="' + esc(s.id) + '"' + (t && t.subjectId === s.id ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('');
   sheet('<h3>' + (t ? 'تعديل المهمة' : 'مهمة جديدة') + '</h3>' +
     '<div class="field"><label>المهمة</label><input type="text" id="f-title" value="' + esc(t ? t.title : '') + '" placeholder="مثال: مراجعة الوحدة التانية"></div>' +
     '<div class="row">' +
       '<div class="field"><label>التاريخ</label><input type="date" id="f-date" value="' + esc(date) + '"></div>' +
-      '<div class="field"><label>الساعة (اختياري)</label><input type="time" id="f-start" value="' + esc(startVal) + '"></div>' +
-    '</div>' +
-    '<div class="row">' +
-      '<div class="field"><label>المدة</label><select id="f-dur">' +
-        [30,45,60,90,120,180].map(m => '<option value="' + m + '"' + (t && Number(t.dur) === m ? ' selected' : (!t && m === 60 ? ' selected' : '')) + '>' + m + ' دقيقة</option>').join('') +
-      '</select></div>' +
       '<div class="field"><label>المادة</label><select id="f-sub">' + subOpts + '</select></div>' +
     '</div>' +
+    '<div class="row">' +
+      '<div class="field"><label>من (اختياري)</label><input type="time" id="f-start" value="' + esc(startVal) + '"></div>' +
+      '<div class="field"><label>لـ (اختياري)</label><input type="time" id="f-end" value="' + esc(endVal) + '"></div>' +
+    '</div>' +
+    '<div class="hint" style="margin:0 0 8px">سيب الوقت فاضي لو المهمة من غير وقت. لو حطيت «من» يبقى «لـ» بعديها.</div>' +
     (t ? '<div class="field"><label><input type="checkbox" id="f-done" ' + (t.done ? 'checked' : '') + '> خلصت</label></div>' : '') +
     '<div class="row" style="margin-top:6px">' +
       '<button class="btn pri" data-save="' + (t ? esc(t.id) : '') + '" style="justify-content:center">حفظ</button>' +
@@ -847,15 +866,19 @@ function saveTask(id){
   const title = (document.getElementById('f-title').value || '').trim();
   if (!title) { toast('اكتب اسم المهمة'); return; }
   const date = document.getElementById('f-date').value || todayYmd();
-  const start = snapSlot(document.getElementById('f-start').value || '');
-  const dur = Number(document.getElementById('f-dur').value) || 60;
+  const start = document.getElementById('f-start').value || '';
+  const endEl = document.getElementById('f-end');
+  const end = (endEl && endEl.value) || '';
+  if (!start && end) { toast('حدد وقت البداية الأول'); return; }
+  if (start && end && toMins(end) <= toMins(start)) { toast('وقت النهاية لازم يكون بعد البداية'); return; }
+  const dur = (start && end) ? (toMins(end) - toMins(start)) : 60;
   const subjectId = document.getElementById('f-sub').value || state.subjects[0].id;
   const doneEl = document.getElementById('f-done');
   if (id) {
     const t = state.tasks.filter(x => x.id === id)[0];
-    if (t) { t.title = title; t.date = date; t.start = start; t.dur = dur; t.subjectId = subjectId; if (doneEl) t.done = !!doneEl.checked; }
+    if (t) { t.title = title; t.date = date; t.start = start; t.end = end; t.dur = dur; t.subjectId = subjectId; if (doneEl) t.done = !!doneEl.checked; }
   } else {
-    state.tasks.push({ id: uid('t'), title: title, date: date, start: start, dur: dur, subjectId: subjectId, done: false, createdAt: Date.now() });
+    state.tasks.push({ id: uid('t'), title: title, date: date, start: start, end: end, dur: dur, subjectId: subjectId, done: false, createdAt: Date.now() });
   }
   state.cursor = date;
   save(); closeSheet(); render(); toast('اتحفظت');
@@ -895,7 +918,7 @@ function importData(file){
     subs.forEach(s => { byId[s.id] = true; });
     const tasks = d.tasks.filter(t => t && t.title && t.date).map(t => ({
       id: t.id || uid('t'), title: String(t.title), date: String(t.date), start: t.start || '',
-      dur: Number(t.dur) || 60, subjectId: byId[t.subjectId] ? t.subjectId : (subs[0] && subs[0].id), done: !!t.done
+      end: t.end || '', dur: Number(t.dur) || 60, subjectId: byId[t.subjectId] ? t.subjectId : (subs[0] && subs[0].id), done: !!t.done
     }));
     if (!confirm('هيتم استبدال كل البيانات الحالية بـ' + tasks.length + ' مهمة و' + subs.length + ' مادة. تمام؟')) return;
     state.subjects = subs.slice(); state.tasks = tasks;
