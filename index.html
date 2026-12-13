@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="4.3.2">
+<html lang="ar" dir="rtl" data-version="4.4.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1582,6 +1582,7 @@ function dayTimeline(timed, isToday, full){
     if (m < b) grid += '<div class="tlhr" style="top:' + pct + '%"></div>';
   }
   items.forEach(it => {
+    if (it._skip) return;              /* the extra lanes are folded into the +N chip */
     const t = it.t, st = stOf(t);
     const top = (it._s - a)/span*100, hgt = (it._e - it._s)/span*100;
     const lanes = it._lanes || 1, lane = it._lane || 0, w = 100/lanes, left = lane*w;
@@ -2118,7 +2119,7 @@ function importData(file){
 
 /* ============ events ============ */
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-restore],[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel],[data-gsub],[data-gsubw],[data-pmadd],[data-pmgsub],[data-pmgdel],[data-pomo],[data-pomobg],[data-rec],[data-recshow],[data-recadd],[data-recdel],[data-anadd],[data-andel],[data-set],[data-shift]');
+  const el = e.target.closest('[data-restore],[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel],[data-gsub],[data-gsubw],[data-pmadd],[data-pmgsub],[data-pmgdel],[data-pomo],[data-pomobg],[data-rec],[data-recshow],[data-recadd],[data-recdel],[data-anadd],[data-andel],[data-set],[data-more],[data-pomocfg-open],[data-shift]');
   if (!el) return;
   const g = a => el.getAttribute(a);
   if (el.hasAttribute('data-pomocfg-open')){

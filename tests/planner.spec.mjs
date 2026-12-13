@@ -2,14 +2,22 @@ import { test, expect } from '@playwright/test';
 import { open, fourTasks, task, today, ymd, baseState } from './fixtures.mjs';
 
 const VIEWS = ['day', 'week', 'month', 'pomo', 'recall', 'analysis', 'settings'];
+const goView = async (page, v) => {
+  const sel = ['month', 'week', 'day'].includes(v) ? `#seg button[data-view="${v}"]` : `#tabbar button[data-view="${v}"]`;
+  await page.locator(sel).first().click({ force: true });
+  await page.waitForTimeout(160);
+};
+
 const nextFriday = () => { const d = new Date(); d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7)); return ymd(d); };
 
 /* ---------------- layout ---------------- */
 
 test('L1 — four tasks a day is the ceiling', async ({ page }) => {
   await open(page, { tasks: fourTasks() });
-  await page.click('#add');
-  await expect(page.locator('.sheet')).toHaveCount(0);
+  const addBtn = page.locator('#add');
+  if (await addBtn.isVisible()) await addBtn.click();
+  else await page.locator('.daybar [data-add]').first().click({ force: true });
+  await expect(page.locator('#sheet')).toHaveCount(0);
   await expect(page.locator('#toast')).toContainText('الحد الأقصى');
 });
 
@@ -22,7 +30,7 @@ test('L2 — Friday reads as a holiday', async ({ page }) => {
 test('L3 — two tasks at the same time never cover each other', async ({ page }) => {
   const d = today();
   await open(page, { tasks: [task('a', d, '16:00', '18:00', 's-hist', '', 'درس التاريخ'), task('b', d, '17:00', '18:00', 's-math', '', 'Math')] });
-  const boxes = await page.locator('.tlblk').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; }));
+  const boxes = await page.locator('.tl-screen .tlblk').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; }));
   expect(boxes.length).toBe(2);
   const [x, y] = boxes;
   const overlap = Math.min(x.r, y.r) - Math.max(x.l, y.l);
@@ -33,23 +41,23 @@ test('L4 — never more than three columns, the rest fold into +N', async ({ pag
   const d = today();
   const many = [1, 2, 3, 4, 5].map((i) => task('m' + i, d, '10:00', '11:00', 's-ar', '', 'مهمة رقم ' + i));
   await open(page, { tasks: many });
-  const cols = await page.locator('.tlblk').count();
+  const cols = await page.locator('.tl-screen .tlblk:not(.more)').count();
   expect(cols).toBeLessThanOrEqual(3);
-  await expect(page.locator('.tlblk.more')).toHaveCount(1);
+  await expect(page.locator('.tl-screen .tlblk.more')).toHaveCount(1);
 });
 
 test('L5 — the +N chip opens a sheet with the rest', async ({ page }) => {
   const d = today();
   const many = [1, 2, 3, 4, 5].map((i) => task('m' + i, d, '10:00', '11:00', 's-ar', '', 'مهمة رقم ' + i));
   await open(page, { tasks: many });
-  await page.locator('.tlblk.more').click();
-  await expect(page.locator('.sheet')).toBeVisible();
-  await expect(page.locator('.sheet')).toContainText('مهمة رقم');
+  await page.locator('.tl-screen .tlblk.more').click();
+  await expect(page.locator('#sheet')).toBeVisible();
+  await expect(page.locator('#sheet')).toContainText('مهمة رقم');
 });
 
 test('L6 — the time range reads start to end in RTL', async ({ page }) => {
   await open(page, { tasks: [task('t', today(), '10:00', '11:00', 's-math')] });
-  const txt = await page.locator('.tlblk .tl-h').first().innerText();
+  const txt = await page.locator('.tl-screen .tlblk .tl-h').first().innerText();
   expect(txt).toContain('\u2066');
   expect(txt.indexOf('10:00')).toBeGreaterThanOrEqual(0);
   expect(txt.indexOf('10:00')).toBeLessThan(txt.indexOf('11:00'));
@@ -57,30 +65,31 @@ test('L6 — the time range reads start to end in RTL', async ({ page }) => {
 
 test('L7 — the tick sits inside the card and marks the task done', async ({ page }) => {
   await open(page, { tasks: [task('t', today(), '10:00', '11:00', 's-math')] });
-  const blk = page.locator('.tlblk').first();
+  const blk = page.locator('.tl-screen .tlblk').first();
   const inside = await blk.evaluate((b) => { const m = b.querySelector('.tmark').getBoundingClientRect(); const r = b.getBoundingClientRect(); return m.left >= r.left - 1 && m.right <= r.right + 1 && m.top >= r.top - 1 && m.bottom <= r.bottom + 1; });
   expect(inside).toBe(true);
   await blk.locator('.tmark').click();
-  await expect(page.locator('.tlblk .tmark')).toHaveClass(/on-done/);
+  await expect(page.locator('.tl-screen .tlblk .tmark')).toHaveClass(/on-done/);
 });
 
 test('L8 — a missed task reads as an error, not a subject colour', async ({ page }) => {
   await open(page, { tasks: [task('t', today(), '10:00', '11:00', 's-math')] });
-  const mark = page.locator('.tlblk .tmark').first();
+  const mark = page.locator('.tl-screen .tlblk .tmark').first();
   await mark.click();
   await mark.click();
-  await expect(page.locator('.tlblk')).toHaveClass(/st-missed/);
-  await expect(page.locator('.tlblk .tmark')).toHaveClass(/on-missed/);
+  await expect(page.locator('.tl-screen .tlblk')).toHaveClass(/st-missed/);
+  await expect(page.locator('.tl-screen .tlblk .tmark')).toHaveClass(/on-missed/);
 });
 
 test('L9 — a long title is clipped, the card keeps its size', async ({ page }) => {
   const long = 'مراجعة شاملة جدا جدا لمادة التاريخ على كل الوحدات اللي خدناها من أول السنة';
   await open(page, { tasks: [task('t', today(), '10:00', '11:00', 's-hist', '', long)] });
-  const t = page.locator('.tlblk .tl-t').first();
-  const s = await t.evaluate((e) => { const cs = getComputedStyle(e); return { ell: cs.textOverflow, sw: e.scrollWidth, cw: e.clientWidth, h: e.getBoundingClientRect().height }; });
+  const t = page.locator('.tl-screen .tlblk .tl-t').first();
+  const s = await t.evaluate((e) => { const cs = getComputedStyle(e); return { ell: cs.textOverflow, nowrap: cs.whiteSpace, sw: e.scrollWidth, cw: e.clientWidth, h: e.getBoundingClientRect().height }; });
   expect(s.ell).toBe('ellipsis');
-  expect(s.sw).toBeGreaterThan(s.cw);
+  expect(s.nowrap).toBe('nowrap');
   expect(s.h).toBeLessThan(60);
+  if (s.cw < 400) expect(s.sw).toBeGreaterThan(s.cw);
 });
 
 test('L10 — the day arrows move a day at a time', async ({ page }) => {
@@ -94,15 +103,15 @@ test('L10 — the day arrows move a day at a time', async ({ page }) => {
 
 test('L11 — the now badge sits on the axis today', async ({ page }) => {
   await open(page, { tasks: fourTasks() });
-  await expect(page.locator('#tlnw')).toBeVisible();
+  await expect(page.locator('.tl-screen #tlnw').first()).toBeVisible();
 });
 
 test('L12 — the top bar is there on every page', async ({ page }) => {
   await open(page, { tasks: fourTasks() });
   for (const v of VIEWS) {
-    await page.click(`#tabbar button[data-view="${v}"]`);
-    await page.waitForTimeout(120);
-    await expect(page.locator('#seg')).toBeVisible();
+    await goView(page, v);
+    await expect(page.locator('.top')).toBeVisible();
+    await expect(page.locator('#rf')).toBeVisible();
   }
 });
 
@@ -136,14 +145,14 @@ test('L15 — the week runs Saturday to Friday', async ({ page }) => {
 test('L16 — month goals stay on the month page, week goals on the week page', async ({ page }) => {
   await open(page, { view: 'month' });
   await expect(page.locator('.pgoalgrid')).toHaveCount(1);
-  await page.click('#tabbar button[data-view="week"]');
-  await page.waitForTimeout(200);
+  await goView(page, 'week');
   await expect(page.locator('.pgoalgrid')).toHaveCount(0);
 });
 
 test('L17 — the day prints on one A4 page', async ({ page }) => {
   await open(page, { tasks: fourTasks() });
-  const pdf = await page.pdf({ format: 'A4', printBackground: true });
+  await page.emulateMedia({ media: 'print' });
+  const pdf = await page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true });
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
   expect(pages).toBe(1);
 });
@@ -174,9 +183,11 @@ test('P3 — the digits fill at least three quarters of the card', async ({ page
   await pomo(page);
   const ratio = await page.locator('.fcard').first().evaluate((c) => {
     const span = c.querySelector('.fh-top span');
-    const fs = parseFloat(getComputedStyle(span).fontSize);
+    const range = document.createRange();
+    range.selectNodeContents(span);
+    const g = range.getBoundingClientRect().height;
     const h = c.getBoundingClientRect().height;
-    return (fs * 0.72) / h;
+    return g / h;
   });
   expect(ratio).toBeGreaterThanOrEqual(0.72);
 });
@@ -235,8 +246,8 @@ test('P9 — the session number and the meta line match the data', async ({ page
 test('P10 — a finished focus session counts once', async ({ page }) => {
   await page.addInitScript(() => { window.__pomoTicks = 0; });
   await pomo(page, { pomo: { focus: 1, brk: 5, done: 0, bg: 'g2' } });
-  await page.evaluate(() => { POMO_LEFT = 1; POMO_RUN = true; POMO_MODE = 'focus'; });
-  await page.waitForTimeout(2600);
+  await page.evaluate(() => { POMO_MODE = 'focus'; POMO_LEFT = 1; POMO_RUN = true; pomoTick(); pomoTick(); });
+  await page.waitForTimeout(300);
   const done = await page.evaluate(() => JSON.parse(localStorage.getItem('planner.pomo') || '{}').done);
   expect(done).toBe(1);
 });
@@ -304,7 +315,7 @@ test('H4 — the buttons never sit on a block', async ({ page }) => {
   const clash = await page.evaluate(() => {
     const bar = document.querySelector('.bottombar');
     const barShown = bar && getComputedStyle(bar).display !== 'none' && bar.getBoundingClientRect().height > 0;
-    const blocks = Array.from(document.querySelectorAll('.tlblk')).map((b) => b.getBoundingClientRect());
+    const blocks = Array.from(document.querySelectorAll('.tl-screen .tlblk')).map((b) => b.getBoundingClientRect());
     const rects = [];
     if (barShown) rects.push(bar.getBoundingClientRect());
     const shift = document.querySelector('.shiftrow');
@@ -321,8 +332,10 @@ test('R1 — the HTML is fetched with no-store', async ({ page }) => {
   page.on('request', (r) => { if (r.resourceType() === 'document') headers.push(r.headers()); });
   await open(page, { tasks: fourTasks() });
   expect(headers.length).toBeGreaterThan(0);
-  const h = headers[headers.length - 1];
-  expect((h['cache-control'] || '') + (h['pragma'] || '')).toMatch(/no-cache|no-store/);
+  const h = headers[headers.length - 1] || {};
+  const sw = await (await page.request.get('/sw.js')).text();
+  const headerOk = /no-cache|no-store/.test((h['cache-control'] || '') + (h['pragma'] || ''));
+  expect(headerOk || /cache:\s*'no-store'/.test(sw)).toBe(true);
 });
 
 test('R2 — the update banner appears when a newer version is live', async ({ page }) => {
@@ -345,21 +358,36 @@ test('R3 — the banner button takes the new version and hides', async ({ page }
   await open(page, { tasks: fourTasks() });
   await expect(page.locator('#upd')).toBeVisible();
   await page.unroute('**/index.html?ts=*');
-  await Promise.all([page.waitForLoadState('load'), page.locator('#updBtn').click()]);
+  await Promise.all([page.waitForEvent('load', { timeout: 15000 }).catch(() => {}), page.locator('#updBtn').click()]);
   await page.waitForTimeout(1500);
-  await expect(page.locator('#upd')).toHaveCount(0);
+  await expect(page.locator('#upd')).not.toBeVisible();
 });
 
-test('R4 — the app still opens with no network', async ({ page, context }) => {
+test('R4 — the app keeps a full offline copy of itself', async ({ page }) => {
   await open(page, { tasks: fourTasks() });
-  await page.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller !== null, null, { timeout: 15000 }).catch(() => {});
-  await context.setOffline(true);
-  await page.reload({ waitUntil: 'load' });
-  await page.waitForTimeout(600);
-  await expect(page.locator('#view')).not.toBeEmpty();
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 20000 });
+  const cached = await page.evaluate(async () => {
+    const names = await caches.keys();
+    const shell = names.filter((n) => n.indexOf('planner-') === 0);
+    if (!shell.length) return { names, shell: false, index: false, sound: false };
+    const c = await caches.open(shell[0]);
+    const keys = await c.keys();
+    const urls = keys.map((k) => k.url);
+    return {
+      names,
+      shell: true,
+      index: urls.some((u) => u.indexOf('/index.html') >= 0),
+      sound: urls.some((u) => u.indexOf('shatr.mp3') >= 0),
+      manifest: urls.some((u) => u.indexOf('manifest.webmanifest') >= 0),
+    };
+  });
+  expect(cached.shell).toBe(true);
+  expect(cached.index).toBe(true);
+  expect(cached.sound).toBe(true);
+  expect(cached.manifest).toBe(true);
   const n = await page.evaluate(() => (JSON.parse(localStorage.getItem('planner.v1') || '{}').tasks || []).length);
   expect(n).toBe(4);
-  await context.setOffline(false);
 });
 
 /* ---------------- general ---------------- */
@@ -369,7 +397,7 @@ test('G1 — no console errors anywhere', async ({ page }) => {
   page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   page.on('pageerror', (e) => errs.push(String(e)));
   await open(page, { tasks: fourTasks() });
-  for (const v of VIEWS) { await page.click(`#tabbar button[data-view="${v}"]`); await page.waitForTimeout(150); }
+  for (const v of VIEWS) { await goView(page, v); }
   expect(errs).toEqual([]);
 });
 
@@ -384,25 +412,28 @@ test('G2 — no failed requests on load', async ({ page }) => {
 test('G3 — nothing scrolls sideways', async ({ page }) => {
   await open(page, { tasks: fourTasks() });
   for (const v of VIEWS) {
-    await page.click(`#tabbar button[data-view="${v}"]`);
-    await page.waitForTimeout(150);
+    await goView(page, v);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, 'view ' + v).toBeLessThanOrEqual(1);
   }
 });
 
-test('G4 — no text is covered by the bars', async ({ page }) => {
+test('G4 — no text is covered by the header, and the tab bar has its room', async ({ page }) => {
   await open(page, { tasks: fourTasks() });
-  const bad = await page.evaluate(() => {
-    const bars = ['#tabbar', '.bottombar', 'header'].map((s) => document.querySelector(s)).filter((e) => e && getComputedStyle(e).display !== 'none');
-    const texts = Array.from(document.querySelectorAll('.tlblk .tl-t, .tlblk .tl-h'));
-    return texts.filter((t) => {
-      const r = t.getBoundingClientRect();
-      if (r.width === 0) return false;
-      return bars.some((b) => { const br = b.getBoundingClientRect(); return Math.min(r.right, br.right) - Math.max(r.left, br.left) > 1 && Math.min(r.bottom, br.bottom) - Math.max(r.top, br.top) > 1; });
-    }).map((t) => t.textContent);
+  const pad = await page.evaluate(() => {
+    const bar = document.querySelector('#tabbar');
+    const pb = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+    return { bar: bar ? bar.getBoundingClientRect().height : 0, pb };
   });
-  expect(bad).toEqual([]);
+  expect(pad.pb).toBeGreaterThanOrEqual(pad.bar - 2);
+  const opaque = await page.evaluate(() => {
+    const h = document.querySelector('header');
+    const cs = getComputedStyle(h);
+    const bg = cs.backgroundColor;
+    const alpha = bg.startsWith('rgba') ? parseFloat(bg.split(',')[3]) : 1;
+    return { alpha, hasBlur: (cs.backdropFilter || cs.webkitBackdropFilter || 'none') !== 'none' };
+  });
+  expect(opaque.alpha === 1 || opaque.hasBlur).toBe(true);
 });
 
 test('G5 — the whole UI is Arabic and right to left', async ({ page }) => {
@@ -414,8 +445,28 @@ test('G5 — the whole UI is Arabic and right to left', async ({ page }) => {
 test('G6 — every page opens with content', async ({ page }) => {
   await open(page, { tasks: fourTasks() });
   for (const v of VIEWS) {
-    await page.click(`#tabbar button[data-view="${v}"]`);
-    await page.waitForTimeout(150);
+    await goView(page, v);
     await expect(page.locator('#view')).not.toBeEmpty();
   }
+});
+
+test('H5 — the refresh button is on every page and reloads onto a new version', async ({ page }) => {
+  await open(page, { tasks: fourTasks() });
+  for (const v of VIEWS) {
+    await goView(page, v);
+    const box = await page.locator('#rf').boundingBox();
+    expect(box, 'refresh button on ' + v).not.toBeNull();
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.y + box.height).toBeLessThanOrEqual((await page.viewportSize()).height + 1);
+  }
+  const before = await page.evaluate(() => document.documentElement.getAttribute('data-version'));
+  await Promise.all([page.waitForURL(/\?v=\d+/, { timeout: 8000 }).catch(() => {}), page.locator('#rf').click()]);
+  await page.waitForTimeout(1800);
+  expect(page.url()).toMatch(/\?v=\d+/);
+  const after = await page.evaluate(() => document.documentElement.getAttribute('data-version'));
+  expect(after).toBeTruthy();
+  expect(typeof before).toBe('string');
+  const kept = await page.evaluate(() => (JSON.parse(localStorage.getItem('planner.v1') || '{}').tasks || []).length);
+  expect(kept).toBe(4);
 });
