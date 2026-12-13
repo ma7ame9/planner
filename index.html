@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="2.6.0">
+<html lang="ar" dir="rtl" data-version="2.7.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -431,80 +431,303 @@
     .slot input[type=text]{font-size:14px}
   }
 
-  /* ---------- refined visual layer (screen only; print rules above still win) ---------- */
+  /* ================= design system 2.7 — quiet, hairline, one accent ================= */
   @media screen{
     :root{
-      --bg:#f6f7f5; --card:#ffffff; --tx:#101d1b; --dim:#68787a; --line:#e5e8e5;
-      --acc:#0f766e; --acc2:#0b5c55; --acc-soft:#e8f4f1;
-      --shadow:0 1px 2px rgba(16,29,27,.04),0 14px 30px -22px rgba(16,29,27,.45);
-      --shadow-sm:0 1px 2px rgba(16,29,27,.05);
+      --bg:#f7f7f5; --bg2:#ffffff; --card:#ffffff; --tx:#141a1a; --dim:#6d7876;
+      --line:#e5e7e3; --line2:#eef0ec;
+      --acc:#0f766e; --acc2:#0b5c55; --acc-soft:#eaf4f1; --danger:#b42318;
+      --r:14px; --r-sm:10px; --tap:44px;
+      --shadow:none; --shadow-sm:none;
     }
-    html,body{background:var(--bg);background-image:none}
-    .app{max-width:1040px;padding:0 16px}
-    header.top{background:rgba(246,247,245,.94);border-bottom:1px solid var(--line);padding:12px 16px 10px;margin:0 -16px}
-    h1{font-size:18px;font-weight:800;letter-spacing:-.2px;display:flex;align-items:center;gap:9px}
-    h1::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--acc);flex:none}
-    .seg{background:#ebeeec;border-radius:12px;padding:3px;gap:2px}
-    .seg button{border-radius:9px;font-size:13.5px;font-weight:700;min-height:36px;padding:7px 15px}
-    .seg button.on{background:#fff;color:var(--acc2);box-shadow:0 1px 2px rgba(16,29,27,.09)}
-    .period{font-size:14.5px;font-weight:800;letter-spacing:-.1px}
-    .iconbtn{background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:none;font-size:16px;color:var(--tx)}
-    .btn{background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:none;font-weight:700;font-size:13.5px}
-    .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 6px 14px -10px rgba(15,118,110,.9)}
+    html,body{background:var(--bg);background-image:none;color:var(--tx);font-size:14px}
+    .app{max-width:1080px;padding:0 16px}
+    header.top{background:rgba(247,247,245,.94);backdrop-filter:saturate(1.2) blur(12px);-webkit-backdrop-filter:saturate(1.2) blur(12px);
+      border-bottom:1px solid var(--line);padding:12px 16px 10px;margin:0 -16px}
+    h1{font-size:17px;font-weight:800;letter-spacing:-.2px;display:flex;align-items:center;gap:8px}
+    h1::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--acc);flex:none}
+    .seg{background:#eceeeb;border-radius:11px;padding:3px;gap:2px}
+    .seg button{border-radius:8px;font-size:13px;font-weight:700;min-height:34px;padding:6px 14px;color:#6d7876}
+    .seg button.on{background:#fff;color:var(--acc2);box-shadow:0 1px 2px rgba(20,26,26,.10)}
+    .period{font-size:14px;font-weight:800;letter-spacing:-.1px}
+    .iconbtn{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:none;font-size:15px;color:var(--tx)}
+    .iconbtn:active{background:#f2f4f1}
+    .btn{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:none;font-weight:700;font-size:13px}
+    .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:none}
     .btn.ghost{background:transparent;border-color:transparent;color:var(--dim)}
-    .btn.danger{background:#fff;border-color:#f0d6d2;color:#a3231a}
-    .filters{gap:6px;padding:9px 0 4px}
-    .fchip{background:#fff;border:1px solid var(--line);box-shadow:none;font-size:13px;font-weight:700;padding:7px 12px;min-height:38px;border-radius:10px}
-    .fchip .dot{width:9px;height:9px}
-    .fchip.all{background:var(--acc);border-color:var(--acc);box-shadow:none}
-    .fchip.off{opacity:.55}
-    .modeseg button{border-radius:10px;font-size:12.5px;font-weight:700;padding:6px 13px;min-height:34px;background:#fff;border-color:var(--line)}
-    .modeseg button.on{background:var(--acc-soft);color:var(--acc2);border-color:#cfe6e1}
+    .btn.danger{background:#fff;border-color:#efd9d5;color:var(--danger)}
+    .filters{gap:6px;padding:10px 0 2px}
+    .fchip{background:#fff;border:1px solid var(--line);box-shadow:none;font-size:12.5px;font-weight:700;
+      padding:6px 11px;min-height:34px;border-radius:8px;gap:6px;color:var(--tx)}
+    .fchip .dot{width:8px;height:8px}
+    .fchip.all{background:var(--tx);border-color:var(--tx);color:#fff}
+    .fchip.all.off{background:#fff;border-color:var(--line);color:var(--dim)}
+    .fchip.off{opacity:.5}
+    .modeseg{gap:4px;margin:10px 0 2px}
+    .modeseg button{border-radius:8px;font-size:12.5px;font-weight:700;padding:6px 12px;min-height:32px;
+      background:#fff;border:1px solid var(--line);color:var(--dim)}
+    .modeseg button.on{background:var(--acc-soft);color:var(--acc2);border-color:#cde5df}
     #view{margin-top:12px}
-    .card,.pgoalgrid,.wkb,.wgoals,.wb,.wnotes,.wcol{border:1px solid var(--line);box-shadow:none;border-radius:14px}
-    .pgoalgrid{background:#fff}
-    .cell{background:#fff;border:1px solid var(--line);box-shadow:none;border-radius:12px}
-    .cell.out{background:#fafaf8;opacity:.6}
-    .cell.today{box-shadow:inset 0 0 0 1.5px var(--acc);background:#f7fcfb}
-    .trow{background:#fff;border:1px solid var(--line);border-inline-start-width:3px;box-shadow:none;border-radius:12px}
-    .trow.st-missed{border-color:#e9b4b4}
-    .tmark{border-radius:10px}
-    .daybar .ttl{font-size:14.5px;font-weight:800}
-    .dunt .dh,.gh .h{font-size:11.5px;font-weight:800;letter-spacing:.3px;color:#8a9a99}
-    .dblank{background:#fff;border:1px dashed #dfe3e0;border-radius:14px}
-    .bottombar .btn{border-radius:999px;padding:0 22px;box-shadow:0 10px 24px -14px rgba(15,118,110,.8)}
-    input[type=text],input[type=date],input[type=time],select,textarea{background:#fff;border-color:var(--line);border-radius:10px}
-    .sheet .inner{border-radius:20px 20px 0 0}
-    .sheet h3{font-size:16px;letter-spacing:-.2px}
-    .stseg .stbtn{border-radius:10px}
-    /* goals: a real list he grows with + */
-    .wgoals,.wb{background:#fff;padding:14px 14px 12px}
-    .gh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+
+    /* ---------- week strip: the whole week at a glance ---------- */
+    .wstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0 0 12px}
+    .wstrip .wd{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 2px 6px;
+      display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit;min-height:62px}
+    .wstrip .wd .wdn{font-size:10.5px;font-weight:700;color:var(--dim);white-space:nowrap}
+    .wstrip .wd .wdd{font-size:15px;font-weight:800;color:var(--tx);line-height:1.1}
+    .wstrip .wd .wddots{display:flex;gap:2px;height:6px;align-items:center;margin-top:1px}
+    .wstrip .wd .wddots i{width:4px;height:4px;border-radius:50%;display:block}
+    .wstrip .wd .wddots i.none{background:#dfe3de}
+    .wstrip .wd.today{border-color:var(--acc);background:var(--acc-soft)}
+    .wstrip .wd.today .wdd,.wstrip .wd.today .wdn{color:var(--acc2)}
+
+    /* ---------- week: day sections (phone) / seven columns (desktop) ---------- */
+    .wgrid{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+    .wcol{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 14px 10px;
+      min-height:0;display:block;gap:0}
+    .wcol:last-child{border-bottom:0}
+    .wcol.today{background:#fbfdfc}
+    .wcol .whead{display:flex;align-items:baseline;gap:8px;border:0;padding:0;margin:0 0 2px;font-size:13.5px;font-weight:800;color:var(--tx)}
+    .wcol .whead .dt{font-size:11.5px;font-weight:600;color:var(--dim)}
+    .wcol.today .whead,.wcol.today .whead .dt{color:var(--acc2)}
+    .wsum{font-size:10.5px;font-weight:700;color:#9aa5a2;background:transparent;border-radius:0;padding:0;text-align:start;margin-bottom:6px}
+    .wsum.none{color:#b6bfbb}
+    .wslots{display:block;margin:0}
+    .wsrow{display:grid;grid-template-columns:18px 1fr;gap:7px;align-items:center;min-height:0;
+      border-bottom:1px solid var(--line2);padding:3px 0}
+    .wsrow:last-child{border-bottom:0}
+    .wsrow.is-missed{background:#fdf5f4}
+    .wstm{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:6px;
+      background:#fff;border:1.5px solid #d6dbd7;color:#a9b3af;font-size:11px;font-weight:900;line-height:1;
+      margin:0;padding:0;cursor:pointer;vertical-align:baseline;font-family:inherit}
+    .wstm.done{background:var(--acc);border-color:var(--acc);color:#fff}
+    .wstm.missed{background:#dc2626;border-color:#dc2626;color:#fff}
+    .wst{display:flex;flex-direction:column;gap:1px;width:100%;min-width:0;background:transparent;border:0;
+      border-inline-start:2px solid var(--c,#d8ddd8);border-radius:0;padding:2px 0 2px 0;padding-inline-start:8px;
+      text-align:start;cursor:pointer;font:inherit;white-space:normal;overflow:visible}
+    .wst .wstl{font-size:13px;font-weight:700;line-height:1.45;color:var(--tx);overflow-wrap:anywhere}
+    .wst .wstmeta{font-size:10.5px;font-weight:600;color:var(--dim);line-height:1.3}
+    .wsrow.is-done .wstl{text-decoration:line-through;color:#9aa5a2}
+    .wsrow.is-done .wstmeta{color:#b6bfbb}
+    .wsrow.is-missed .wstl,.wsrow.is-missed .wstmeta{color:#b42318}
+    .wst.done{opacity:1}
+    .wse{display:block;flex:none;font-size:12px;color:#c9d0cc;padding:4px 0}
+    .wadd{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin-top:8px;
+      border:1px dashed #dbe0db;background:#fcfdfc;color:var(--acc2);border-radius:9px;padding:8px;
+      font-size:12px;font-weight:800;cursor:pointer;min-height:36px}
+    .wadd span{font-size:14px;line-height:1}
+    .wmore{font-size:10.5px;font-weight:700;color:var(--acc2);padding:3px 0}
+
+    /* ---------- day ---------- */
+    .daybar{margin:0 0 10px}
+    .daybar .btn.pri{background:#fff;border:1px solid var(--line);color:var(--acc2)}
+    .daybar .ttl{font-size:15px;font-weight:800}
+    .dlist{gap:8px}
+    .trow{background:#fff;border:1px solid var(--line);border-inline-start:3px solid var(--c,#d8ddd8);border-radius:12px;
+      box-shadow:none;padding:11px 12px;gap:10px}
+    .trow.st-missed{border-inline-start-color:#dc2626}
+    .trow .ttime{font-size:12px;font-weight:800;color:var(--tx);min-width:96px;font-variant-numeric:tabular-nums}
+    .trow .ttl{font-size:14px;font-weight:700;line-height:1.5}
+    .trow .tsub{font-size:11px;font-weight:700;opacity:1;color:var(--dim)}
+    .trow.st-done{opacity:1;filter:none;background:#fbfcfb}
+    .trow.st-done .ttl{text-decoration:line-through;color:#9aa5a2}
+    .trow.st-done .ttime,.trow.st-done .tsub{color:#b6bfbb}
+    .trow.st-missed{background:#fdf5f4;border-color:#f0d3cf}
+    .trow.st-missed .ttl,.trow.st-missed .ttime,.trow.st-missed .tsub{color:#b42318}
+    .tmark{width:34px;height:34px;min-height:34px;border-radius:9px;border:1.5px solid #d6dbd7;background:#fff;
+      color:#b6bfbb;font-size:16px}
+    .tmark.on-done{border-color:var(--acc);background:var(--acc);color:#fff}
+    .tmark.on-missed{border-color:#dc2626;background:#dc2626;color:#fff}
+    .trowwrap{gap:8px}
+    .mhint{background:#fff;border:1px solid var(--line);border-radius:10px;font-size:11.5px;font-weight:600;color:var(--dim);padding:8px 10px}
+    .mhint b{color:var(--acc2)}
+    .dunt{margin-top:16px}
+    .dunt .dh{font-size:11px;font-weight:800;letter-spacing:.2px;color:#8a9794;margin:0 2px 6px}
+    .dblank{background:#fff;border:1px dashed #dfe3de;border-radius:14px}
+    .bkbar{background:#fffdf7;border:1px solid #f0e2c4;border-radius:12px}
+
+    /* ---------- month ---------- */
+    .mhead div{font-size:10.5px;font-weight:800;color:#8a9794;padding:0 0 6px}
+    .mgrid{gap:5px}
+    .cell{background:#fff;border:1px solid var(--line);box-shadow:none;border-radius:10px;padding:6px;min-height:92px;gap:4px}
+    .cell.out{background:#fafaf8;border-color:#eef0ec;opacity:.55}
+    .cell.today{box-shadow:inset 0 0 0 1.5px var(--acc);background:#fbfdfc;border-color:var(--acc)}
+    .cell .dnum{font-size:12px;font-weight:800;color:var(--tx)}
+    .cell.today .dnum{color:var(--acc2)}
+    .cell .dnum .mon{font-size:9.5px;font-weight:700;color:var(--dim);opacity:1}
+    .chip{background:#f6f7f4;border-radius:6px;font-size:11px;font-weight:700;padding:3px 6px;border-inline-start-width:2.5px;line-height:1.4}
+    .chip .t{font-size:9.5px;opacity:.85;font-weight:600;color:var(--dim)}
+    .chip.done{opacity:1;text-decoration:none;background:#fafbf9;color:#9aa5a2}
+    .chip.done .ti{text-decoration:line-through}
+    .chip.st-missed{background:#fdf5f4 !important;border-inline-start-color:#dc2626 !important;color:#b42318}
+    .more{font-size:9.5px;font-weight:700;color:#9aa5a2}
+
+    /* ---------- goals ---------- */
+    .paper{gap:12px}
+    .wgoals,.wb,.wnotes,.pgoalgrid,.wkb{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:none}
+    .wgoals{padding:14px 14px 12px}
+    .pgoalgrid{padding:14px 14px 12px}
+    .pgoalgrid label,.wgoals .h,.wnotes .h{font-size:11px;font-weight:800;letter-spacing:.2px;color:#8a9794;margin:0 0 8px}
+    .gh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
     .gh .h{margin:0}
-    .gcount{font-size:11px;font-weight:800;color:var(--dim);background:#f1f3f1;border-radius:999px;padding:3px 9px;white-space:nowrap}
-    .goalrows{display:flex;flex-direction:column}
-    .goalrow{display:flex;align-items:center;gap:8px;border-bottom:1px solid #f0f2ef}
-    .goalrow .gn{font-size:11px;font-weight:800;color:#aab6b4;width:16px;text-align:center;flex:none}
-    .goalrow input{flex:1;min-width:0;border:0;background:transparent;font-size:15px;font-weight:600;padding:11px 2px;min-height:44px}
+    .gcount{font-size:10.5px;font-weight:800;color:#8a9794;background:#f4f5f2;border-radius:999px;padding:3px 8px;white-space:nowrap}
+    .goalrows{display:flex;flex-direction:column;margin:0 -14px}
+    .goalrow{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line2);padding:0 14px}
+    .goalrow:last-child{border-bottom:0}
+    .goalrow .gn{font-size:11px;font-weight:800;color:#b6bfbb;width:14px;text-align:center;flex:none;font-variant-numeric:tabular-nums}
+    .goalrow input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:14.5px;font-weight:700;
+      padding:11px 0;min-height:44px;color:var(--tx)}
+    .goalrow input::placeholder{font-weight:600;color:#b6bfbb}
     .goalrow input:focus{outline:none}
-    .goalrow .gdel,.slot .gdel{flex:none;width:32px;height:32px;min-height:0;border:0;border-radius:8px;
-      background:transparent;color:#b9c4c2;font-size:16px;line-height:1;padding:0;cursor:pointer;font-family:inherit;
+    .goalrow .gsub,.slot .gsub{flex:none;display:inline-flex;align-items:center;gap:4px;border:1px solid transparent;
+      border-radius:999px;padding:3px 7px;font:inherit;font-size:10px;font-weight:800;line-height:1.6;cursor:pointer;
+      max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0;height:auto}
+    .goalrow .gsub i,.slot .gsub i{width:6px;height:6px;border-radius:50%;flex:none;display:block}
+    .goalrow .gdel,.slot .gdel{flex:none;width:28px;height:28px;min-height:0;border:0;border-radius:7px;background:transparent;
+      color:#c2cac6;font-size:15px;line-height:1;padding:0;cursor:pointer;font-family:inherit;
       display:inline-flex;align-items:center;justify-content:center}
-    .goalrow .gdel:hover,.slot .gdel:hover{background:#fdeeee;color:#b42318}
-    .addrow{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;padding:11px;border:1px dashed #d7dedb;border-radius:11px;background:#fbfcfb;color:var(--acc2);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
-    .addrow span{font-size:15px;line-height:1}
-    .addrow.sm{padding:8px;font-size:12px;margin-top:8px}
-    .wbh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-    .wbnum{font-size:12.5px;font-weight:800;color:var(--acc2)}
-    .wbcount{font-size:11px;font-weight:800;color:#9aa8a6}
-    .slot{border-bottom:1px solid #f0f2ef;margin:0}
-    .slot input[type=text]{border:0;font-size:14.5px;min-height:44px;padding:8px 2px}
-    .slot input[type=checkbox]{width:20px;height:20px;flex:none}
+    .goalrow .gdel:hover,.slot .gdel:hover{background:#fdf0ee;color:var(--danger)}
+    .addrow{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;padding:10px;
+      border:1px dashed #dbe0db;border-radius:10px;background:#fcfdfc;color:var(--acc2);font:inherit;font-size:12.5px;
+      font-weight:800;cursor:pointer}
+    .addrow span{font-size:14px;line-height:1}
+    .addrow.sm{padding:8px;font-size:11.5px;margin-top:8px}
+    .wblocks{gap:10px}
+    .wb{padding:12px 12px 10px}
+    .wbh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
+    .wbnum{font-size:11.5px;font-weight:800;color:var(--tx)}
+    .wbcount{font-size:10.5px;font-weight:700;color:#9aa5a2}
+    .slot{display:flex;align-items:center;gap:7px;margin:0;border-bottom:1px solid var(--line2);padding:0}
+    .slot:last-of-type{border-bottom:0}
+    .slot input[type=checkbox]{width:17px;height:17px;flex:none;accent-color:var(--acc);border-radius:5px}
+    .slot input[type=text]{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:13.5px;font-weight:700;
+      padding:10px 0;min-height:42px;color:var(--tx)}
+    .slot input[type=text]::placeholder{font-weight:600;color:#b6bfbb}
+    .slot input[type=text]:focus{outline:none}
+    .wnotes{padding:14px}
+    .wnotes textarea{font-size:14px;line-height:1.9;color:var(--tx)}
+    .wkb{padding:12px}
+    .wkbhead{font-size:11px;font-weight:800;color:#8a9794}
+    .wkbhead .wknum{background:#f2f4f1;color:var(--tx);font-size:10.5px;padding:3px 8px}
+    .wkgoal{font-size:14px;font-weight:700;border-bottom:1px solid var(--line2);min-height:40px}
+    .wkblocks{display:grid;grid-template-columns:1fr;gap:10px}
+    .wkdays{display:flex;flex-direction:column;gap:1px;margin-top:6px}
+    .wday{border-radius:7px;min-height:30px;height:30px;padding:0 6px;gap:7px;overflow:hidden;align-items:center}
+    .wday:hover{background:#f7f8f5}
+    .wday.today{background:var(--acc-soft);box-shadow:none}
+    .wday .dn{font-size:10.5px;font-weight:700;color:var(--dim);flex:0 0 62px;white-space:nowrap}
+    .wday.today .dn{color:var(--acc2);font-weight:800}
+    .wday.today .dn::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;
+      background:var(--acc);margin-inline-start:5px;vertical-align:1px}
+    .wday .dchips{display:flex;flex-wrap:nowrap;gap:4px;flex:1;min-width:0;overflow:hidden}
+    .wday .dchip{font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 6px;border-inline-start:2px solid #999;
+      flex:0 0 auto;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}
+    .wday .dchip.more{background:#f4f5f2 !important;color:#8a9794 !important;border-inline-start-color:#e5e7e3 !important}
+    .wday .dnone{font-size:11px;color:#c9d0cc}
+    .wkr{font-size:10.5px;font-weight:600;color:#9aa5a2}
+    .wkc{font-size:10.5px;font-weight:700;color:#9aa5a2}
+    .wkb .wkgoal{border:0;border-bottom:1px solid var(--line2);background:transparent;border-radius:0;
+      font-size:13.5px;font-weight:700;padding:9px 0;min-height:38px;margin:2px 0 0}
+    .wkb .wkgoal:focus{outline:none;border-bottom-color:var(--acc)}
+    .pgoalgrid .goalbox{border:0;border-bottom:1px dashed #dbe0db;background:transparent;border-radius:0;
+      font-size:16px;font-weight:800;height:46px;min-height:46px;padding:6px 0 4px;line-height:1.5;resize:none;overflow:hidden}
+    .tdbadge{display:none}
+
+    /* ---------- inputs, sheets, bottom ---------- */
+    input[type=text],input[type=date],input[type=time],select,textarea{background:#fff;border-color:var(--line);border-radius:10px;font-size:14.5px}
+    .sheet .inner{border-radius:18px 18px 0 0;border-top:1px solid var(--line)}
+    .sheet h3{font-size:15.5px;font-weight:800;letter-spacing:-.1px}
+    .stseg .stbtn{border-radius:9px;font-weight:700;font-size:13px}
+    .field label{font-size:11px;font-weight:800;color:#8a9794;letter-spacing:.2px}
+    .bottombar{background:linear-gradient(to top,var(--bg) 62%,rgba(247,247,245,0))}
+    .bottombar .btn{border-radius:999px;padding:0 20px;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800}
+    #toast span{background:#141a1a;border-radius:10px;font-size:12.5px;font-weight:700}
+    .diag{font-size:11px;color:#9aa5a2}
+    .startnote{background:#fffdf7;border:1px solid #f0e2c4;border-radius:12px;font-size:12px;box-shadow:none}
+  }
+
+  /* ---------- wide screens: the week becomes seven quiet columns ---------- */
+  @media screen and (min-width:900px){
+    .wstrip{display:none}
+    .wgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;background:#fff;
+      border:1px solid var(--line);border-radius:14px;overflow:hidden}
+    .wcol{border-bottom:0;border-inline-start:1px solid var(--line);padding:12px 10px 10px;min-height:220px;
+      display:flex;flex-direction:column}
+    .wcol:first-child{border-inline-start:0}
+    .wcol .whead{flex-direction:column;gap:1px;margin-bottom:2px;font-size:12.5px}
+    .wcol .whead .dt{font-size:10.5px}
+    .wsum{margin-bottom:8px}
+    .wst .wstl{font-size:12.5px}
+    .wadd{margin-top:auto}
+    .goalrow input{font-size:14px}
+    .wkblocks{grid-template-columns:1fr 1fr}
   }
   @media screen and (max-width:720px){
-    /* goals get the full width on a phone: one week per row, never two squeezed columns */
     .wblocks{grid-template-columns:1fr !important}
-    .wb{padding:12px 12px 10px}
+    .wstrip{gap:5px}
+    .wstrip .wd{padding:7px 1px 5px;min-height:58px;border-radius:9px}
+    .wstrip .wd .wdn{font-size:9.5px}
+    .wstrip .wd .wdd{font-size:14px}
+    .wcol{padding:11px 12px 9px}
+    .wcol .whead{font-size:13px}
+    .trow{grid-template-columns:1fr auto;gap:6px 8px;padding:10px 11px}
+    .trow .ttime{grid-column:1;grid-row:1;min-width:0;font-size:11.5px}
+    .trow .ttl{grid-column:1 / -1;grid-row:2;font-size:14px}
+    .trow .tsub{grid-column:2;grid-row:1;font-size:10.5px}
+    .tmark{width:32px;height:32px;min-height:32px}
+    .cell{min-height:74px;padding:4px;border-radius:8px}
+    .goalrow{padding:0 12px}
+    .goalrows{margin:0 -12px}
+    .gsub{max-width:74px;padding:3px 6px}
+    .wgoals{padding:12px 12px 10px}
+  }
+
+  /* ---------- print additions for the 2.7 week ---------- */
+  @media print{
+    .trow{border-inline-start-color:var(--c,#999) !important;background:#fff !important;padding:2mm 2.4mm !important}
+    .trow.st-missed{border-inline-start-color:#b91c1c !important;background:#fff !important}
+    .trow .ttime{color:#141a1a !important}
+    .dlist{gap:1.6mm !important}
+    .goalrow .gsub,.slot .gsub{display:none !important}
+    /* the week prints as a real paper week: seven columns with room to write */
+    .wcol{min-height:150mm !important;border-radius:2mm !important;border:.6pt solid #cfd3cd !important;padding:2mm !important}
+    .wcol .whead{font-size:7.6pt !important}
+    .wsum{font-size:6.4pt !important;margin-bottom:1.4mm !important}
+    .wsrow{height:auto !important;min-height:0 !important;padding:.7mm 0 !important;border-bottom:.4pt solid #e6e8e4 !important}
+    .wst{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;
+      font-size:6.8pt !important;line-height:1.3 !important;padding-inline-start:1mm !important}
+    .wst .wstl{font-size:6.8pt !important;line-height:1.3 !important}
+    .wstm{width:3.2mm !important;height:3.2mm !important;font-size:5.6pt !important}
+    .wse{font-size:6.2pt !important}
+    .wgoals{padding:2mm !important}
+    .goalrow{padding:0 2mm !important}
+    .goalrow input{font-size:9pt !important;padding:.8mm 0 !important}
+    .wb{min-height:95mm !important}
+    .wnotes textarea{min-height:93mm !important}
+    /* the paper month prints as four stacked week blocks: 4.6mm a day, one page */
+    .paper{gap:2mm !important}
+    .wkblocks{display:block !important}
+    .wkb{height:auto !important;max-height:none !important;padding:1.6mm !important;margin:0 0 1.6mm 0 !important;break-inside:avoid}
+    .wkbhead{font-size:6.8pt !important;margin-bottom:.6mm !important}
+    .wkr,.wkc{font-size:6.2pt !important}
+    .wkb .wkgoal{height:5mm !important;min-height:0 !important;font-size:7.6pt !important;padding:0 !important;
+      border-bottom:.5pt dashed #b9bdb7 !important;border-top:0 !important;margin:0 !important}
+    .wkdays{display:block !important;height:auto !important;margin-top:.6mm !important}
+    .wday{display:flex !important;align-items:center !important;height:4.6mm !important;max-height:4.6mm !important;
+      min-height:0 !important;padding:0 .8mm !important;overflow:hidden !important;border-radius:0 !important;gap:1mm !important}
+    .wday .dn{font-size:6.2pt !important;flex:0 0 16mm !important;line-height:1.1 !important}
+    .wday .dn::after{display:none !important}
+    .wday .dchips{display:flex !important;flex-wrap:nowrap !important;overflow:hidden !important;gap:.8mm !important}
+    .wday .dchip{font-size:6.2pt !important;padding:0 .6mm !important;border-inline-start-width:1.2pt !important;
+      max-width:none !important;white-space:nowrap !important;overflow:hidden !important;line-height:1.3 !important}
+    .wday .dnone{font-size:6pt !important}
+    .wday.today{background:#e7f5f2 !important}
+    .wday.today .dn{color:#0d9488 !important}
+    .wstrip{display:none !important}
+    .wst .wstmeta{display:none !important}
+    .wst{border-inline-start-width:1.6pt !important;padding-inline-start:.8mm !important}
+    .wsrow{border-bottom:0 !important;padding:0 !important;grid-template-columns:3.4mm 1fr !important;gap:.8mm !important}
+    .wadd{display:none !important}
   }
 </style>
 </head>
@@ -836,32 +1059,49 @@ function cut(str, n){
 }
 function chipHtml(t){
   const st = stOf(t);
-  return '<button class="chip' + (st === 'done' ? ' done' : '') + stClass(t) + '" data-task="' + esc(t.id) + '" style="' + taskStyle(t) + '">' +
+  return '<button class="chip' + (st === 'done' ? ' done' : '') + stClass(t) + '" data-task="' + esc(t.id) + '" style="' + chipStyle(t) + '">' +
     (st ? stGlyph(st) + ' ' : '') +
     (t.start ? '<span class="t">' + esc(timeShort(t)) + '</span>' : '') + '<span class="ti">' + esc(cut(t.title, 18)) + '</span></button>';
 }
 
 function weekView(ws){
   const today = todayYmd();
-  let h = '<div class="wgrid">';
+  /* the strip: the whole week in one glance, colours only */
+  let strip = '<div class="wstrip noprint">';
   for (let i = 0; i < 7; i++){
     const d = addDays(ws, i), ds = ymd(d), list = tasksOn(ds);
-    /* each day lists its own tasks with their من – لـ, compact — never sixteen empty hour rows */
-    const shown = list.slice(0, 4);
-    let rows = shown.map(t =>
-      '<div class="wsrow">' +
-        '<button class="wst' + (stOf(t) === 'done' ? ' done' : '') + stClass(t) + '" data-task="' + esc(t.id) + '" style="' + taskStyle(t) + '">' +
-          (stOf(t) ? '<span class="wstm ' + stOf(t) + '" data-mark="' + esc(t.id) + '" title="' + esc(markLabel(stOf(t)) + ' · دوس تاني تغيّر') + '">' + stGlyph(stOf(t)) + '</span>' : '') +
-          (t.start ? '<span class="wt">' + esc(timeShort(t)) + '</span>' : '') + esc(t.title) +
-        '</button>' +
-      '</div>').join('');
-    if (list.length > shown.length) rows += '<div class="wmore">+' + (list.length - shown.length) + ' مهمة</div>';
-    const summary = list.length ? list.length + (list.length === 1 ? ' مهمة' : ' مهام') : 'فاضي';
-    h += '<div class="wcol' + (ds === today ? ' today' : '') + '">' +
+    strip += '<button class="wd' + (ds === today ? ' today' : '') + (beforePlan(ds) ? ' before' : '') + '" data-day="' + ds + '">' +
+      '<span class="wdn">' + WEEK[i] + '</span><span class="wdd">' + d.getDate() + '</span>' +
+      '<span class="wddots">' + (list.length
+        ? list.slice(0, 3).map(t => '<i style="background:' + esc(colorOf(t.subjectId)) + '"></i>').join('')
+        : '<i class="none"></i>') + '</span></button>';
+  }
+  strip += '</div>';
+
+  /* seven day sections: every task on its own hairline row, subject colour on the edge */
+  let h = strip + '<div class="wgrid">';
+  for (let i = 0; i < 7; i++){
+    const d = addDays(ws, i), ds = ymd(d), list = tasksOn(ds);
+    const doneN = list.filter(t => stOf(t) === 'done').length;
+    let rows = list.map(t => {
+      const st = stOf(t);
+      return '<div class="wsrow' + (st ? ' is-' + st : '') + '" style="--c:' + esc(colorOf(t.subjectId)) + '">' +
+        '<button type="button" class="wstm' + (st ? ' ' + st : '') + '" data-mark="' + esc(t.id) + '"' +
+          ' aria-label="' + esc(markLabel(st)) + '" title="' + esc(markLabel(st) + ' · دوس تاني تغيّر') + '">' + stGlyph(st) + '</button>' +
+        '<button class="wst" data-task="' + esc(t.id) + '">' +
+          '<span class="wstl">' + esc(t.title) + '</span>' +
+          '<span class="wstmeta">' + (t.start ? esc(timeShort(t)) + ' · ' : '') + esc(nameOf(t.subjectId)) + '</span>' +
+        '</button></div>';
+    }).join('');
+    if (!rows) rows = '<div class="wse">مفيش مهام</div>';
+    const summary = list.length
+      ? (list.length === 1 ? 'مهمة واحدة' : list.length + ' مهام') + (doneN ? ' · ' + doneN + ' خلصت' : '')
+      : 'فاضي';
+    h += '<div class="wcol' + (ds === today ? ' today' : '') + '" data-day="' + ds + '">' +
       '<div class="whead"><span>' + WEEK[i] + '</span><span class="dt">' + d.getDate() + ' ' + MONTHS[d.getMonth()] + '</span></div>' +
       '<div class="wsum' + (list.length ? '' : ' none') + '">' + summary + '</div>' +
-      '<div class="wslots">' + (rows || '<div class="wsrow"><span class="wse">—</span></div>') + '</div>' +
-      '<button class="wadd" data-add="' + ds + '">＋ ضيف</button></div>';
+      '<div class="wslots">' + rows + '</div>' +
+      '<button class="wadd" data-add="' + ds + '"><span>+</span> ضيف</button></div>';
   }
   return h + '</div>';
 }
@@ -878,10 +1118,11 @@ function timeRange(t, compact){
   /* a range that lands on the half hour keeps the minutes on both ends: 6:00–6:45 م, not 6–6:45 */
   const forceMin = compact && !!(toMins(t.start) % 60 || (t.end && toMins(t.end) % 60));
   const a = hmLabel(t.start, compact, forceMin), pa = ampm(t.start);
+  const LRI = '\u2066', PDI = '\u2069';   /* isolate the numbers so 9:00 – 10:00 never flips */
   if (!t.end) return compact ? a + pa : a + ' ' + pa;
   const b = hmLabel(t.end, compact, forceMin), pb = ampm(t.end);
-  if (pa === pb) return compact ? a + '–' + b + pb : a + ' – ' + b + ' ' + pb;
-  return compact ? a + pa + '–' + b + pb : a + ' ' + pa + ' – ' + b + ' ' + pb;
+  if (pa === pb) return compact ? LRI + a + '–' + b + PDI + pb : LRI + a + ' – ' + b + PDI + ' ' + pb;
+  return compact ? LRI + a + pa + '–' + b + PDI + pb : LRI + a + ' ' + pa + ' – ' + b + PDI + ' ' + pb;
 }
 function timeShort(t){ return timeRange(t, true); }
 
@@ -899,11 +1140,14 @@ function markBtn(t){
   return '<button type="button" class="tmark' + (st ? ' on-' + st : '') + '" data-mark="' + esc(t.id) + '"' +
     ' aria-label="' + esc(markLabel(st)) + '" title="' + esc(markLabel(st) + ' · دوس تاني تغيّر') + '">' + stGlyph(st) + '</button>';
 }
-/* a missed task goes red as a whole; everything else keeps its subject colour */
+/* the subject colour is one thin bar; a missed task is the only thing that turns red */
 function taskStyle(t){
-  return stOf(t) === 'missed'
-    ? 'border-inline-start-color:#b91c1c;background:#fbd9d9;box-shadow:inset 0 0 0 2px #dc2626'
-    : 'border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .10);
+  return '--c:' + esc(colorOf(t.subjectId)) + ';';
+}
+/* a chip in the calendar is the one place a task keeps a soft colour wash */
+function chipStyle(t){
+  if (stOf(t) === 'missed') return 'border-inline-start-color:#dc2626;background:#fdf5f4;color:#b42318';
+  return 'border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .07);
 }
 function taskRow(t){
   const st = stOf(t);
@@ -963,8 +1207,12 @@ function paperMonth(ym){
 function paperWeek(ym){
   if (!state.paper.weeks[ym] || typeof state.paper.weeks[ym] !== 'object') state.paper.weeks[ym] = {};
   const w = state.paper.weeks[ym];
-  if (!Array.isArray(w.goals) || !w.goals.length) w.goals = ['', ''];
-  w.goals = w.goals.map(g => typeof g === 'string' ? g : '');   /* no cap: he adds as many as he wants */
+  if (!Array.isArray(w.goals) || !w.goals.length) w.goals = [{ t: '', s: '' }, { t: '', s: '' }];
+  /* no cap: he adds as many as he wants. an old goal was a plain string — keep its text, no subject */
+  w.goals = w.goals.map(g => {
+    if (typeof g === 'string') return { t: g, s: '' };
+    return { t: (g && typeof g.t === 'string') ? g.t : '', s: (g && SUBJECT_IDS.indexOf(g.s) >= 0) ? g.s : '' };
+  });
   if (typeof w.notes !== 'string') w.notes = '';
   if (!Array.isArray(w.weeks)) w.weeks = [];
   while (w.weeks.length < 4) w.weeks.push({ slots: [] });
@@ -972,8 +1220,9 @@ function paperWeek(ym){
   for (let i = 0; i < 4; i++){
     const wk = w.weeks[i] && typeof w.weeks[i] === 'object' ? w.weeks[i] : (w.weeks[i] = { slots: [] });
     if (!Array.isArray(wk.slots)) wk.slots = [];
-    while (wk.slots.length < 1) wk.slots.push({ t: '', d: false });   /* start with one, add as many as he wants */
-    wk.slots = wk.slots.map(s => ({ t: (s && typeof s.t === 'string') ? s.t : '', d: !!(s && s.d) }));
+    while (wk.slots.length < 1) wk.slots.push({ t: '', d: false, s: '' });   /* start with one, add as many as he wants */
+    wk.slots = wk.slots.map(s => ({ t: (s && typeof s.t === 'string') ? s.t : '', d: !!(s && s.d),
+      s: (s && SUBJECT_IDS.indexOf(s.s) >= 0) ? s.s : '' }));
   }
   return w;
 }
@@ -982,8 +1231,8 @@ function paperMonthView(cur){
   const ym = ymOf(cur), pm = paperMonth(ym), today = todayYmd();
   const dim = new Date(cur.getFullYear(), cur.getMonth()+1, 0).getDate();
   let h = '<div class="paper">';
-  h += '<div class="pgoalgrid"><label>هدف الشهر — إيه اللي عايز تخلصه الشهر ده؟</label>' +
-    '<textarea class="goalbox" rows="2" data-pm="goal" placeholder="مثال: أراجع ٤ وحدات تاريخ كاملة">' + esc(pm.goal) + '</textarea></div>';
+  h += '<div class="pgoalgrid"><label>هدف الشهر</label>' +
+    '<textarea class="goalbox" rows="1" data-pm="goal" placeholder="إيه اللي عايز تخلصه الشهر ده؟">' + esc(pm.goal) + '</textarea></div>';
   h += '<div class="wkblocks">';
   for (let w = 0; w < 4; w++){
     const from = w*7 + 1, to = Math.min(dim, (w+1)*7);
@@ -991,16 +1240,18 @@ function paperMonthView(cur){
     for (let day = from; day <= to; day++){
       const d = new Date(cur.getFullYear(), cur.getMonth(), day), ds = ymd(d), list = tasksOn(ds);
       count += list.length;
+      const show = list.slice(0, 2);
       days += '<button class="wday' + (ds === today ? ' today' : '') + (beforePlan(ds) ? ' before' : '') + '" data-day="' + ds + '">' +
         '<span class="dn">' + WEEK[(d.getDay()+1)%7] + ' ' + day + '</span>' +
-        (ds === today ? '<span class="tdbadge">النهارده</span>' : '') +
         '<span class="dchips">' + (list.length
-          ? list.slice(0, 3).map(t => '<span class="dchip' + stClass(t) + '" style="' + (stOf(t) === 'missed' ? 'border-inline-start-color:#b91c1c;background:#fbd9d9;color:#8f1d1d' : 'border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .12)) + '">' + (stOf(t) ? stGlyph(stOf(t)) + ' ' : '') + esc(cut(t.title, 24)) + '</span>').join('') + (list.length > 3 ? '<span class="dchip">+' + (list.length - 3) + '</span>' : '')
+          ? show.map(t => '<span class="dchip' + stClass(t) + '" style="' + chipStyle(t) + '">' +
+              (stOf(t) ? stGlyph(stOf(t)) + ' ' : '') + esc(cut(t.title, 22)) + '</span>').join('') +
+            (list.length > show.length ? '<span class="dchip more">+' + (list.length - show.length) + '</span>' : '')
           : '<span class="dnone">—</span>') + '</span></button>';
     }
     h += '<div class="wkb"><div class="wkbhead"><span class="wknum">' + WK_LABEL[w] + '</span>' +
-      '<span>' + from + '–' + to + ' ' + MONTHS[cur.getMonth()] + '</span><span class="grow"></span>' +
-      '<span>' + (count ? count + ' مهمة' : 'فاضي') + '</span></div>' +
+      '<span class="wkr">' + from + '–' + to + ' ' + MONTHS[cur.getMonth()] + '</span><span class="grow"></span>' +
+      '<span class="wkc">' + (count ? count + ' مهمة' : 'فاضي') + '</span></div>' +
       '<input class="wkgoal" type="text" data-pm="wgoal" data-w="' + w + '" value="' + esc(pm.weeks[w].goal) + '" placeholder="هدف الأسبوع — مثال: وحدة ' + (w+1) + ' كاملة">' +
       '<div class="wkdays">' + days + '</div></div>';
   }
@@ -1008,14 +1259,31 @@ function paperMonthView(cur){
   return h;
 }
 
+/* a goal's subject: neutral until he picks one, then its colour rides the row */
+function nextSub(sid){
+  const order = ['', 's-math', 's-en', 's-hist', 's-ar'];
+  const i = order.indexOf(sid || '');
+  return order[(i + 1) % order.length];
+}
+function gsubBtn(attr, sid){
+  const c = sid ? colorOf(sid) : '#c2cac6';
+  const nm = sid ? nameOf(sid) : 'بدون';
+  const style = sid
+    ? 'background:' + tint(c, .12) + ';color:' + c + ';border-color:' + tint(c, .34)
+    : 'background:#f4f5f2;color:#8a9794;border-color:#e5e7e3';
+  return '<button type="button" class="gsub" ' + attr + ' style="' + style + '"' +
+    ' title="المادة: ' + esc(sid ? nameOf(sid) : 'بدون مادة') + ' · دوس تغيّر">' +
+    '<i style="background:' + c + '"></i>' + esc(nm) + '</button>';
+}
 function paperWeekGoalsView(cur){
   const ym = ymOf(cur), pw = paperWeek(ym);
   const cnt = n => n === 1 ? 'هدف واحد' : n === 2 ? 'هدفين' : n + ' أهداف';
   let h = '<div class="paper">';
   h += '<div class="wgoals"><div class="gh"><span class="h">أهداف الشهر</span><span class="gcount">' + cnt(pw.goals.length) + '</span></div><div class="goalrows">';
   pw.goals.forEach((g, i) => {
-    h += '<div class="goalrow"><span class="gn">' + (i+1) + '</span>' +
-      '<input type="text" data-pw="goal" data-i="' + i + '" value="' + esc(g) + '" placeholder="هدف ' + (i+1) + '">' +
+    h += '<div class="goalrow" style="--c:' + esc(g.s ? colorOf(g.s) : '#c2cac6') + '"><span class="gn">' + (i+1) + '</span>' +
+      '<input type="text" data-pw="goal" data-i="' + i + '" value="' + esc(g.t) + '" placeholder="هدف ' + (i+1) + '">' +
+      gsubBtn('data-gsub="' + i + '"', g.s) +
       (pw.goals.length > 1 ? '<button class="gdel" data-pwdel="' + i + '" aria-label="امسح الهدف" title="امسح الهدف">×</button>' : '') + '</div>';
   });
   h += '</div><button class="addrow" data-pwadd="1"><span>+</span> ضيف هدف</button></div>';
@@ -1024,8 +1292,9 @@ function paperWeekGoalsView(cur){
     const slots = pw.weeks[w].slots;
     h += '<div class="wb"><div class="wbh"><span class="wbnum">' + WK_LABEL[w] + '</span><span class="wbcount">' + cnt(slots.length) + '</span></div>';
     slots.forEach((sl, i) => {
-      h += '<div class="slot"><input type="checkbox" data-pw="slotd" data-w="' + w + '" data-s="' + i + '"' + (sl.d ? ' checked' : '') + '>' +
+      h += '<div class="slot" style="--c:' + esc(sl.s ? colorOf(sl.s) : '#c2cac6') + '"><input type="checkbox" data-pw="slotd" data-w="' + w + '" data-s="' + i + '"' + (sl.d ? ' checked' : '') + '>' +
         '<input type="text" data-pw="slott" data-w="' + w + '" data-s="' + i + '" value="' + esc(sl.t) + '" placeholder="اكتب هدف الأسبوع">' +
+        gsubBtn('data-gsubw="' + w + ':' + i + '"', sl.s) +
         (slots.length > 1 ? '<button class="gdel" data-slotdel="' + w + ':' + i + '" aria-label="امسح الهدف" title="امسح الهدف">×</button>' : '') + '</div>';
     });
     h += '<button class="addrow sm" data-slotadd="' + w + '"><span>+</span> ضيف هدف</button>';
@@ -1198,7 +1467,7 @@ function importData(file){
 
 /* ============ events ============ */
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-restore],[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel]');
+  const el = e.target.closest('[data-restore],[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel],[data-gsub],[data-gsubw]');
   if (!el) return;
   const g = a => el.getAttribute(a);
   if (g('data-restore') !== null && el.hasAttribute('data-restore')) { restoreBackup(Number(g('data-restore')) || 0); return; }
@@ -1230,7 +1499,18 @@ document.addEventListener('click', e => {
     else if (state.view === 'week') state.mode.week = md;
     save(); render(); return;
   }
-  if (el.hasAttribute('data-pwadd')) { const pw = paperWeek(ymOf(parseYmd(state.cursor))); pw.goals.push(''); save(); render(); return; }
+  if (el.hasAttribute('data-pwadd')) { const pw = paperWeek(ymOf(parseYmd(state.cursor))); pw.goals.push({ t: '', s: '' }); save(); render(); return; }
+  if (el.hasAttribute('data-gsub')) {
+    const pw = paperWeek(ymOf(parseYmd(state.cursor))), i = Number(g('data-gsub'));
+    if (pw.goals[i]) { pw.goals[i].s = nextSub(pw.goals[i].s); save(); render(); }
+    return;
+  }
+  if (el.hasAttribute('data-gsubw')) {
+    const pw = paperWeek(ymOf(parseYmd(state.cursor)));
+    const parts = String(g('data-gsubw')).split(':'), w = Number(parts[0]), i = Number(parts[1]);
+    if (pw.weeks[w] && pw.weeks[w].slots[i]) { pw.weeks[w].slots[i].s = nextSub(pw.weeks[w].slots[i].s); save(); render(); }
+    return;
+  }
   if (el.hasAttribute('data-pwdel')) {
     const pw = paperWeek(ymOf(parseYmd(state.cursor))), i = Number(g('data-pwdel'));
     if (pw.goals.length > 1) pw.goals.splice(i, 1);
@@ -1238,7 +1518,7 @@ document.addEventListener('click', e => {
   }
   if (el.hasAttribute('data-slotadd')) {
     const pw = paperWeek(ymOf(parseYmd(state.cursor))), w = Number(g('data-slotadd'));
-    pw.weeks[w].slots.push({ t: '', d: false });
+    pw.weeks[w].slots.push({ t: '', d: false, s: '' });
     save(); render(); return;
   }
   if (el.hasAttribute('data-slotdel')) {
@@ -1272,7 +1552,7 @@ document.addEventListener('input', e => {
   }
   if (el.hasAttribute && el.hasAttribute('data-pw')) {
     const pw = paperWeek(ymOf(parseYmd(state.cursor))), k = el.getAttribute('data-pw');
-    if (k === 'goal') pw.goals[Number(el.getAttribute('data-i'))] = el.value;
+    if (k === 'goal') { const gi = Number(el.getAttribute('data-i')); if (pw.goals[gi]) pw.goals[gi].t = el.value; }
     else if (k === 'notes') pw.notes = el.value;
     else if (k === 'slott') pw.weeks[Number(el.getAttribute('data-w'))].slots[Number(el.getAttribute('data-s'))].t = el.value;
     else if (k === 'slotd') pw.weeks[Number(el.getAttribute('data-w'))].slots[Number(el.getAttribute('data-s'))].d = !!el.checked;
