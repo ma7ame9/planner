@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="4.3.1">
+<html lang="ar" dir="rtl" data-version="4.3.2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -925,6 +925,12 @@
     .tabbar button svg{width:18px;height:18px}
     .tabbar button.on::before{top:-4px;height:2px}
   }
+  #rf{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  #rf svg{display:block;transition:transform .2s}
+  #rf.spin svg{animation:rfspin .9s linear infinite}
+  @keyframes rfspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  .frinote{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:var(--acc-soft);
+    color:var(--acc2);font-size:12.5px;font-weight:800;text-align:center}
   .shiftrow{display:none;gap:8px;margin:0 0 8px}
   .shiftrow .btn{flex:0 0 auto;min-height:40px;padding:0 14px;font-size:12.5px;font-weight:800;border-radius:11px}
   .shiftrow .btn:first-child{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -1026,6 +1032,9 @@
         <button data-view="week">أسبوع</button>
         <button data-view="day">يوم</button>
       </div>
+      <button class="iconbtn" id="rf" aria-label="تحديث الصفحة" title="تحديث">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4.5V11h-6.5"/></svg>
+      </button>
       <button class="iconbtn" id="sfx" aria-label="الصوت شغال" aria-pressed="true">🔊</button>
     </div>
     <div class="navrow">
@@ -1707,6 +1716,7 @@ function dayView(cur){
     '<button class="btn pri" data-add="' + ds + '">＋ ضيف مهمة</button></div>' +
     '<div class="shiftrow noprint"><button class="btn shf" data-shift="60">زحزح اليوم +ساعة</button>' +
     '<button class="btn shf" data-shift="-60">−ساعة</button></div></div>';
+  if (cur.getDay() === 5) h += '<div class="frinote noprint">الجمعة إجازة — مفيش مهام مكتبية، الدروس بس</div>';
   if (!state.markHint) h += '<div class="mhint noprint">دوس على المربع جنب المهمة: <b>✓</b> خلصت ← <b>✗</b> غلط ← فاضي. ' +
     'خلصت بتفضل في مكانها وبتبهت، والغلط بتحمرّ كلها.</div>';
   if (!list.length){
@@ -1911,6 +1921,16 @@ function sheet(html){
   return d;
 }
 
+/* his rule: four tasks a day is the ceiling — "مش عايز أكثر من كده" */
+const DAY_TASK_MAX = 4;
+function openTaskSheet(dateStr){
+  const n = tasksOn(dateStr).length;
+  if (n >= DAY_TASK_MAX){
+    toast('اليوم فيه ' + n + ' مهام — الحد الأقصى ' + DAY_TASK_MAX + ' في اليوم');
+    return;
+  }
+  taskSheet(null, dateStr);
+}
 function taskSheet(id, dateStr, startStr){
   const t = id ? state.tasks.filter(x => x.id === id)[0] : null;
   const date = t ? t.date : (dateStr || state.cursor || todayYmd());
@@ -2140,7 +2160,7 @@ document.addEventListener('click', e => {
   if (g('data-day')) { state.cursor = g('data-day'); state.view = 'day'; save(); render(); return; }
   if (g('data-task')) { taskSheet(g('data-task')); return; }
   if (el.hasAttribute('data-shift')) { shiftDay(Number(g('data-shift')) || 60); return; }
-  if (g('data-add')) { taskSheet(null, g('data-add')); return; }
+  if (g('data-add')) { openTaskSheet(g('data-add')); return; }
   if (g('data-filter')) {
     const f = g('data-filter');
     if (f === '__all') state.filter = [];
@@ -2244,7 +2264,32 @@ document.addEventListener('input', e => {
 document.getElementById('prev').addEventListener('click', () => shift(-1));
 document.getElementById('next').addEventListener('click', () => shift(1));
 document.getElementById('today').addEventListener('click', () => { state.cursor = todayYmd(); save(); render(); });
-document.getElementById('add').addEventListener('click', () => taskSheet(null, state.cursor));
+document.getElementById('add').addEventListener('click', () => openTaskSheet(state.cursor));
+/* one tap gets the newest release: spin at once, ask the worker, then come back on the same day */
+function hardRefresh(){
+  const btn = document.getElementById('rf');
+  if (btn) btn.classList.add('spin');
+  toast('بنجيب آخر نسخة…');
+  window.__manualRefresh = true;
+  let went = false;
+  const go = (msg) => {
+    if (went) return;
+    went = true;
+    toast(msg || 'اتحدّث');
+    location.replace(location.pathname + '?v=' + Date.now());
+  };
+  const reg = window.__swReg;
+  if (!reg){
+    if ('caches' in window) caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k)))).finally(() => go('اتحدّث'));
+    else setTimeout(() => go('اتحدّث'), 120);
+    return;
+  }
+  try { navigator.serviceWorker.addEventListener('controllerchange', () => go('اتحدّث'), { once: true }); } catch (e) {}
+  reg.update().catch(() => {});
+  if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+  setTimeout(() => go('آخر نسخة'), 1500);
+}
+document.getElementById('rf').addEventListener('click', hardRefresh);
 document.getElementById('subjects').addEventListener('click', subjectsSheet);
 document.getElementById('more').addEventListener('click', () => {
   sheet('<h3>المزيد</h3>' +
@@ -2796,6 +2841,7 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (swapped) return;            /* one reload only, never a loop */
       swapped = true;
+      if (window.__manualRefresh) return;   /* the refresh button drives its own return */
       location.reload();
     });
     updCheck();
