@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="3.2.1">
+<html lang="ar" dir="rtl" data-version="3.2.2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -790,7 +790,7 @@
   .seg{overflow-x:auto;scrollbar-width:none;max-width:100%}
   .seg::-webkit-scrollbar{display:none}
   .seg button{white-space:nowrap}
-  body.toolview .navrow,body.toolview #filters,body.toolview #modeseg,body.toolview .bottombar{display:none !important}
+  body.toolview .navrow,body.toolview #filters,body.toolview #modeseg,body.toolview .bottombar,body.toolview #startnote{display:none !important}
   .daybar .rel{font-size:11px;font-weight:800;color:var(--acc2);background:var(--acc-soft);border-radius:999px;padding:3px 8px;margin-inline-start:6px;vertical-align:2px}
   .stagechip{font-size:11px;font-weight:800;color:var(--acc2);background:var(--acc-soft);border-radius:999px;padding:4px 9px;white-space:nowrap;max-width:132px;overflow:hidden;text-overflow:ellipsis}
   .stagechip:empty{display:none}
@@ -860,6 +860,11 @@
   html.dark{--bg:#0f1518;--bg2:#161f24;--card:#161f24;--tx:#e9eff1;--dim:#9db0b6;--line:#25323a;--line2:#1d282d;
     --acc-soft:#12312d;--shadow:0 1px 2px rgba(0,0,0,.35),0 10px 24px -12px rgba(0,0,0,.7);--shadow-sm:0 1px 2px rgba(0,0,0,.35)}
   html.dark,html.dark body{background-image:none}
+  html.dark header.top{background:rgba(15,21,24,.9) !important}
+  html.dark .bottombar{background:linear-gradient(to top,var(--bg) 60%,rgba(15,21,24,.6)) !important}
+  html.dark h1{color:var(--tx)}
+  html.dark .btn.pri{color:#fff}
+  html.dark .trow,html.dark .chip,html.dark .trowwrap{background:var(--card) !important}
   html.dark .tlwrap,html.dark .wgoals,html.dark .wb,html.dark .wnotes,html.dark .pgoalgrid,html.dark .wkb,
   html.dark .trow,html.dark .cell,html.dark .wcol,html.dark .toolcard,html.dark .pomo,html.dark .seg,
   html.dark .rcard,html.dark .stat{background:var(--card) !important;border-color:var(--line) !important}
@@ -2181,7 +2186,9 @@ function recAnswer(id, got){
   if (got){ it.box = Math.min(4, it.box + 1); it.due = recNextDue(it.box); }
   else { it.box = 0; it.due = recNextDue(0); }
   recSave();
-  toast(got ? 'تمام ✓ هترجع بعد ' + REC_STEPS[it.box] + ' يوم' : 'هترجع بكره تاني');
+  const dd = REC_STEPS[it.box];
+  const word = dd === 1 ? 'يوم' : dd === 2 ? 'يومين' : dd + ' أيام';
+  toast(got ? 'تمام ✓ هترجع بعد ' + word : 'هترجع بكره تاني');
   render();
 }
 function recAdd(){
