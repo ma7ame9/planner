@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="2.5.1">
+<html lang="ar" dir="rtl" data-version="2.5.2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -127,6 +127,12 @@
   .trow.st-done{opacity:.45;filter:grayscale(1)}
   .trow.st-done .ttl{text-decoration:line-through;text-decoration-color:rgba(15,27,36,.45)}
   .trow.st-missed .ttl,.trow.st-missed .ttime,.trow.st-missed .tsub{color:#8f1d1d}
+  .diag{font-size:12px;color:var(--dim);text-align:center;margin:2px 0 12px;line-height:1.8}
+  .diag b{color:var(--tx)}
+  .bkbar{background:#fffbeb;border:1px solid #f3d9a4;border-radius:14px;padding:12px 14px;margin:0 0 10px}
+  .bkbar .bk1{font-size:14px;font-weight:800;color:#7c4a06}
+  .bkbar .bk2{font-size:12px;color:#8a6420;margin:4px 0 10px;line-height:1.7}
+  .bkbar .btn{width:100%;justify-content:center}
   .mhint{font-size:12px;font-weight:700;color:var(--dim);background:#fff;border:1px dashed #d7e0e5;border-radius:12px;
     padding:8px 11px;margin:0 0 9px;line-height:1.8}
   .mhint b{color:var(--acc2)}
@@ -465,6 +471,8 @@
 <script>
 /* ============ data ============ */
 const LS = 'planner.v1';
+const BK = 'planner.backup.v1';      /* rolling snapshots so a bad write can never wipe his tasks */
+const RESCUE = 'planner.rescue.v1';  /* raw copy of any state we could not read */
 const WEEK = ['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const DEFAULT_SUBJECTS = [
@@ -487,8 +495,11 @@ function uid(p){ return (p||'x') + Date.now().toString(36) + Math.random().toStr
 
 function load(){
   let s = null;
-  try { s = JSON.parse(localStorage.getItem(LS) || 'null'); } catch(e) { s = null; }
+  const raw = localStorage.getItem(LS);
+  try { s = JSON.parse(raw || 'null'); } catch(e) { s = null; }
   if (!s || !Array.isArray(s.subjects) || !Array.isArray(s.tasks)) {
+    /* something is stored but we cannot read it: keep the raw copy before we start empty */
+    if (raw) { try { localStorage.setItem(RESCUE, raw); } catch(e) {} }
     s = { subjects: DEFAULT_SUBJECTS.slice(), tasks: [], view: 'month', cursor: todayYmd(), filter: [] };
   }
   /* only the four subjects stay; old ones are folded in without touching the tasks */
@@ -498,7 +509,21 @@ function load(){
     const k = kept[d.id];
     return { id: d.id, name: d.name, color: (k && /^#[0-9a-f]{3,8}$/i.test(k.color || '')) ? k.color : d.color };
   });
-  s.tasks = s.tasks.filter(x => x && x.id && x.date && x.title);
+  /* never drop a task because a field is missing: repair it (older versions wrote fewer fields) */
+  s.repaired = 0;
+  s.tasks = s.tasks.filter(x => x && typeof x === 'object').map(x => {
+    let fixed = false;
+    if (!x.id) { x.id = uid('t'); fixed = true; }
+    if (typeof x.title !== 'string' || !x.title.trim()) { x.title = 'مهمة من غير عنوان'; fixed = true; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(x.date || ''))) {
+      const c = Number(x.createdAt);
+      const d = c ? new Date(c) : new Date();
+      x.date = ymd(isNaN(d) ? new Date() : d);
+      fixed = true;
+    }
+    if (fixed) s.repaired++;
+    return x;
+  });
   s.tasks.forEach(t => {
     if (SUBJECT_IDS.indexOf(t.subjectId) >= 0) return;
     t.subjectId = OLD_SUBJECT_MAP[t.subjectId] || '';
@@ -536,7 +561,73 @@ function load(){
   s.mode = { month: md.month === 'grid' ? 'grid' : 'paper', week: md.week === 'days' ? 'days' : 'goals' };
   return s;
 }
-function save(){ try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e){ toast('مساحة التخزين اتملّت'); } }
+function snapshot(reason, src){
+  try {
+    const from = (src && Array.isArray(src.tasks)) ? src : state;
+    const arr = JSON.parse(localStorage.getItem(BK) || '[]');
+    const list = Array.isArray(arr) ? arr : [];
+    const now = Date.now();
+    /* don't stack identical snapshots taken seconds apart */
+    if (list[0] && list[0].reason === reason && now - list[0].ts < 60000) return;
+    list.unshift({ ts: now, reason: reason, tasks: from.tasks, subjects: from.subjects || state.subjects, paper: from.paper || state.paper });
+    localStorage.setItem(BK, JSON.stringify(list.slice(0, 4)));
+  } catch(e) {}
+}
+function backups(){
+  try { const a = JSON.parse(localStorage.getItem(BK) || '[]'); return Array.isArray(a) ? a.filter(b => b && Array.isArray(b.tasks)) : []; }
+  catch(e) { return []; }
+}
+function save(){
+  try {
+    const prevRaw = localStorage.getItem(LS);
+    if (prevRaw) {
+      let prev = null;
+      try { prev = JSON.parse(prevRaw); } catch(e) { prev = null; }
+      if (!prev || !Array.isArray(prev.tasks)) {
+        try { localStorage.setItem(RESCUE, prevRaw); } catch(e) {}   /* keep the unreadable copy, never throw it away */
+      } else if (Array.isArray(state.tasks) && state.tasks.length < prev.tasks.length) {
+        /* writing fewer tasks than the device already had: keep the bigger copy first */
+        snapshot('before-shrink', prev);   /* keep the bigger copy that was on the device */
+      }
+    }
+    localStorage.setItem(LS, JSON.stringify(state));
+  } catch(e) { toast('مساحة التخزين اتملّت'); }
+}
+function mergeBackup(b){
+  if (!b || !Array.isArray(b.tasks)) return 0;
+  const have = {};
+  state.tasks.forEach(t => { have[t.id] = 1; });
+  let added = 0;
+  b.tasks.forEach(t => { if (t && t.id && !have[t.id]) { state.tasks.push(t); have[t.id] = 1; added++; } });
+  if (Array.isArray(b.subjects)) {
+    const ids = {};
+    state.subjects.forEach(x => { ids[x.id] = 1; });
+    b.subjects.forEach(x => { if (x && x.id && !ids[x.id]) { state.subjects.push(x); ids[x.id] = 1; } });
+  }
+  if (b.paper && typeof b.paper === 'object') {
+    ['months','weeks'].forEach(k => {
+      const src = b.paper[k]; if (!src || typeof src !== 'object') return;
+      if (!state.paper[k] || typeof state.paper[k] !== 'object') state.paper[k] = {};
+      Object.keys(src).forEach(ym => { if (!state.paper[k][ym]) state.paper[k][ym] = src[ym]; });
+    });
+  }
+  return added;
+}
+function restoreBackup(i){
+  const b = backups()[i];
+  if (!b) return;
+  const added = mergeBackup(b);
+  save(); closeSheet(); render();
+  toast(added ? 'رجعت ' + added + ' مهمة' : 'مفيش حاجة ناقصة — كل المهام موجودة');
+}
+function adoptOther(incoming){
+  if (!incoming || !Array.isArray(incoming.tasks)) return;
+  const have = {};
+  state.tasks.forEach(t => { have[t.id] = 1; });
+  let added = 0;
+  incoming.tasks.forEach(t => { if (t && t.id && !have[t.id]) { state.tasks.push(t); have[t.id] = 1; added++; } });
+  if (added) { save(); render(); toast('اتضافت ' + added + ' مهمة كانت في نسخة تانية من الصفحة'); }
+}
 
 function subjectById(id){ return state.subjects.filter(s => s.id === id)[0] || null; }
 function colorOf(id){ const s = subjectById(id); return s ? s.color : '#94a3b8'; }
@@ -593,6 +684,14 @@ function render(){
   } else {
     document.getElementById('period').textContent = WEEK[(cur.getDay()+1)%7] + ' ' + cur.getDate() + ' ' + MONTHS[cur.getMonth()];
     v.innerHTML = dayView(cur);
+  }
+  const bk = backups().filter(b => b.tasks.length);
+  if (!state.tasks.length && bk.length) {
+    const newest = bk[0];
+    const d = new Date(newest.ts);
+    v.innerHTML = '<div class="bkbar"><div class="bk1">لقيت نسخة احتياطية فيها <b>' + newest.tasks.length + '</b> مهمة</div>' +
+      '<div class="bk2">محفوظة ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + ' ' + hhmm(d.getHours()*60 + d.getMinutes()) + ' — تقدر ترجّعها من غير ما تضيّع أي حاجة دلوقتي</div>' +
+      '<button class="btn pri" data-restore="0">استرجاع النسخة</button></div>' + v.innerHTML;
   }
   const note = document.getElementById('startnote');
   if (note) {
@@ -1019,9 +1118,10 @@ function importData(file){
 
 /* ============ events ============ */
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel]');
+  const el = e.target.closest('[data-restore],[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel]');
   if (!el) return;
   const g = a => el.getAttribute(a);
+  if (g('data-restore') !== null && el.hasAttribute('data-restore')) { restoreBackup(Number(g('data-restore')) || 0); return; }
   if (g('data-mark')) { cycleMark(g('data-mark')); return; }
   if (el.hasAttribute('data-st')) {
     const v = g('data-st');
@@ -1118,11 +1218,17 @@ document.getElementById('more').addEventListener('click', () => {
     '<button class="btn" id="m-print" style="width:100%;justify-content:center;margin-bottom:8px">طباعة</button>' +
     '<button class="btn" id="m-export" style="width:100%;justify-content:center;margin-bottom:8px">تصدير نسخة</button>' +
     '<button class="btn" id="m-import" style="width:100%;justify-content:center;margin-bottom:8px">استيراد نسخة</button>' +
+    (backups().filter(b => b.tasks.length).length ? '<button class="btn" id="m-restore" style="width:100%;justify-content:center;margin-bottom:8px">استرجاع نسخة احتياطية (' + backups().filter(b => b.tasks.length)[0].tasks.length + ' مهمة)</button>' : '') +
+    '<div class="diag">المهام المحفوظة: <b>' + state.tasks.length + '</b>' +
+      (backups().filter(b => b.tasks.length).length ? ' · آخر نسخة احتياطية: <b>' + backups().filter(b => b.tasks.length)[0].tasks.length + '</b> مهمة' : '') +
+      (state.repaired ? ' · اتصلّح ' + state.repaired + ' مهمة ناقصة الحقول' : '') + '</div>' +
     '<button class="btn ghost" data-close="1" style="width:100%;justify-content:center">إلغاء</button>');
   document.getElementById('m-sub').addEventListener('click', () => { closeSheet(); subjectsSheet(); });
   document.getElementById('m-print').addEventListener('click', () => { closeSheet(); window.print(); });
   document.getElementById('m-export').addEventListener('click', () => { closeSheet(); exportData(); });
   document.getElementById('m-import').addEventListener('click', () => { closeSheet(); document.getElementById('file').click(); });
+  const mr = document.getElementById('m-restore');
+  if (mr) mr.addEventListener('click', () => { closeSheet(); restoreBackup(0); });
 });
 document.getElementById('print').addEventListener('click', () => window.print());
 document.getElementById('export').addEventListener('click', exportData);
@@ -1150,6 +1256,11 @@ function applyHash(){
   else if (/^\d{4}-\d{2}$/.test(d)) state.cursor = d + '-01';
 }
 function syncHash(){ try { history.replaceState(null, '', '#' + state.view + '/' + state.cursor); } catch(e) {} }
+
+window.addEventListener('storage', e => {
+  if (!e || e.key !== LS) return;
+  try { adoptOther(JSON.parse(e.newValue || 'null')); } catch(err) {}
+});
 
 /* boot */
 state = load();
