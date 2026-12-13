@@ -1,6 +1,6 @@
 /* مخطط المذاكرة — service worker (offline shell). Scope is /planner/ only,
    so it never touches the AI app at the site root. */
-const CACHE = 'planner-v4-4-0';
+const CACHE = 'planner-v4-4-1';
 const ASSETS = [
   './',
   './index.html',
@@ -14,7 +14,19 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  /* GitHub Pages answers some files with 206 (partial) and addAll refuses those,
+     which used to kill the whole install and leave the app with no worker at all.
+     Fetch each file on its own and keep whatever came back whole. */
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await Promise.all(ASSETS.map(async (u) => {
+      try {
+        const res = await fetch(new Request(u, { cache: 'reload' }));
+        if (res && res.status === 200) await c.put(u, res);
+      } catch (err) {}
+    }));
+    try { await self.skipWaiting(); } catch (err) {}
+  })());
 });
 
 self.addEventListener('activate', (e) => {
