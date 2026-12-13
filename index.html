@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="4.2.1">
+<html lang="ar" dir="rtl" data-version="4.3.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -114,6 +114,9 @@
   .daybar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:nowrap}
   .daybar .ttl{font-size:15px;font-weight:800;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .daybar .btn{flex:0 0 auto}
+  .shiftrow{display:flex;gap:8px;margin:0 0 10px}
+  .shiftrow .btn{flex:0 0 auto;min-height:38px;padding:0 12px;font-size:12.5px;font-weight:800;border-radius:11px}
+  .shiftrow .btn.shf:first-child{background:var(--acc);color:#fff;border-color:var(--acc)}
   /* day: one plain list of tasks, each with its own من – لـ */
   .dlist{display:flex;flex-direction:column;gap:8px}
   .trow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;
@@ -220,9 +223,14 @@
   .tabbar button.on{color:var(--acc)}
   .tabbar button.on::before{content:'';position:absolute;top:-6px;inset-inline:16%;height:2.5px;border-radius:2px;background:var(--acc)}
   @media (min-width:900px){.tabbar{justify-content:center;gap:4px}.tabbar button{flex:0 0 auto;min-width:78px;font-size:11px}}
-  .bottombar{position:fixed;inset-inline:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:30;display:flex;justify-content:center;
+  .bottombar{position:fixed;inset-inline:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:30;display:flex;justify-content:center;gap:8px;
     padding:0 12px;background:transparent}
   .bottombar .btn{box-shadow:var(--shadow)}
+  .bottombar .shf{display:none;min-height:44px;padding:0 12px;font-size:12.5px;font-weight:800;border-radius:999px;white-space:nowrap}
+  body.dayview .bottombar .shf{display:inline-flex}
+  body.dayview .bottombar .shf:first-child{background:var(--acc);border-color:var(--acc);color:#fff}
+  body.dayview .bottombar #add{background:var(--card);border:1px solid var(--line);color:var(--tx)}
+  @media (max-width:400px){ .bottombar .shf{padding:0 10px;font-size:12px} body.dayview #add{min-width:120px !important;padding:0 14px} }
 
   /* toast */
   #toast{position:fixed;inset-inline:0;bottom:86px;display:flex;justify-content:center;pointer-events:none;z-index:70}
@@ -672,6 +680,10 @@
     .stseg .stbtn{border-radius:9px;font-weight:700;font-size:13px}
     .field label{font-size:11px;font-weight:800;color:#8a9794;letter-spacing:.2px}
     .bottombar .btn{border-radius:999px;padding:0 20px;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800}
+    /* in the day view the shift button is the red one; the undo and add buttons stay quiet */
+    body.dayview .bottombar .shf{background:var(--card);border:1px solid var(--line);color:var(--tx)}
+    body.dayview .bottombar .shf:first-child{background:var(--acc);border-color:var(--acc);color:#fff}
+    body.dayview .bottombar #add{background:var(--card);border:1px solid var(--line);color:var(--tx)}
     #toast span{background:#141a1a;border-radius:10px;font-size:12.5px;font-weight:700}
     .diag{font-size:11px;color:#9aa5a2}
     .startnote{background:var(--card)df7;border:1px solid #f0e2c4;border-radius:12px;font-size:12px;box-shadow:none}
@@ -1029,7 +1041,9 @@
   <button data-view="settings"><svg viewBox="0 0 24 24"><path d="M3.5 8h8.6"/><circle cx="16.4" cy="8" r="2.6"/><path d="M20.5 16h-8.6"/><circle cx="7.6" cy="16" r="2.6"/></svg><span>إعدادات</span></button>
 </nav>
 <div class="bottombar noprint">
-  <button class="btn pri" id="add" style="min-width:200px;justify-content:center">＋ مهمة جديدة</button>
+  <button class="btn shf" data-shift="60" id="shfUp">زحزح اليوم +ساعة</button>
+  <button class="btn shf" data-shift="-60" id="shfDn" aria-label="ساعة لورا">−ساعة</button>
+  <button class="btn pri" id="add" style="min-width:170px;justify-content:center">＋ مهمة جديدة</button>
 </div>
 <div id="toast"><span></span></div>
 
@@ -1259,7 +1273,10 @@ function render(){
   renderFilters();
   renderModes();
   const cur = parseYmd(state.cursor);
-  if (document.body && document.body.classList) document.body.classList.toggle('toolview', isToolView());
+  if (document.body && document.body.classList){
+    document.body.classList.toggle('toolview', isToolView());
+    document.body.classList.toggle('dayview', state.view === 'day');
+  }
   const stageChip = document.getElementById('stagechip');
   if (stageChip) stageChip.textContent = SET && SET.stage ? SET.stage : '';
   if (isToolView()){
@@ -1609,6 +1626,28 @@ function tlScrollDay(){
 }
 function tlScrollToNow(){ tlScrollDay(); }
 
+/* move every block of the day the user is looking at, one hour at a time */
+const DAY_END = 24*60 - 1;
+function shiftDay(minutes){
+  const ds = state.cursor;
+  let moved = 0, cut = 0;
+  state.tasks.forEach(t => {
+    if (t.date !== ds || !t.start) return;          /* untimed rows stay where they are */
+    if (stOf(t) === 'done') return;                  /* finished work is history, never moved */
+    const s0 = toMins(t.start), e0 = t.end ? toMins(t.end) : s0 + 30;
+    let s1 = s0 + minutes, e1 = e0 + minutes;
+    if (e1 > DAY_END){ e1 = DAY_END; cut++; }        /* a block that would pass midnight is trimmed to 23:59 */
+    if (s1 >= e1) s1 = Math.max(0, e1 - 30);
+    if (s1 < 0) s1 = 0;
+    if (s1 >= e1) return;
+    t.start = hhmm(s1); t.end = hhmm(e1);
+    t.dur = Math.max(5, e1 - s1);
+    moved++;
+  });
+  if (!moved){ toast('مفيش مهام بوقت في اليوم ده'); return; }
+  save(); render();
+  toast('زحزحت ' + moved + ' مهمة ' + (minutes > 0 ? 'ساعة لقدام' : 'ساعة لورا') + (cut ? ' · ' + cut + ' اتقصّت عند 11:59 م' : ''));
+}
 function dayView(cur){
   const ds = ymd(cur), list = tasksOn(ds);
   const timed = list.filter(t => t.start).sort((a, b) => toMins(a.start) - toMins(b.start));
@@ -2008,7 +2047,7 @@ function importData(file){
 
 /* ============ events ============ */
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-restore],[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel],[data-gsub],[data-gsubw],[data-pmadd],[data-pmgsub],[data-pmgdel],[data-pomo],[data-pomobg],[data-rec],[data-recshow],[data-recadd],[data-recdel],[data-anadd],[data-andel],[data-set]');
+  const el = e.target.closest('[data-restore],[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel],[data-gsub],[data-gsubw],[data-pmadd],[data-pmgsub],[data-pmgdel],[data-pomo],[data-pomobg],[data-rec],[data-recshow],[data-recadd],[data-recdel],[data-anadd],[data-andel],[data-set],[data-shift]');
   if (!el) return;
   const g = a => el.getAttribute(a);
   if (el.hasAttribute('data-pomocfg-open')){
@@ -2049,6 +2088,7 @@ document.addEventListener('click', e => {
   if (g('data-slot')) { taskSheet(null, g('data-slot-date'), String(g('data-slot')).padStart(2,'0') + ':00'); return; }
   if (g('data-day')) { state.cursor = g('data-day'); state.view = 'day'; save(); render(); return; }
   if (g('data-task')) { taskSheet(g('data-task')); return; }
+  if (el.hasAttribute('data-shift')) { shiftDay(Number(g('data-shift')) || 60); return; }
   if (g('data-add')) { taskSheet(null, g('data-add')); return; }
   if (g('data-filter')) {
     const f = g('data-filter');
@@ -2686,9 +2726,21 @@ window.addEventListener('focus', () => {
   if (LAST_DAY !== before || state.view === 'day'){ render(); syncHash(); }
 });
 
+const BUILD = document.documentElement.getAttribute('data-version') || '0';
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    /* a build query on the script URL: the browser treats each release as a new worker,
+       so a cached sw.js can never keep the app on an old shell */
+    navigator.serviceWorker.register('./sw.js?v=' + BUILD, { updateViaCache: 'none' }).then((reg) => {
+      window.__swReg = reg;
+      reg.update().catch(() => {});
+    }).catch(() => {});
+    let swapped = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (swapped) return;            /* one reload only, never a loop */
+      swapped = true;
+      location.reload();
+    });
     updCheck();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) updCheck(); });
     setInterval(updCheck, 120000);
@@ -2711,10 +2763,16 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   UPD_BUSY = true;
   b.textContent = 'بنحدّث…';
-  const done = () => location.reload();
-  const p = ('caches' in window) ? caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k)))) : Promise.resolve();
-  p.then(() => navigator.serviceWorker.getRegistrations()).then((rs) => Promise.all((rs || []).map((r) => r.unregister())))
-   .then(done).catch(done);
+  const reg = window.__swReg;
+  const go = () => { if (reg && reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); };
+  if (reg) reg.update().catch(() => {});
+  go();
+  /* the worker answers with controllerchange and the listener reloads once;
+     this timer is the fallback when there is no worker in play at all */
+  setTimeout(() => {
+    const p = ('caches' in window) ? caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k)))) : Promise.resolve();
+    p.then(() => location.reload());
+  }, reg ? 1200 : 0);
 });
 </script>
 </body>
