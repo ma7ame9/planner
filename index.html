@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="2.8.1">
+<html lang="ar" dir="rtl" data-version="2.8.3">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -622,7 +622,10 @@
       background:var(--acc);margin-inline-start:5px;vertical-align:1px}
     .wday .dchips{display:flex;flex-wrap:nowrap;gap:4px;flex:1;min-width:0;overflow:hidden}
     .wday .dchip{font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 6px;border-inline-start:2px solid #999;
-      flex:0 1 auto;max-width:126px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}
+      flex:0 1 auto;max-width:112px;min-width:0;overflow:hidden;text-overflow:clip;white-space:nowrap;line-height:1.5;
+      unicode-bidi:plaintext}
+    .wday.wempty{justify-content:center;background:#fafbf9}
+    .wday .wempty-t{font-size:11.5px;font-weight:700;color:#a9b3ae}
     .wday .dchip.more{background:#f4f5f2 !important;color:#8a9794 !important;border-inline-start-color:#e5e7e3 !important}
     .wday .dnone{font-size:11px;color:#c9d0cc}
     .wkr{font-size:10.5px;font-weight:600;color:#9aa5a2}
@@ -1053,6 +1056,20 @@ function monthView(cur){
   return h;
 }
 
+/* shorten at a word boundary: nothing gets sliced mid-word in Arabic or English */
+function shortTitle(str, max){
+  const a = String(str == null ? '' : str).replace(/\s*[\u2014\u2013]\s*/g, ' · ').replace(/\s+/g, ' ').trim();
+  if (a.length <= max) return a + '\u200F';
+  const words = a.split(' ');
+  let out = '';
+  for (let i = 0; i < words.length; i++){
+    const next = out ? out + ' ' + words[i] : words[i];
+    if (next.length > max - 1) break;
+    out = next;
+  }
+  if (!out) out = a.slice(0, max - 1);
+  return out.replace(/[،,.\-:·]+$/, '').trim() + '…\u200F';
+}
 function cut(str, n){
   // long dashes are bidi-neutral and break the shaping of a clipped RTL line, so swap them for a dot
   const a = String(str == null ? '' : str).replace(/\s*[\u2014\u2013]\s*/g, ' · ');
@@ -1063,7 +1080,7 @@ function chipHtml(t){
   const st = stOf(t);
   return '<button class="chip' + (st === 'done' ? ' done' : '') + stClass(t) + '" data-task="' + esc(t.id) + '" style="' + chipStyle(t) + '">' +
     (st ? stGlyph(st) + ' ' : '') +
-    (t.start ? '<span class="t">' + esc(timeShort(t)) + '</span>' : '') + '<span class="ti">' + esc(cut(t.title, 18)) + '</span></button>';
+    (t.start ? '<span class="t">' + esc(timeShort(t)) + '</span>' : '') + '<span class="ti">' + esc(shortTitle(t.title, 18)) + '</span></button>';
 }
 
 function weekView(ws){
@@ -1239,17 +1256,23 @@ function paperMonthView(cur){
   for (let w = 0; w < 4; w++){
     const from = w*7 + 1, to = Math.min(dim, (w+1)*7);
     let count = 0, days = '';
+    for (let day = from; day <= to; day++) count += tasksOn(ymd(new Date(cur.getFullYear(), cur.getMonth(), day))).length;
+    if (!count){
+      /* a week with nothing in it: one calm line, not seven rows of dashes */
+      const firstDay = ymd(new Date(cur.getFullYear(), cur.getMonth(), from));
+      days = '<button class="wday wempty" data-day="' + firstDay + '"><span class="wempty-t">مفيش مهام الأسبوع ده — دوس تضيف</span></button>';
+    } else {
     for (let day = from; day <= to; day++){
       const d = new Date(cur.getFullYear(), cur.getMonth(), day), ds = ymd(d), list = tasksOn(ds);
-      count += list.length;
       const show = list.slice(0, 2);
       days += '<button class="wday' + (ds === today ? ' today' : '') + (beforePlan(ds) ? ' before' : '') + '" data-day="' + ds + '">' +
         '<span class="dn">' + WEEK[(d.getDay()+1)%7] + ' ' + day + '</span>' +
         '<span class="dchips">' + (list.length
           ? show.map(t => '<span class="dchip' + stClass(t) + '" style="' + chipStyle(t) + '">' +
-              (stOf(t) ? stGlyph(stOf(t)) + ' ' : '') + esc(cut(t.title, 22)) + '</span>').join('') +
+              (stOf(t) ? stGlyph(stOf(t)) + ' ' : '') + esc(shortTitle(t.title, 20)) + '</span>').join('') +
             (list.length > show.length ? '<span class="dchip more">+' + (list.length - show.length) + '</span>' : '')
           : '<span class="dnone">—</span>') + '</span></button>';
+    }
     }
     h += '<div class="wkb"><div class="wkbhead"><span class="wknum">' + WK_LABEL[w] + '</span>' +
       '<span class="wkr">' + from + '–' + to + ' ' + MONTHS[cur.getMonth()] + '</span><span class="grow"></span>' +
