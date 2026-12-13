@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="3.0.0">
+<html lang="ar" dir="rtl" data-version="3.1.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -842,6 +842,24 @@ const OLD_SUBJECT_MAP = { 's-ar':'s-ar', 's-math':'s-math', 's-en':'s-en', 's-so
 let state = null;
 
 function todayYmd(){ const d = new Date(); return ymd(d); }
+/* the app has to notice midnight by itself: a timer on the next midnight, plus a check
+   whenever the tab comes back, so the new day shows without a refresh or a single tap */
+let LAST_DAY = null, MID_T = null;
+function rolloverCheck(){
+  const t = todayYmd();
+  if (!LAST_DAY){ LAST_DAY = t; return; }
+  if (t === LAST_DAY) return;
+  const prev = LAST_DAY;
+  LAST_DAY = t;
+  if (state.cursor === prev) state.cursor = t;   /* he was looking at today: follow the new day */
+  save(); render();
+}
+function scheduleMidnight(){
+  if (MID_T) clearTimeout(MID_T);
+  const now = new Date();
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 2);
+  MID_T = setTimeout(() => { rolloverCheck(); scheduleMidnight(); }, Math.max(1000, next - now));
+}
 function ymd(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
 function parseYmd(s){ const p = String(s||'').split('-').map(Number); return new Date(p[0], (p[1]||1)-1, p[2]||1); }
 function addDays(d,n){ const x = new Date(d); x.setDate(x.getDate()+n); return x; }
@@ -1355,7 +1373,20 @@ function renderModes(){
 }
 
 /* ============ paper system: month goal -> 4 weeks -> days ============ */
-const WK_LABEL = ['الأسبوع الأول','الأسبوع التاني','الأسبوع التالت','الأسبوع الرابع'];
+const WK_LABEL = ['الأسبوع الأول','الأسبوع التاني','الأسبوع التالت','الأسبوع الرابع','الأسبوع الخامس','الأسبوع السادس'];
+/* the real weeks of a month: Saturday to Friday, clipped to the days this month owns */
+function monthWeeks(y, m){
+  const last = new Date(y, m+1, 0);
+  let ws = weekStart(new Date(y, m, 1));
+  const out = [];
+  while (ws <= last){
+    const days = [];
+    for (let i = 0; i < 7; i++){ const d = addDays(ws, i); if (d.getMonth() === m) days.push(d.getDate()); }
+    if (days.length) out.push({ start: ymd(ws), from: days[0], to: days[days.length-1], days });
+    ws = addDays(ws, 7);
+  }
+  return out;
+}
 function ymOf(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
 function paperMonth(ym){
   if (!state.paper.months[ym] || typeof state.paper.months[ym] !== 'object') state.paper.months[ym] = {};
@@ -1374,6 +1405,13 @@ function paperMonth(ym){
     if (!m.weeks[i] || typeof m.weeks[i] !== 'object') m.weeks[i] = { goal: '' };
     if (typeof m.weeks[i].goal !== 'string') m.weeks[i].goal = '';
   }
+  /* week goals now hang off the week's Saturday, so a Sat->Fri week keeps its goal when the month changes shape.
+     an older month kept them by position: put each one on the week it used to sit in */
+  if (!m.wgoal || typeof m.wgoal !== 'object' || Array.isArray(m.wgoal)) m.wgoal = {};
+  const mw = monthWeeks(Number(ym.slice(0,4)), Number(ym.slice(5,7)) - 1);
+  mw.forEach((w, i) => {
+    if (typeof m.wgoal[w.start] !== 'string') m.wgoal[w.start] = (m.weeks[i] && m.weeks[i].goal) || '';
+  });
   return m;
 }
 function paperWeek(ym){
@@ -1401,7 +1439,7 @@ function paperWeek(ym){
 
 function paperMonthView(cur){
   const ym = ymOf(cur), pm = paperMonth(ym), today = todayYmd();
-  const dim = new Date(cur.getFullYear(), cur.getMonth()+1, 0).getDate();
+  const mws = monthWeeks(cur.getFullYear(), cur.getMonth());
   let h = '<div class="paper">';
   const mcnt = n => n === 1 ? 'هدف واحد' : n === 2 ? 'هدفين' : n + ' أهداف';
   h += '<div class="pgoalgrid"><div class="gh"><span class="h">أهداف الشهر</span><span class="gcount">' + mcnt(pm.goals.length) + '</span></div><div class="goalrows">';
@@ -1413,8 +1451,8 @@ function paperMonthView(cur){
   });
   h += '</div><button class="addrow" data-pmadd="1"><span>+</span> ضيف هدف</button></div>';
   h += '<div class="wkblocks">';
-  for (let w = 0; w < 4; w++){
-    const from = w*7 + 1, to = Math.min(dim, (w+1)*7);
+  for (let w = 0; w < mws.length; w++){
+    const wk = mws[w], from = wk.from, to = wk.to;
     let count = 0, days = '';
     for (let day = from; day <= to; day++) count += tasksOn(ymd(new Date(cur.getFullYear(), cur.getMonth(), day))).length;
     if (!count){
@@ -1437,7 +1475,7 @@ function paperMonthView(cur){
     h += '<div class="wkb"><div class="wkbhead"><span class="wknum">' + WK_LABEL[w] + '</span>' +
       '<span class="wkr">' + from + '–' + to + ' ' + MONTHS[cur.getMonth()] + '</span><span class="grow"></span>' +
       '<span class="wkc">' + (count ? count + ' مهمة' : 'فاضي') + '</span></div>' +
-      '<input class="wkgoal" type="text" data-pm="wgoal" data-w="' + w + '" value="' + esc(pm.weeks[w].goal) + '" placeholder="هدف الأسبوع — مثال: وحدة ' + (w+1) + ' كاملة">' +
+      '<input class="wkgoal" type="text" data-pm="wgoal" data-w="' + wk.start + '" value="' + esc(pm.wgoal[wk.start] || '') + '" placeholder="هدف الأسبوع — مثال: وحدة ' + (w+1) + ' كاملة">' +
       '<div class="wkdays">' + days + '</div></div>';
   }
   h += '</div></div>';
@@ -1566,10 +1604,7 @@ function toast(msg){
 function shift(dir){
   const cur = parseYmd(state.cursor);
   if (state.view === 'month') { state.cursor = ymd(new Date(cur.getFullYear(), cur.getMonth()+dir, 1)); }
-  else if (state.view === 'week') {
-    if (state.mode.week === 'days') state.cursor = ymd(addDays(cur, 7*dir));
-    else state.cursor = ymd(new Date(cur.getFullYear(), cur.getMonth()+dir, 1));
-  }
+  else if (state.view === 'week') state.cursor = ymd(addDays(cur, 7*dir));
   else { state.cursor = ymd(addDays(cur, dir)); }
   save(); render();
 }
@@ -1791,7 +1826,7 @@ document.addEventListener('input', e => {
   if (el.hasAttribute && el.hasAttribute('data-pm')) {
     const pm = paperMonth(ymOf(parseYmd(state.cursor))), k = el.getAttribute('data-pm');
     if (k === 'goal') pm.goal = el.value;
-    else if (k === 'wgoal') pm.weeks[Number(el.getAttribute('data-w'))].goal = el.value;
+    else if (k === 'wgoal') pm.wgoal[String(el.getAttribute('data-w'))] = el.value;
     save(); return;
   }
   if (el.hasAttribute && el.hasAttribute('data-pw')) {
@@ -1879,6 +1914,21 @@ render();
 syncHash();
 sfxEl('done'); sfxEl('missed'); paintSfx();   /* load both clips once, then never again */
 window.addEventListener('hashchange', () => { applyHash(); render(); syncHash(); });
+
+/* midnight: the day turns over on its own, and coming back to the tab re-checks it */
+LAST_DAY = todayYmd();
+scheduleMidnight();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  const before = LAST_DAY;
+  rolloverCheck();
+  if (LAST_DAY !== before || state.view === 'day'){ render(); syncHash(); }
+});
+window.addEventListener('focus', () => {
+  const before = LAST_DAY;
+  rolloverCheck();
+  if (LAST_DAY !== before || state.view === 'day'){ render(); syncHash(); }
+});
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
