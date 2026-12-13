@@ -4,7 +4,14 @@ import { open, fourTasks, task, today, ymd, baseState } from './fixtures.mjs';
 const VIEWS = ['day', 'week', 'month', 'pomo', 'recall', 'analysis', 'settings'];
 const goView = async (page, v) => {
   const sel = ['month', 'week', 'day'].includes(v) ? `#seg button[data-view="${v}"]` : `#tabbar button[data-view="${v}"]`;
-  await page.locator(sel).first().click({ force: true });
+  const btn = page.locator(sel).first();
+  // the timer screens are full-bleed: the tab bar is hidden there, so step back first
+  if (!(await btn.isVisible().catch(() => false))) {
+    const back = page.locator('.badge, .pback').first();
+    if (await back.count()) { await back.click({ force: true }); await page.waitForTimeout(140); }
+  }
+  if (await btn.isVisible().catch(() => false)) await btn.click({ force: true });
+  else await page.evaluate((vv) => { state.view = vv; render(); }, v);
   await page.waitForTimeout(160);
 };
 
@@ -110,6 +117,11 @@ test('L12 — the top bar is there on every page', async ({ page }) => {
   await open(page, { tasks: fourTasks() });
   for (const v of VIEWS) {
     await goView(page, v);
+    if (v === 'pomo') {
+      // the timer runs full-bleed, so its own badge replaces the top bar
+      await expect(page.locator('.badge')).toBeVisible();
+      continue;
+    }
     await expect(page.locator('.top')).toBeVisible();
     await expect(page.locator('#rf')).toBeVisible();
   }
@@ -179,73 +191,81 @@ test('P2 — landscape: the two cards sit side by side', async ({ page, viewport
   expect(Math.min(r[0].right, r[1].right) - Math.max(r[0].left, r[1].left)).toBeLessThanOrEqual(2);
 });
 
-test('P3 — the digits fill at least three quarters of the card', async ({ page }) => {
+test('P3 — each digit fills its own tile', async ({ page }) => {
   await pomo(page);
-  const ratio = await page.locator('.fcard').first().evaluate((c) => {
-    const span = c.querySelector('.fh-top span');
+  const ratios = await page.locator('.fcard > .fdigits > .fnum').evaluateAll((els) => els.map((t) => {
+    const sp = t.querySelector('span');
     const range = document.createRange();
-    range.selectNodeContents(span);
-    const g = range.getBoundingClientRect().height;
-    const h = c.getBoundingClientRect().height;
-    return g / h;
-  });
-  expect(ratio).toBeGreaterThanOrEqual(0.72);
+    range.selectNodeContents(sp);
+    return range.getBoundingClientRect().height / t.getBoundingClientRect().height;
+  }));
+  expect(ratios.length).toBe(4);
+  ratios.forEach((r) => expect(r).toBeGreaterThan(0.72));
 });
 
-test('P4 — three round buttons, no text buttons', async ({ page }) => {
+test('P4 — three small rounded-square buttons, no text buttons', async ({ page }) => {
   await pomo(page);
   await expect(page.locator('.pcirc')).toHaveCount(3);
   await expect(page.locator('.pbtn')).toHaveCount(0);
-  const radius = await page.locator('.pcirc').first().evaluate((e) => getComputedStyle(e).borderRadius);
-  expect(radius).toContain('50%');
+  const boxes = await page.locator('.pcirc').evaluateAll((els) => els.map((e) => {
+    const r = e.getBoundingClientRect();
+    return { w: Math.round(r.width), h: Math.round(r.height), rad: Math.round(parseFloat(getComputedStyle(e).borderTopLeftRadius)) };
+  }));
+  boxes.forEach((b) => {
+    expect(b.w).toBeGreaterThanOrEqual(44);
+    expect(Math.abs(b.w - b.h)).toBeLessThan(2);
+    expect(b.rad).toBeGreaterThanOrEqual(11);
+    expect(b.rad).toBeLessThanOrEqual(14);
+  });
 });
 
 test('P5 — reset returns the full time and stops', async ({ page }) => {
   await pomo(page);
-  const before = await page.locator('.fcard').first().innerText();
+  await page.locator('[data-pomocfg-open]').first().click();
   await page.locator('[data-pomo="reset"]').click();
-  await page.waitForTimeout(300);
-  const after = await page.locator('.fcard').first().innerText();
-  expect(after).toContain('25');
+  await page.locator('.pback').click();
+  await page.waitForTimeout(200);
+  const after = await page.locator('.fclock').innerText();
+  expect(after.replace(/\s/g, '')).toContain('25');
   expect(await page.locator('[data-pomo="start"]').count()).toBe(1);
-  expect(before.length).toBeGreaterThan(0);
 });
 
 test('P6 — start really counts down and becomes pause', async ({ page }) => {
   await pomo(page);
   await page.locator('[data-pomo="start"]').click();
   await expect(page.locator('[data-pomo="pause"]')).toHaveCount(1);
-  const a = await page.locator('.fcard').first().innerText();
+  const a = await page.locator('.fclock').innerText();
   await page.waitForTimeout(2200);
-  const b = await page.locator('.fcard').first().innerText();
+  const b = await page.locator('.fclock').innerText();
   expect(a).not.toBe(b);
 });
 
 test('P7 — skip moves to the other phase without counting a session', async ({ page }) => {
-  await pomo(page, { pomo: { focus: 25, brk: 5, done: 2, bg: 'g2' } });
+  await pomo(page, { pomo: { focus: 25, brk: 5, done: 2, bg: 'g2', skin: 'black', font: 'inter' } });
+  await page.locator('[data-pomocfg-open]').first().click();
   await page.locator('[data-pomo="skip"]').click();
-  await page.waitForTimeout(300);
-  await expect(page.locator('.pchip')).toContainText('راحة');
-  await expect(page.locator('.pmeta')).toContainText('2');
+  await page.locator('.pback').click();
+  await page.waitForTimeout(200);
+  await expect(page.locator('.badge')).toContainText('راحة');
+  await expect(page.locator('.fcorner')).toHaveText('02');
 });
 
-test('P8 — the phase chip carries the accent dot', async ({ page }) => {
+test('P8 — the phase badge carries the red dot', async ({ page }) => {
   await pomo(page);
-  await expect(page.locator('.pchip')).toBeVisible();
-  const c = await page.locator('.pchip i').evaluate((e) => getComputedStyle(e).backgroundColor);
-  expect(c).toBe('rgb(220, 38, 38)');
+  await expect(page.locator('.badge')).toBeVisible();
+  const c = await page.locator('.badge i').evaluate((e) => getComputedStyle(e).backgroundColor);
+  expect(c).toBe('rgb(255, 59, 48)');
 });
 
-test('P9 — the session number and the meta line match the data', async ({ page }) => {
-  await pomo(page, { pomo: { focus: 25, brk: 5, done: 3, bg: 'g2' } });
-  await expect(page.locator('.fcorner')).toHaveText('3');
-  await expect(page.locator('.pmeta')).toContainText('3');
-  await expect(page.locator('.pmeta')).toContainText('25');
+test('P9 — the session number sits in the corner and no meta line is left', async ({ page }) => {
+  await pomo(page, { pomo: { focus: 25, brk: 5, done: 3, bg: 'g2', skin: 'black', font: 'inter' } });
+  await expect(page.locator('.fcorner')).toHaveText('03');
+  await expect(page.locator('.pmeta')).toHaveCount(0);
 });
 
 test('P10 — a finished focus session counts once', async ({ page }) => {
   await page.addInitScript(() => { window.__pomoTicks = 0; });
-  await pomo(page, { pomo: { focus: 1, brk: 5, done: 0, bg: 'g2' } });
+  await pomo(page, { pomo: { focus: 1, brk: 5, done: 0, bg: 'g2', skin: 'black', font: 'inter' } });
   await page.evaluate(() => { POMO_MODE = 'focus'; POMO_LEFT = 1; POMO_RUN = true; pomoTick(); pomoTick(); });
   await page.waitForTimeout(300);
   const done = await page.evaluate(() => JSON.parse(localStorage.getItem('planner.pomo') || '{}').done);
@@ -268,13 +288,93 @@ test('P12 — the tab labels are never clipped', async ({ page }) => {
   expect(bad).toEqual([]);
 });
 
-test('P13 — the digits stay inside their card', async ({ page }) => {
+test('P13 — the digits stay inside the card and never touch', async ({ page }) => {
   await pomo(page);
-  const ok = await page.locator('.fcard').evaluateAll((els) => els.every((c) => {
-    const r = c.getBoundingClientRect();
-    return Array.from(c.querySelectorAll('.fh span')).every((s) => { const b = s.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1; });
-  }));
-  expect(ok).toBe(true);
+  const r = await page.locator('.fcard').first().evaluate((c) => {
+    const cr = c.getBoundingClientRect();
+    const spans = Array.from(c.querySelectorAll(':scope > .fdigits > .fnum > span'))
+      .map((s) => s.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+    return {
+      inside: spans.every((b) => b.left >= cr.left + 1 && b.right <= cr.right - 1 && b.top >= cr.top - 1 && b.bottom <= cr.bottom + 1),
+      gap: spans.length === 2 ? spans[1].left - spans[0].right : -1,
+    };
+  });
+  expect(r.inside).toBe(true);
+  expect(r.gap).toBeGreaterThan(2);
+});
+
+test('P14 — the digits wear the theme colour, silver by default', async ({ page }) => {
+  await pomo(page);
+  const def = await page.locator('.fnum span').first().evaluate((e) => getComputedStyle(e).color);
+  expect(def).toBe('rgb(201, 201, 201)');
+  await page.locator('[data-pomocfg-open]').first().click();
+  await page.locator('[data-psk="red"]').click();
+  await page.locator('.pback').click();
+  await page.waitForTimeout(200);
+  const red = await page.locator('.fnum span').first().evaluate((e) => getComputedStyle(e).color);
+  expect(red).toBe('rgb(255, 138, 138)');
+});
+
+test('P15 — the split line sits at 49% of the card', async ({ page }) => {
+  await pomo(page);
+  const r = await page.locator('.fcard').first().evaluate((c) => {
+    const sp = c.querySelector('.fsplit').getBoundingClientRect();
+    const cr = c.getBoundingClientRect();
+    return { top: (sp.top - cr.top) / cr.height, h: sp.height };
+  });
+  expect(r.top).toBeGreaterThan(0.47);
+  expect(r.top).toBeLessThan(0.51);
+  expect(r.h).toBeGreaterThanOrEqual(3);
+});
+
+test('P16 — six themes, and the pick survives a reload', async ({ page }) => {
+  await pomo(page);
+  await page.locator('[data-pomocfg-open]').first().click();
+  await expect(page.locator('[data-psk]')).toHaveCount(6);
+  await page.locator('[data-psk="forest"]').click();
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('planner.pomo') || '{}').skin);
+  expect(stored).toBe('forest');
+  await page.locator('.pback').click();
+  await page.waitForTimeout(200);
+  expect(await page.locator('.pomo.sk-forest').count()).toBe(1);
+});
+
+test('P17 — six or more digit fonts, the pick applies and persists', async ({ page }) => {
+  await pomo(page);
+  await page.locator('[data-pomocfg-open]').first().click();
+  await page.locator('[data-ptab="font"]').click();
+  const n = await page.locator('[data-pfont]').count();
+  expect(n).toBeGreaterThanOrEqual(6);
+  await page.locator('[data-pfont="orbitron"]').click();
+  await page.locator('.pback').click();
+  await page.waitForTimeout(200);
+  const fam = await page.locator('.fcard > .fdigits > .fnum > span').first().evaluate((e) => getComputedStyle(e).fontFamily);
+  expect(fam.toLowerCase()).toContain('orbitron');
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('planner.pomo') || '{}').font);
+  expect(stored).toBe('orbitron');
+});
+
+test('P18 — the badge bites into the top edge of the first card', async ({ page }) => {
+  await pomo(page);
+  const r = await page.evaluate(() => {
+    const b = document.querySelector('.badge').getBoundingClientRect();
+    const c = document.querySelector('.fcard').getBoundingClientRect();
+    return { overlap: b.bottom - c.top, above: c.top - b.top };
+  });
+  expect(r.overlap).toBeGreaterThan(6);
+  expect(r.above).toBeGreaterThan(6);
+});
+
+test('P19 — every card carries a darker layer behind it', async ({ page }) => {
+  await pomo(page);
+  const r = await page.evaluate(() => {
+    const back = document.querySelector('.fback').getBoundingClientRect();
+    const card = document.querySelector('.fcard').getBoundingClientRect();
+    return { up: card.top - back.top, inset: back.left - card.left };
+  });
+  expect(r.up).toBeGreaterThanOrEqual(6);
+  expect(r.up).toBeLessThanOrEqual(10);
+  expect(r.inset).toBeGreaterThan(4);
 });
 
 /* ---------------- shifting the day ---------------- */
@@ -464,6 +564,7 @@ test('H5 — the refresh button is on every page and reloads onto a new version'
   await open(page, { tasks: fourTasks() });
   for (const v of VIEWS) {
     await goView(page, v);
+    if (v === 'pomo') continue; // the timer runs full-bleed by design
     const box = await page.locator('#rf').boundingBox();
     expect(box, 'refresh button on ' + v).not.toBeNull();
     expect(box.width).toBeGreaterThanOrEqual(44);
