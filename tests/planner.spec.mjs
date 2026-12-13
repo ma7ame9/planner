@@ -340,8 +340,11 @@ test('R1 — the HTML is fetched with no-store', async ({ page }) => {
   expect(headerOk || /cache:\s*'no-store'/.test(sw)).toBe(true);
 });
 
+test.describe('banner (worker off so the route can answer)', () => {
+test.use({ serviceWorkers: 'block' });
+
 test('R2 — the update banner appears when a newer version is live', async ({ page }) => {
-  await page.route('**/index.html?ts=*', async (route) => {
+  await page.route(/index\.html\?ts=\d+/, async (route) => {
     const res = await route.fetch();
     const body = (await res.text()).replace(/data-version="[^"]+"/, 'data-version="99.9.9"');
     await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body });
@@ -352,17 +355,19 @@ test('R2 — the update banner appears when a newer version is live', async ({ p
 });
 
 test('R3 — the banner button takes the new version and hides', async ({ page }) => {
-  await page.route('**/index.html?ts=*', async (route) => {
+  await page.route(/index\.html\?ts=\d+/, async (route) => {
     const res = await route.fetch();
     const body = (await res.text()).replace(/data-version="[^"]+"/, 'data-version="99.9.9"');
     await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body });
   });
   await open(page, { tasks: fourTasks() });
   await expect(page.locator('#upd')).toBeVisible();
-  await page.unroute('**/index.html?ts=*');
+  await page.unroute(/index\.html\?ts=\d+/);
   await Promise.all([page.waitForEvent('load', { timeout: 15000 }).catch(() => {}), page.locator('#updBtn').click()]);
   await page.waitForTimeout(1500);
   await expect(page.locator('#upd')).not.toBeVisible();
+});
+
 });
 
 test('R4 — the app keeps a full offline copy of itself', async ({ page }) => {
@@ -440,8 +445,11 @@ test('G4 — no text is covered by the header, and the tab bar has its room', as
 
 test('G5 — the whole UI is Arabic and right to left', async ({ page }) => {
   await open(page, { tasks: fourTasks() });
-  expect(await page.evaluate(() => document.documentElement.dir)).toBe('rtl');
-  expect(await page.evaluate(() => document.documentElement.lang)).toBe('ar');
+  const meta = async () => page.evaluate(() => ({ dir: document.documentElement.dir, lang: document.documentElement.lang })).catch(() => null);
+  let m = await meta();
+  if (!m) { await page.waitForLoadState('load').catch(() => {}); m = await meta(); }
+  expect(m.dir).toBe('rtl');
+  expect(m.lang).toBe('ar');
 });
 
 test('G6 — every page opens with content', async ({ page }) => {
