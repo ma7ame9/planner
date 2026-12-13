@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="2.7.0">
+<html lang="ar" dir="rtl" data-version="2.8.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -180,6 +180,7 @@
   .sheet h3{margin:0 0 12px;font-size:17px}
   .field{margin-bottom:12px}
   .field label{display:block;font-size:13px;font-weight:800;color:var(--dim);margin-bottom:6px}
+  .iconbtn.off{opacity:.42}
   .stseg{display:flex;gap:6px}
   .stseg .stbtn{flex:1;min-height:44px;border:1.5px solid var(--line);background:#fff;border-radius:12px;font:inherit;
     font-weight:800;font-size:13.5px;color:var(--dim);cursor:pointer;padding:0 8px}
@@ -606,13 +607,13 @@
     .slot input[type=text]:focus{outline:none}
     .wnotes{padding:14px}
     .wnotes textarea{font-size:14px;line-height:1.9;color:var(--tx)}
-    .wkb{padding:12px}
+    .wkb{padding:12px;min-width:0}
     .wkbhead{font-size:11px;font-weight:800;color:#8a9794}
     .wkbhead .wknum{background:#f2f4f1;color:var(--tx);font-size:10.5px;padding:3px 8px}
     .wkgoal{font-size:14px;font-weight:700;border-bottom:1px solid var(--line2);min-height:40px}
-    .wkblocks{display:grid;grid-template-columns:1fr;gap:10px}
-    .wkdays{display:flex;flex-direction:column;gap:1px;margin-top:6px}
-    .wday{border-radius:7px;min-height:30px;height:30px;padding:0 6px;gap:7px;overflow:hidden;align-items:center}
+    .wkblocks{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+    .wkdays{display:flex;flex-direction:column;gap:1px;margin-top:6px;min-width:0}
+    .wday{border-radius:7px;min-height:30px;height:30px;padding:0 6px;gap:7px;overflow:hidden;align-items:center;min-width:0}
     .wday:hover{background:#f7f8f5}
     .wday.today{background:var(--acc-soft);box-shadow:none}
     .wday .dn{font-size:10.5px;font-weight:700;color:var(--dim);flex:0 0 62px;white-space:nowrap}
@@ -621,7 +622,7 @@
       background:var(--acc);margin-inline-start:5px;vertical-align:1px}
     .wday .dchips{display:flex;flex-wrap:nowrap;gap:4px;flex:1;min-width:0;overflow:hidden}
     .wday .dchip{font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 6px;border-inline-start:2px solid #999;
-      flex:0 0 auto;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}
+      flex:0 1 auto;max-width:126px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}
     .wday .dchip.more{background:#f4f5f2 !important;color:#8a9794 !important;border-inline-start-color:#e5e7e3 !important}
     .wday .dnone{font-size:11px;color:#c9d0cc}
     .wkr{font-size:10.5px;font-weight:600;color:#9aa5a2}
@@ -660,7 +661,7 @@
     .wst .wstl{font-size:12.5px}
     .wadd{margin-top:auto}
     .goalrow input{font-size:14px}
-    .wkblocks{grid-template-columns:1fr 1fr}
+    .wkblocks{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
   @media screen and (max-width:720px){
     .wblocks{grid-template-columns:1fr !important}
@@ -742,6 +743,7 @@
         <button data-view="week">أسبوع</button>
         <button data-view="day">يوم</button>
       </div>
+      <button class="iconbtn" id="sfx" aria-label="الصوت شغال" aria-pressed="true">🔊</button>
     </div>
     <div class="navrow">
       <div class="period" id="period"></div>
@@ -1400,7 +1402,9 @@ function saveTask(id){
   const st = (stEl && (stEl.value === 'done' || stEl.value === 'missed')) ? stEl.value : '';
   if (id) {
     const t = state.tasks.filter(x => x.id === id)[0];
+    const before = t ? stOf(t) : '';
     if (t) { t.title = title; t.date = date; t.start = start; t.end = end; t.dur = dur; t.subjectId = subjectId; t.status = st; t.done = st === 'done'; }
+    if (st && st !== before) sfx(st === 'done' ? 'done' : 'missed');
   } else {
     state.tasks.push({ id: uid('t'), title: title, date: date, start: start, end: end, dur: dur, subjectId: subjectId, status: '', done: false, createdAt: Date.now() });
   }
@@ -1413,12 +1417,49 @@ function deleteTask(id){
   save(); closeSheet(); render(); toast('اتشالت');
 }
 
+/* ============ sound ============ */
+/* two tiny local clips: 'شاطر يا عبد الحميد' when a task is marked done, 'بطل العلوقية' when it is marked missed.
+   One Audio element per file, created once at boot, played on the user's own tap only. */
+const SFX_KEY = 'planner.sfx';
+const SFX_SRC = { done: 'assets/shatr.mp3', missed: 'assets/batl.mp3' };
+const SFX_EL = {};
+function sfxOn(){ try { return localStorage.getItem(SFX_KEY) !== '0'; } catch(e) { return true; } }
+function sfxEl(kind){
+  if (SFX_EL[kind]) return SFX_EL[kind];
+  try {
+    const a = new Audio(SFX_SRC[kind]);
+    a.preload = 'auto';
+    a.volume = 1;
+    SFX_EL[kind] = a;
+    return a;
+  } catch(e) { return null; }
+}
+function sfx(kind){
+  if (!sfxOn()) return;
+  const a = sfxEl(kind);
+  if (!a) return;
+  try { a.pause(); a.currentTime = 0; } catch(e) {}
+  const p = a.play();
+  if (p && p.catch) p.catch(() => {});
+}
+function paintSfx(){
+  const b = document.getElementById('sfx');
+  if (!b) return;
+  const on = sfxOn();
+  b.textContent = on ? '🔊' : '🔇';
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.setAttribute('aria-label', on ? 'الصوت شغال' : 'الصوت مقفول');
+  b.classList.toggle('off', !on);
+}
+function setSfx(on){ try { localStorage.setItem(SFX_KEY, on ? '1' : '0'); } catch(e) {} paintSfx(); }
+
 function cycleMark(id){
   const t = state.tasks.filter(x => x.id === id)[0];
   if (!t) return;
   const cur = stOf(t);
   const next = cur === '' ? 'done' : (cur === 'done' ? 'missed' : '');
   t.status = next; t.done = next === 'done';
+  if (next === 'done' || next === 'missed') sfx(next);
   if (!state.markHint) state.markHint = true;   /* the hint line goes away after the first tap */
   save(); render();
   toast(next === 'done' ? 'تمام ✓ خلصت' : next === 'missed' ? '✗ اتعلمت غلط' : 'رجعت فاضي');
@@ -1591,6 +1632,11 @@ document.getElementById('more').addEventListener('click', () => {
   const mr = document.getElementById('m-restore');
   if (mr) mr.addEventListener('click', () => { closeSheet(); restoreBackup(0); });
 });
+document.getElementById('sfx').addEventListener('click', () => {
+  const on = !sfxOn();
+  setSfx(on);
+  if (on) sfx('done');   /* a short sample so he hears it is back on */
+});
 document.getElementById('print').addEventListener('click', () => window.print());
 document.getElementById('export').addEventListener('click', exportData);
 document.getElementById('import').addEventListener('click', () => document.getElementById('file').click());
@@ -1628,6 +1674,7 @@ state = load();
 applyHash();
 render();
 syncHash();
+sfxEl('done'); sfxEl('missed'); paintSfx();   /* load both clips once, then never again */
 window.addEventListener('hashchange', () => { applyHash(); render(); syncHash(); });
 
 if ('serviceWorker' in navigator) {
