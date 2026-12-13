@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="3.4.4">
+<html lang="ar" dir="rtl" data-version="3.5.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -775,6 +775,10 @@
   /* a crowded hour splits into lanes: the title is what matters, the clock goes away */
   .tlblk.narrow .tl-h{display:none}
   .tlblk.narrow .tl-t{font-size:11px;padding-inline-end:20px}
+  .tlblk.more{background:var(--card);border:1px dashed var(--line);border-inline-start:1px dashed var(--line);
+    align-items:center;justify-content:center;text-align:center}
+  .tlblk.more .tl-t{color:var(--dim);font-size:11.5px;font-weight:800;padding:0;text-align:center;width:100%}
+  .tlblk.more:active{background:var(--acc-soft)}
   .tlblk.done{opacity:.55}
   .tlblk.done .tl-t{text-decoration:line-through}
   .tlblk.st-missed{background:color-mix(in srgb,#dc2626 14%,var(--card)) !important;border-inline-start-color:#dc2626 !important}
@@ -1433,13 +1437,22 @@ function tlLanes(items){
       if (L < 0){ L = ends.length; ends.push(it._e); } else ends[L] = it._e;
       it._lane = L;
     });
-    c.forEach(it => { it._lanes = ends.length; });
+    /* three columns is the most that stays readable on a phone — the rest folds into one chip */
+    const total = Math.max(ends.length, 1), cap = 3;
+    c.forEach(it => { it._lanes = Math.min(total, cap); it._over = it._lane >= cap; });
+    const over = c.filter(it => it._over);
+    if (over.length){
+      over[0]._more = over.length;
+      over[0]._moreIds = over.map(it => it.t.id);
+      over.slice(1).forEach(it => { it._skip = true; });
+      over[0]._lane = cap - 1;
+    }
   });
 }
 function tlClock(m){ const v = hhmm(m); return hmLabel(v, false) + ' ' + ampm(v); }
 function dayTimeline(timed, isToday, full){
   const r = full ? { a: 0, b: 24*60 } : tlRange(timed, isToday), a = r.a, b = r.b, span = b - a;
-  const items = timed.map(t => {
+  const items = timed.filter(t => !t._skip).map(t => {
     const s = toMins(t.start);
     let e = t.end ? toMins(t.end) : s + 30;
     if (e <= s) e = s + 30;
@@ -1459,6 +1472,12 @@ function dayTimeline(timed, isToday, full){
     const lanes = it._lanes || 1, lane = it._lane || 0, w = 100/lanes, left = lane*w;
     const tiny = (it._e - it._s) < 40 ? ' tiny' : '';
     const narrow = lanes >= 3 ? ' narrow' : '';
+    if (it._more){
+      grid += '<div class="tlblk more' + (it._e - it._s < 40 ? ' tiny' : '') + '" data-more="' + esc(it._moreIds.join(',')) + '"' +
+        ' style="top:' + top + '%;height:' + hgt + '%;inset-inline-start:' + left + '%;width:calc(' + w + '% - 5px)">' +
+        '<span class="tl-t">+' + it._more + ' غيرها</span></div>';
+      return;
+    }
     grid += '<div class="tlblk' + tiny + narrow + (st === 'done' ? ' done' : '') + stClass(t) + '" data-task="' + esc(t.id) + '"' +
       ' style="--c:' + esc(colorOf(t.subjectId)) + ';--bg:' + tint(colorOf(t.subjectId), .10) + ';top:' + top + '%;height:' + hgt + '%;' +
       'inset-inline-start:' + left + '%;width:calc(' + w + '% - 5px)">' +
@@ -1937,6 +1956,14 @@ document.addEventListener('click', e => {
     const hid = document.getElementById('f-st');
     if (hid) hid.value = v;
     Array.prototype.forEach.call(el.parentNode.querySelectorAll('.stbtn'), b => b.classList.toggle('on', b === el));
+    return;
+  }
+  if (g('data-more')){
+    const ids = String(g('data-more') || '').split(',').filter(Boolean);
+    const ts = ids.map(id => state.tasks.filter(t => t.id === id)[0]).filter(Boolean);
+    sheet('<h3>مهام نفس الوقت</h3>' + ts.map(t => '<button class="btn" style="width:100%;justify-content:flex-start;text-align:start;margin:6px 0;height:auto;padding:10px 12px" data-task="' + esc(t.id) + '">' +
+      esc(t.title) + ' · ' + esc(timeRange(t)) + '</button>').join('') +
+      '<button class="btn ghost" data-close="1" style="width:100%;margin-top:8px">قفل</button>');
     return;
   }
   if (g('data-view')) { state.view = g('data-view'); save(); render(); return; }
