@@ -916,6 +916,49 @@
     color:#9a9a9a;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
   .pcirc svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .pcirc.main svg{fill:currentColor;stroke:none}
+
+  /* recall + analysis */
+  .rchips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
+  .rchip{flex:0 0 auto;min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--dim);
+    font:inherit;font-size:12px;font-weight:700;padding:0 12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+  .rchip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+  .rchip i{width:8px;height:8px;border-radius:50%;display:block}
+  .rquick{display:flex;flex-direction:column;gap:8px}
+  .rquick input{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);
+    font:inherit;font-size:14px;padding:0 12px}
+  .rquick input:first-child{font-weight:700}
+  .rquick .btn{min-height:46px;justify-content:center}
+  .rqcard{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:var(--card)}
+  .rqhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .rsubj{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--dim)}
+  .rsubj i{width:8px;height:8px;border-radius:50%;display:block}
+  .rsubj.dim{opacity:.6}
+  .rbox{font-size:11px;font-weight:700;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+  .rqtext{font-size:15px;font-weight:800;line-height:1.5;margin-bottom:10px}
+  .rbtns{display:flex;gap:8px}
+  .rbtns .btn{flex:1 1 0;justify-content:center;min-height:44px}
+  .rdiff{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+  .dcol{border-radius:12px;padding:9px 11px;background:var(--acc-soft);border:1px solid var(--line)}
+  .dcol b{display:block;font-size:10.5px;font-weight:800;color:var(--dim);margin-bottom:3px}
+  .dcol span{font-size:13.5px;line-height:1.5}
+  .dcol.good{background:color-mix(in srgb, var(--acc) 12%, var(--card));border-color:color-mix(in srgb, var(--acc) 35%, var(--line))}
+  .rstate{font-size:12px;font-weight:800;padding:7px 10px;border-radius:10px}
+  .rstate.ok{color:var(--acc);background:color-mix(in srgb, var(--acc) 12%, var(--card))}
+  .rstate.bad{color:var(--danger);background:color-mix(in srgb, var(--danger) 12%, var(--card))}
+  .worst{padding:10px 0;border-bottom:1px solid var(--line)}
+  .worst:last-child{border-bottom:0;padding-bottom:0}
+  .wq{font-size:13.5px;font-weight:800;line-height:1.45}
+  .wm{font-size:11.5px;color:var(--dim);margin-top:4px;font-weight:700}
+  .sbar{margin-bottom:12px}
+  .sbl{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:800;margin-bottom:5px}
+  .sbt{height:9px;border-radius:999px;background:var(--line);overflow:hidden}
+  .sbt i{display:block;height:100%;border-radius:999px}
+  .sbn{font-size:10.5px;color:var(--dim);margin-top:4px;font-weight:700}
+  .spark{display:flex;align-items:flex-end;gap:5px;height:74px;padding-top:6px}
+  .sday{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+  .sday i{display:block;width:100%;border-radius:5px;min-height:4px}
+  .sday span{font-size:9px;color:var(--dim);font-weight:700}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-inline-end:6px}
   /* pomodoro settings screen */
   .pset{min-height:100vh;min-height:100dvh;background:#0a0a0a;color:#f2f2f2;padding:calc(10px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
     display:flex;flex-direction:column;gap:12px}
@@ -2164,7 +2207,7 @@ function importData(file){
 
 /* ============ events ============ */
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-restore],[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel],[data-gsub],[data-gsubw],[data-pmadd],[data-pmgsub],[data-pmgdel],[data-pomo],[data-pomobg],[data-refresh],[data-psk],[data-pfont],[data-ptab],[data-rec],[data-recshow],[data-recadd],[data-recdel],[data-anadd],[data-andel],[data-set],[data-more],[data-pomocfg-open],[data-shift]');
+  const el = e.target.closest('[data-restore],[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel],[data-gsub],[data-gsubw],[data-pmadd],[data-pmgsub],[data-pmgdel],[data-pomo],[data-pomobg],[data-refresh],[data-psk],[data-pfont],[data-ptab],[data-rpick],[data-rec],[data-recshow],[data-recadd],[data-recdel],[data-anadd],[data-andel],[data-set],[data-more],[data-pomocfg-open],[data-shift]');
   if (!el) return;
   const g = a => el.getAttribute(a);
   if (el.hasAttribute('data-refresh')) { hardRefresh(); return; }
@@ -2174,6 +2217,7 @@ document.addEventListener('click', e => {
   if (el.hasAttribute('data-pomocfg-open')){ POMO_TAB = POMO_TAB || 'theme'; state.view = 'pset'; render(); return; }
   if (el.hasAttribute('data-pomo')) { const a = g('data-pomo'); if (a === 'start') pomoStart(); else if (a === 'pause') pomoPause(); else if (a === 'skip') pomoSkip(); else pomoReset(); return; }
   if (el.hasAttribute('data-pomobg')) { POMO.bg = g('data-pomobg'); pomoSave(); render(); return; }
+  if (el.hasAttribute('data-rpick')) { recPick(g('data-rpick')); return; }
   if (el.hasAttribute('data-recshow')) { const p = document.getElementById('ra-' + g('data-recshow')); if (p) p.classList.toggle('open'); return; }
   if (g('data-rec')) { recAnswer(g('data-id'), g('data-rec') === 'got'); return; }
   if (el.hasAttribute('data-recadd')) { recAdd(); return; }
@@ -2405,7 +2449,7 @@ function extraGet(k, dflt){
 function extraSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
 
 /* ---------- pomodoro ---------- */
-const POMO_DEF = { focus: 25, brk: 5, done: 0, bg: 'g2', skin: 'black', font: 'inter' };
+const POMO_DEF = { focus: 25, brk: 5, done: 0, bg: 'g2', skin: 'black', font: 'inter', log: [] };
 const POMO_BGS = [
   { id: 'g1', css: 'linear-gradient(180deg,#ffffff,#f4f8f8)' },
   { id: 'g2', css: 'linear-gradient(160deg,#e6f7f4,#d3efe8)' },
@@ -2428,7 +2472,7 @@ function pomoInit(){
   POMO_MODE = 'focus'; POMO_RUN = false;
   POMO_LEFT = POMO.focus * 60;
 }
-function pomoSave(){ extraSet(K_POMO, { focus: POMO.focus, brk: POMO.brk, done: POMO.done, bg: POMO.bg, skin: POMO.skin || 'black', font: POMO.font || 'inter' }); }
+function pomoSave(){ extraSet(K_POMO, { focus: POMO.focus, brk: POMO.brk, done: POMO.done, bg: POMO.bg, skin: POMO.skin || 'black', font: POMO.font || 'inter', log: (POMO.log || []).slice(-300) }); }
 function pomoMMSS(){
   const t = Math.max(0, POMO_LEFT);
   return [String(Math.floor(t/60)).padStart(2,'0'), String(t%60).padStart(2,'0')];
@@ -2565,7 +2609,7 @@ function pomoTick(){
   POMO_RUN = false;
   if (POMO_T){ clearInterval(POMO_T); POMO_T = null; }
   try { sfx('done'); } catch(e) {}
-  if (POMO_MODE === 'focus'){ POMO.done++; pomoSave(); POMO_MODE = 'brk'; }
+  if (POMO_MODE === 'focus'){ POMO.done++; if (!Array.isArray(POMO.log)) POMO.log = []; POMO.log.push({ d: todayYmd(), min: POMO.focus }); pomoSave(); POMO_MODE = 'brk'; }
   else POMO_MODE = 'focus';
   POMO_LEFT = (POMO_MODE === 'focus' ? POMO.focus : POMO.brk) * 60;
   toast(POMO_MODE === 'brk' ? 'خلصت جلسة ✓ خد راحة ' + POMO.brk + ' دقيقة' : 'الراحة خلصت — يلا نرجع');
@@ -2601,10 +2645,17 @@ function recInit(){
     id: it.id || uid('r'),
     q: typeof it.q === 'string' ? it.q : '',
     a: typeof it.a === 'string' ? it.a : '',
+    mine: typeof it.mine === 'string' ? it.mine : '',
+    sub: typeof it.sub === 'string' ? it.sub : '',
+    ts: Number(it.ts) || Date.now(),
+    last: typeof it.last === 'string' ? it.last : '',
     due: /^\d{4}-\d{2}-\d{2}$/.test(String(it.due || '')) ? it.due : todayYmd(),
     box: Math.min(4, Math.max(0, Number(it.box) || 0)),
-    seen: Number(it.seen) || 0
+    seen: Number(it.seen) || 0,
+    miss: Number(it.miss) || 0
   }));
+  if (!Array.isArray(REC.log)) REC.log = [];
+  if (typeof REC.pick !== 'string') REC.pick = '';
 }
 function recSave(){ extraSet(K_RECALL, REC); }
 function recDueList(){
@@ -2620,8 +2671,11 @@ function recAnswer(id, got){
   const it = REC.items.filter(i => i.id === id)[0];
   if (!it) return;
   it.seen++;
+  it.last = todayYmd();
   if (got){ it.box = Math.min(4, it.box + 1); it.due = recNextDue(it.box); }
-  else { it.box = 0; it.due = recNextDue(0); }
+  else { it.box = 0; it.miss = (it.miss || 0) + 1; it.due = recNextDue(0); }
+  REC.log.push({ d: it.last, ok: got ? 1 : 0, sub: it.sub || '' });
+  if (REC.log.length > 400) REC.log = REC.log.slice(-400);
   recSave();
   const dd = REC_STEPS[it.box];
   const word = dd === 1 ? 'يوم' : dd === 2 ? 'يومين' : dd + ' أيام';
@@ -2629,50 +2683,80 @@ function recAnswer(id, got){
   render();
 }
 function recAdd(){
-  const q = (document.getElementById('rq').value || '').trim();
-  const a = (document.getElementById('ra').value || '').trim();
+  const qEl = document.getElementById('rq');
+  const mEl = document.getElementById('rmine');
+  const aEl = document.getElementById('ra');
+  const q = (qEl && qEl.value || '').trim();
+  const mine = (mEl && mEl.value || '').trim();
+  const a = (aEl && aEl.value || '').trim();
   if (!q){ toast('اكتب السؤال أو الموضوع'); return; }
-  REC.items.unshift({ id: uid('r'), q: q, a: a, due: todayYmd(), box: 0, seen: 0 });
+  REC.items.unshift({ id: uid('r'), q: q, a: a, mine: mine, sub: REC.pick || '', ts: Date.now(),
+    last: '', due: todayYmd(), box: 0, seen: 0, miss: 0 });
   recSave();
-  toast('اتضاف — مستحق النهارده');
+  toast(mine ? 'اتسجل — قارن اللي كتبته بالإجابة' : 'اتضاف — مستحق النهارده');
   render();
 }
+function recPick(sub){ REC.pick = REC.pick === sub ? '' : sub; render(); }
 function recDel(id){
   REC.items = REC.items.filter(i => i.id !== id);
   recSave();
   render();
 }
+function recSubjectName(id){
+  const sb = (state.subjects || []).filter(function(x){ return x.id === id; })[0];
+  return sb ? sb.name : '';
+}
+function recSubjectColor(id){
+  const sb = (state.subjects || []).filter(function(x){ return x.id === id; })[0];
+  return sb ? sb.color : 'var(--dim)';
+}
 function recView(){
   const due = recDueList();
-  const fmt = d => d.split('-')[2] + ' ' + MONTHS[Number(d.split('-')[1]) - 1];
-  let h = '<div class="toolcard"><div class="th">مستحق النهارده<span class="grow"></span><span class="gcount">' + due.length + '</span></div>';
-  if (!due.length) h += '<div class="toolhint">مفيش حاجة مستحقة النهارده — ارتاح أو ضيف عنصر جديد تحت.</div>';
-  due.forEach(it => {
-    h += '<div class="rcard" data-rid="' + esc(it.id) + '">' +
-      '<div class="rq">' + esc(it.q) + '</div>' +
-      (it.a ? '<button class="btn ghost" style="min-height:34px;font-size:12px" data-recshow="' + esc(it.id) + '">اعرض الإجابة</button>' +
-        '<p class="ra" id="ra-' + esc(it.id) + '">' + esc(it.a) + '</p>' : '') +
-      '<div class="rbtns">' +
-        '<button class="btn pri" data-rec="got" data-id="' + esc(it.id) + '">افتكرتها</button>' +
-        '<button class="btn ghost" data-rec="miss" data-id="' + esc(it.id) + '">نسيتها</button>' +
-      '</div></div>';
+  const L = '\u2066', P = '\u2069';
+  let h = '';
+  h += '<div class="toolcard"><div class="th">اسأل نفسك<span class="grow"></span><span class="gcount">' + due.length + ' مستحق</span></div>';
+  h += '<div class="rchips"><button class="rchip' + (!REC.pick ? ' on' : '') + '" data-rpick="">كل المواد</button>' +
+    (state.subjects || []).map(function(sb){
+      return '<button class="rchip' + (REC.pick === sb.id ? ' on' : '') + '" data-rpick="' + esc(sb.id) + '"><i style="background:' + sb.color + '"></i>' + esc(sb.name) + '</button>';
+    }).join('') + '</div>';
+  h += '<div class="rquick">' +
+    '<input id="rq" placeholder="اكتب السؤال اللي هتسأل نفسك فيه…">' +
+    '<input id="rmine" placeholder="اللي افتكرته — اكتبه بكلامك (اختياري)">' +
+    '<input id="ra" placeholder="الإجابة الصح (اختياري)">' +
+    '<button class="btn pri" data-recadd="1">سجّل</button></div>' +
+    '<div class="toolhint">سطرين وزر — سجّل السؤال وانت في الجلسة، وبعدها علّم: افتكرتها ولا لأ.</div></div>';
+
+  h += '<div class="toolcard"><div class="th">مستحق النهارده<span class="grow"></span><span class="gcount">' + due.length + '</span></div>';
+  if (!due.length) h += '<div class="toolhint">مفيش حاجة مستحقة — سجّل سؤال فوق أو ارتاح.</div>';
+  due.forEach(function(it){
+    const answered = it.last === todayYmd();
+    const sb = recSubjectName(it.sub);
+    h += '<div class="rqcard">' +
+      '<div class="rqhead">' + (sb ? '<span class="rsubj"><i style="background:' + recSubjectColor(it.sub) + '"></i>' + esc(sb) + '</span>' : '<span class="rsubj dim">بدون مادة</span>') +
+      '<span class="rbox">مراجعة ' + L + (it.box + 1) + P + '</span></div>' +
+      '<div class="rqtext">' + esc(it.q) + '</div>';
+    if (answered){
+      const ok = it.box > 0;
+      h += '<div class="rdiff">' +
+        (it.mine ? '<div class="dcol"><b>اللي كتبته</b><span>' + esc(it.mine) + '</span></div>' : '') +
+        (it.a ? '<div class="dcol good"><b>الإجابة الصح</b><span>' + esc(it.a) + '</span></div>' : '') +
+        '</div><div class="rstate ' + (ok ? 'ok' : 'bad') + '">' + (ok ? '✓ افتكرتها — ترجع ' + L + REC_STEPS[it.box] + P + ' يوم' : '✗ نسيتها — ترجع بكره') + '</div>';
+    } else {
+      h += '<div class="rbtns"><button class="btn pri" data-rec="got" data-id="' + esc(it.id) + '">افتكرتها</button>' +
+        '<button class="btn ghost" data-rec="miss" data-id="' + esc(it.id) + '">مش فاكرها</button></div>';
+    }
+    h += '</div>';
   });
   h += '</div>';
-  h += '<div class="toolcard"><div class="th">ضيف عنصر استدعاء</div>' +
-    '<div class="toolrow"><textarea id="rq" placeholder="السؤال أو الموضوع — مثال: إيه أسباب الثورة العرابية؟"></textarea></div>' +
-    '<div class="toolrow"><textarea id="ra" placeholder="الإجابة أو الملاحظة (اختياري)"></textarea></div>' +
-    '<div class="btnrow"><button class="btn pri" data-recadd="1">＋ ضيف</button></div>' +
-    '<div class="toolhint">الجدول: افتكرتها → 1 يوم، 3 أيام، 7 أيام، 14 يوم، 30 يوم. نسيتها → ترجع بكره من الأول.</div></div>';
-  const all = REC.items.slice().sort((a, b) => a.due < b.due ? -1 : 1);
-  if (all.length){
-    h += '<div class="toolcard"><div class="th">كل العناصر<span class="grow"></span><span class="gcount">' + all.length + '</span></div><div class="rlist">';
-    all.forEach(it => {
-      const late = it.due <= todayYmd();
-      h += '<div class="rrow"><span class="rt">' + esc(shortTitle(it.q, 40)) + '</span>' +
-        '<span class="rd' + (late ? ' late' : '') + '">' + (late ? 'مستحق' : fmt(it.due)) + '</span>' +
-        '<button class="gdel" data-recdel="' + esc(it.id) + '" aria-label="امسح">×</button></div>';
+
+  const hard = REC.items.filter(function(i){ return (i.miss || 0) > 0; }).sort(function(a, b){ return (b.miss || 0) - (a.miss || 0); }).slice(0, 6);
+  if (hard.length){
+    h += '<div class="toolcard"><div class="th">بترجع تنسى دي<span class="grow"></span><span class="gcount">' + hard.length + '</span></div>';
+    hard.forEach(function(it){
+      h += '<div class="rrow"><span class="rt">' + esc(shortTitle(it.q, 42)) + '</span>' +
+        '<span class="rd late">' + L + it.miss + P + ' مرة</span></div>';
     });
-    h += '</div></div>';
+    h += '</div>';
   }
   return h;
 }
@@ -2761,40 +2845,129 @@ function anaText(){
   st.ex.slice(-5).forEach(e => { t += '- ' + e.date + ' · ' + e.subject + ' · ' + e.score + '/' + e.total + ' (' + pct(anaPct(e)) + ')\n'; });
   return t;
 }
+function anaDays(n){
+  const out = [];
+  for (let i = n - 1; i >= 0; i--){ const d = new Date(); d.setDate(d.getDate() - i); out.push(ymd(d)); }
+  return out;
+}
+function anaRecallStats(){
+  const log = Array.isArray(REC.log) ? REC.log : [];
+  const all = log.length;
+  const ok = log.filter(function(x){ return x.ok; }).length;
+  const days = anaDays(14);
+  const byDay = {};
+  days.forEach(function(d){ byDay[d] = { n: 0, ok: 0 }; });
+  log.forEach(function(x){ if (byDay[x.d]){ byDay[x.d].n++; if (x.ok) byDay[x.d].ok++; } });
+  const last7 = days.slice(7), prev7 = days.slice(0, 7);
+  const acc = function(ds){
+    let n = 0, o = 0;
+    ds.forEach(function(d){ n += byDay[d].n; o += byDay[d].ok; });
+    return n ? Math.round(o / n * 100) : null;
+  };
+  const a1 = acc(last7), a0 = acc(prev7);
+  return { all: all, ok: ok, pct: all ? Math.round(ok / all * 100) : 0, byDay: byDay, days: days,
+    now: a1, before: a0, delta: (a1 !== null && a0 !== null) ? a1 - a0 : null };
+}
+function anaSubjectBars(){
+  return (state.subjects || []).map(function(sb){
+    const items = REC.items.filter(function(i){ return i.sub === sb.id; });
+    const asked = items.reduce(function(a, i){ return a + (i.seen || 0); }, 0);
+    const miss = items.reduce(function(a, i){ return a + (i.miss || 0); }, 0);
+    return { id: sb.id, name: sb.name, color: sb.color, items: items.length, asked: asked, miss: miss,
+      pct: asked ? Math.max(0, Math.round((asked - miss) / asked * 100)) : null };
+  }).filter(function(x){ return x.items > 0; }).sort(function(a, b){
+    if (a.pct === null) return 1; if (b.pct === null) return -1; return a.pct - b.pct;
+  });
+}
 function anaView(){
-  const st = anaStats();
   const L = '\u2066', P = '\u2069';
-  const pct = n => L + Math.round(n) + '%' + P;
-  const cls = n => n < 50 ? 'low' : n < 75 ? 'mid' : 'high';
-  let h = '';
-  h += '<div class="toolcard"><div class="th">الخلاصة</div>';
-  if (!st.ex.length){
-    h += '<div class="toolhint">ضيف أول امتحان تحت، والتحليل هيتحسب لوحده من بياناتك.</div>';
-  } else {
-    h += '<div class="statgrid">' +
-      '<div class="stat"><div class="sv">' + pct(st.overall) + '</div><div class="sk">المتوسط العام</div></div>' +
-      '<div class="stat"><div class="sv">' + st.ex.length + '</div><div class="sk">امتحانات مسجلة</div></div>' +
-      '<div class="stat"><div class="sv">' + L + st.weekN + ' / ' + st.monthN + P + '</div><div class="sk">الأسبوع / الشهر</div></div>' +
-      '<div class="stat"><div class="sv">' + (st.trend === 'up' ? '↑ ' + pct(Math.abs(st.delta)) : st.trend === 'down' ? '↓ ' + pct(Math.abs(st.delta)) : '→') + '</div><div class="sk">الاتجاه</div></div>' +
-      '</div>';
-    h += '<div class="aline">متوسط كل مادة: ' + st.subs.map(s => '<b>' + esc(s.name) + '</b> ' + pct(s.pct)).join(' · ') + '</div>';
-    if (st.weakest) h += '<div class="aline">أضعف مادة: <b>' + esc(st.weakest.name) + '</b> — ' + pct(st.weakest.pct) + '</div>';
-    if (st.weakTopic) h += '<div class="aline">أكتر حاجة محتاجة تركيز: <b>' + esc(st.weakTopic) + '</b></div>';
-    h += '<div class="aline">الاتجاه: ' + (st.trend === 'up' ? 'بيتحسن بـ ' + st.delta + ' نقطة' : st.trend === 'down' ? 'بينزل بـ ' + Math.abs(st.delta) + ' نقطة' : 'ثابت') + '</div>';
+  const rs = anaRecallStats();
+  const bars = anaSubjectBars();
+  const need = REC.items.filter(function(i){ return (i.miss || 0) > 0 || (i.seen || 0) === 0; });
+  const days = anaDays(14);
+  const doneTasks = (state.tasks || []).filter(function(t){ return t.status === 'done' && days.indexOf(t.date) >= 0; });
+  const log = Array.isArray(POMO.log) ? POMO.log : [];
+  const sessions = log.filter(function(x){ return days.indexOf(x.d) >= 0; });
+  const mins = sessions.reduce(function(a, x){ return a + (Number(x.min) || 0); }, 0);
+  const worst = REC.items.slice().sort(function(a, b){ return (b.miss || 0) - (a.miss || 0); }).filter(function(i){ return (i.miss || 0) > 0; }).slice(0, 3);
+
+  let h = '<div class="toolcard"><div class="th">الخلاصة<span class="grow"></span><span class="gcount">آخر ١٤ يوم</span></div>';
+  h += '<div class="statgrid">' +
+    '<div class="stat"><div class="sv">' + L + rs.pct + '%' + P + '</div><div class="sk">دقة الاستدعاء</div></div>' +
+    '<div class="stat"><div class="sv">' + L + need.length + P + '</div><div class="sk">سؤال محتاج مراجعة</div></div>' +
+    '<div class="stat"><div class="sv">' + L + doneTasks.length + P + '</div><div class="sk">مهمة خلصتها</div></div>' +
+    '<div class="stat"><div class="sv">' + L + sessions.length + P + '</div><div class="sk">جلسة تركيز · ' + L + mins + P + ' دقيقة</div></div>' +
+    '</div>';
+  if (!rs.all && !doneTasks.length){
+    h += '<div class="toolhint">لسه مفيش بيانات كفاية — سجّل أسئلة في «اسأل نفسك» وخلّص مهام، والأرقام هتتكوّن لوحدها.</div>';
   }
   h += '</div>';
 
-  h += '<div class="toolcard"><div class="th">ضيف امتحان</div>' +
+  if (worst.length){
+    h += '<div class="toolcard"><div class="th">أكتر حاجة بتنساها</div>';
+    worst.forEach(function(it){
+      const sb = recSubjectName(it.sub);
+      h += '<div class="worst"><div class="wq">' + esc(shortTitle(it.q, 60)) + '</div>' +
+        '<div class="wm">' + (sb ? esc(sb) + ' · ' : '') + 'نسيتها ' + L + it.miss + P + ' مرة من ' + L + (it.seen || 0) + P + '</div></div>';
+    });
+    h += '</div>';
+  }
+
+  if (bars.length){
+    h += '<div class="toolcard"><div class="th">دقة الاستدعاء لكل مادة</div>';
+    bars.forEach(function(b){
+      const pct = b.pct === null ? 0 : b.pct;
+      h += '<div class="sbar"><div class="sbl"><span>' + esc(b.name) + '</span><b>' + (b.pct === null ? '—' : L + pct + '%' + P) + '</b></div>' +
+        '<div class="sbt"><i style="width:' + pct + '%;background:' + b.color + '"></i></div>' +
+        '<div class="sbn">' + L + b.items + P + ' سؤال · اتسألت ' + L + b.asked + P + ' · غلطت ' + L + b.miss + P + '</div></div>';
+    });
+    h += '</div>';
+  }
+
+  h += '<div class="toolcard"><div class="th">آخر أسبوعين</div><div class="spark">';
+  const maxN = Math.max(1, days.reduce(function(a, d){ return Math.max(a, rs.byDay[d].n); }, 1));
+  days.forEach(function(d){
+    const v = rs.byDay[d];
+    const hgt = Math.round(v.n ? 12 + (v.n / maxN) * 46 : 4);
+    const okr = v.n ? v.ok / v.n : 0;
+    const col = !v.n ? 'var(--line)' : okr >= 0.75 ? 'var(--acc)' : okr >= 0.4 ? 'var(--warm)' : 'var(--danger)';
+    h += '<div class="sday"><i style="height:' + hgt + 'px;background:' + col + '"></i><span>' + d.split('-')[2] + '</span></div>';
+  });
+  h += '</div>';
+  if (rs.delta !== null) h += '<div class="aline">الأسبوع ده <b>' + L + rs.now + '%' + P + '</b> مقابل <b>' + L + rs.before + '%' + P + ' الأسبوع اللي فات — ' + (rs.delta > 0 ? '↑ ' + L + rs.delta + P + ' نقطة' : rs.delta < 0 ? '↓ ' + L + Math.abs(rs.delta) + P + ' نقطة' : 'ثابت') + '</div>';
+  else if (rs.now !== null) h += '<div class="aline">الأسبوع ده <b>' + L + rs.now + '%' + P + ' — محتاج أسبوع تاني للمقارنة</div>';
+  h += '</div>';
+
+  if (need.length){
+    const rank = {};
+    need.forEach(function(i){ if (i.sub) rank[i.sub] = (rank[i.sub] || 0) + 1 + (i.miss || 0); });
+    const top = Object.keys(rank).sort(function(a, b){ return rank[b] - rank[a]; }).slice(0, 3);
+    if (top.length){
+      h += '<div class="toolcard"><div class="th">مواد محتاجة مراجعة</div>';
+      top.forEach(function(id){
+        h += '<div class="rrow"><span class="rt"><i class="dot" style="background:' + recSubjectColor(id) + '"></i>' + esc(recSubjectName(id)) + '</span>' +
+          '<span class="rd late">' + L + rank[id] + P + ' نقطة ضعف</span></div>';
+      });
+      h += '</div>';
+    }
+  }
+  return h + anaExamBlock();
+}
+function anaExamBlock(){
+  const st = anaStats();
+  const L = '\u2066', P = '\u2069';
+  const pct = function(n){ return L + Math.round(n) + '%' + P; };
+  const cls = function(n){ return n < 50 ? 'low' : n < 75 ? 'mid' : 'high'; };
+  let h = '<div class="toolcard"><div class="th">ضيف امتحان</div>' +
     '<div class="toolrow"><input id="esub" placeholder="المادة — مثال: التاريخ"></div>' +
     '<div class="toolrow"><input id="etop" placeholder="الفصول أو المواضيع — مثال: الوحدة 2، الثورة العرابية"></div>' +
     '<div class="toolrow two"><input id="etot" type="number" min="1" placeholder="الدرجة من كام"><input id="esc" type="number" min="0" placeholder="درجتك"></div>' +
     '<div class="toolrow"><input id="edate" type="date" value="' + todayYmd() + '"></div>' +
     '<div class="toolrow"><input id="enote" placeholder="ملاحظات (اختياري)"></div>' +
     '<div class="btnrow"><button class="btn pri" data-anadd="1">＋ ضيف الامتحان</button></div></div>';
-
   if (st.ex.length){
     h += '<div class="toolcard"><div class="th">الامتحانات<span class="grow"></span><span class="gcount">' + st.ex.length + '</span></div>';
-    st.ex.slice().reverse().forEach(e => {
+    st.ex.slice().reverse().forEach(function(e){
       const p = anaPct(e);
       h += '<div class="exrow"><span class="es">' + esc(e.subject) + (e.topics ? ' · ' + esc(shortTitle(e.topics, 22)) : '') + '</span>' +
         '<span class="rd">' + esc(e.date) + '</span>' +
