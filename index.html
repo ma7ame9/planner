@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="2.9.3">
+<html lang="ar" dir="rtl" data-version="3.0.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -738,6 +738,49 @@
     .wadd{display:none !important}
   }
 </style>
+<style id="tl-css">
+  .tlwrap{position:relative;display:flex;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 0 12px;margin:2px 0 0;overflow:hidden}
+  .tlgut{flex:0 0 50px;position:relative}
+  .tlhl{position:absolute;inset-inline-end:7px;transform:translateY(-50%);font-size:10.5px;font-weight:700;color:#9aa5a2;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tlgrid{flex:1;position:relative;min-width:0;border-inline-start:1px solid var(--line2);margin-inline-end:8px}
+  .tlhr{position:absolute;inset-inline:0;border-top:1px solid #eef1ee;pointer-events:none}
+  .tlblk{position:absolute;overflow:hidden;border-radius:9px;border:0;border-inline-start:3px solid var(--c,#999);
+    background:var(--bg,#eef2f0);padding:3px 7px;text-align:start;cursor:pointer;font:inherit;
+    display:flex;flex-direction:column;gap:1px;min-height:24px}
+  .tlblk .tl-t{font-size:12.5px;font-weight:800;color:var(--tx);line-height:1.25;overflow:hidden;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding-inline-end:24px;
+    flex:1 1 auto;min-height:0}
+  .tlblk .tl-h{font-size:10.5px;font-weight:700;color:#7d8a87;font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .tlblk.done{opacity:.55}
+  .tlblk.done .tl-t{text-decoration:line-through}
+  .tlblk.st-missed{background:#fdf1f0 !important;border-inline-start-color:#dc2626 !important}
+  .tlblk.st-missed .tl-t{color:#8f1d1d}
+  .tlblk .tmark{position:absolute;inset-inline-end:5px;top:4px;width:21px;height:21px;min-height:0;font-size:11px;background:#fff}
+  .tlblk.tiny{padding:2px 6px}
+  .tlblk.tiny .tl-t{-webkit-line-clamp:1;font-size:12px;padding-inline-end:22px}
+  .tlblk.tiny .tl-h{display:none}
+  .tlblk.tiny .tmark{width:17px;height:17px;top:3px;font-size:9px}
+  .tlnw{position:absolute;inset-inline:0;height:0;border-top:2px solid #ea4335;z-index:5;pointer-events:none}
+  .tlnw::before{content:'';position:absolute;inset-inline-start:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:#ea4335}
+  .tlnwt{position:absolute;inset-inline-end:3px;top:-9px;background:#ea4335;color:#fff;font-size:9.5px;font-weight:800;border-radius:999px;padding:1px 5px;font-variant-numeric:tabular-nums}
+  .tlempty{margin:10px 0 0;padding:14px;border:1px dashed var(--line);border-radius:14px;text-align:center;font-size:12.5px;font-weight:700;color:#9aa5a2}
+  @media print{
+    .tlwrap{border:0;border-radius:0;padding:0;margin:0;overflow:visible;break-inside:avoid}
+    .tlgut{flex:0 0 11mm}
+    .tlhl{font-size:5.6pt;inset-inline-end:1.4mm}
+    .tlgrid{height:118mm !important;margin-inline-end:0;border-inline-start:0}
+    .tlhr{border-top:.5pt solid #dfe3df}
+    .tlblk{padding:.6mm 1mm;border-radius:1mm;border-inline-start-width:1.6pt;min-height:0;break-inside:avoid;display:block;overflow:hidden}
+    .tlblk .tl-t{display:block;font-size:6.4pt;line-height:1.15;padding-inline-end:0;-webkit-line-clamp:unset;
+      white-space:normal;overflow:visible;max-height:2.3em}
+    .tlblk .tl-h{display:block;font-size:5.2pt;line-height:1.1;margin-top:.2mm}
+    .tlblk.done{opacity:1 !important}
+    .tlblk.done .tl-t{color:#8a9794}
+    .tlblk .tmark{display:none !important}
+    .tlnw{display:none !important}
+    .tlempty{display:none !important}
+  }
+</style>
 </head>
 <body>
 <div class="app">
@@ -974,6 +1017,7 @@ function tint(hex, a){
 /* ============ views ============ */
 function render(){
   const v = document.getElementById('view');
+  if (state.view !== 'day') tlStop();
   document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.getAttribute('data-view') === state.view));
   renderFilters();
   renderModes();
@@ -996,6 +1040,7 @@ function render(){
   } else {
     document.getElementById('period').textContent = WEEK[(cur.getDay()+1)%7] + ' ' + cur.getDate() + ' ' + MONTHS[cur.getMonth()];
     v.innerHTML = dayView(cur);
+    tlStart(); tlScrollToNow();
   }
   const bk = backups().filter(b => b.tasks.length);
   if (!state.tasks.length && bk.length) {
@@ -1181,9 +1226,105 @@ function taskRow(t){
     '<span class="tsub" style="color:' + (st === 'missed' ? '#b91c1c' : esc(colorOf(t.subjectId))) + '">' + esc(nameOf(t.subjectId)) + '</span></button></div>';
 }
 
+/* ============ day timeline: hours down the page, a block per task by its real time ============ */
+const TL_PXH = 58;          /* one hour on screen */
+let TL_TIMER = null;
+function nowMins(){ const d = new Date(); return d.getHours()*60 + d.getMinutes(); }
+function tlRange(timed, isToday){
+  let minS = 24*60, maxE = 0;
+  timed.forEach(t => { const s = toMins(t.start), e = t.end ? toMins(t.end) : s + 30;
+    if (s < minS) minS = s; if (e > maxE) maxE = e; });
+  if (isToday){ const n = nowMins(); if (n < minS) minS = n; if (n + 15 > maxE) maxE = n + 15; }
+  if (minS > maxE){ minS = isToday ? nowMins() : 8*60; maxE = minS + 60; }
+  /* an hour of air on each side, and never a bare sliver of a range */
+  let a = Math.max(0, Math.floor(minS/60)*60 - 60);
+  /* today: never start below the hour we are in */
+  if (isToday) a = Math.min(a, Math.floor(nowMins()/60)*60);
+  let b = Math.min(24*60, Math.ceil(maxE/60)*60 + 60);
+  if (b - a < 6*60){ b = Math.min(24*60, a + 6*60); if (b - a < 6*60) a = Math.max(0, b - 6*60); }
+  return { a, b };
+}
+/* tasks that overlap share the width, the way a calendar does it */
+function tlLanes(items){
+  const cl = []; let cur = [], end = -1;
+  items.forEach(it => {
+    if (cur.length && it._s >= end){ cl.push(cur); cur = []; end = -1; }
+    cur.push(it); if (it._e > end) end = it._e;
+  });
+  if (cur.length) cl.push(cur);
+  cl.forEach(c => {
+    const ends = [];
+    c.forEach(it => {
+      let L = ends.findIndex(x => x <= it._s);
+      if (L < 0){ L = ends.length; ends.push(it._e); } else ends[L] = it._e;
+      it._lane = L;
+    });
+    c.forEach(it => { it._lanes = ends.length; });
+  });
+}
+function tlClock(m){ const v = hhmm(m); return hmLabel(v, false) + ' ' + ampm(v); }
+function dayTimeline(timed, isToday){
+  const r = tlRange(timed, isToday), a = r.a, b = r.b, span = b - a;
+  const items = timed.map(t => {
+    const s = toMins(t.start);
+    let e = t.end ? toMins(t.end) : s + 30;
+    if (e <= s) e = s + 30;
+    return { t, _s: Math.max(s, a), _e: Math.min(e, b) };
+  });
+  tlLanes(items);
+  const H = Math.round(span/60*TL_PXH);
+  let gut = '', grid = '';
+  for (let m = a; m <= b; m += 60){
+    const pct = (m - a)/span*100;
+    gut += '<span class="tlhl" style="top:' + pct + '%">' + tlClock(m) + '</span>';
+    if (m < b) grid += '<div class="tlhr" style="top:' + pct + '%"></div>';
+  }
+  items.forEach(it => {
+    const t = it.t, st = stOf(t);
+    const top = (it._s - a)/span*100, hgt = (it._e - it._s)/span*100;
+    const lanes = it._lanes || 1, lane = it._lane || 0, w = 100/lanes, left = lane*w;
+    const tiny = (it._e - it._s) < 40 ? ' tiny' : '';
+    grid += '<div class="tlblk' + tiny + (st === 'done' ? ' done' : '') + stClass(t) + '" data-task="' + esc(t.id) + '"' +
+      ' style="--c:' + esc(colorOf(t.subjectId)) + ';--bg:' + tint(colorOf(t.subjectId), .10) + ';top:' + top + '%;height:' + hgt + '%;' +
+      'inset-inline-start:' + left + '%;width:calc(' + w + '% - 5px)">' +
+      markBtn(t) +
+      '<span class="tl-t">' + esc(t.title) + '</span>' +
+      '<span class="tl-h">' + esc(timeRange(t)) + '</span>' +
+      '</div>';
+  });
+  if (isToday){
+    const n = nowMins();
+    if (n >= a && n <= b) grid += '<div class="tlnw" id="tlnw" data-a="' + a + '" data-b="' + b + '" style="top:' + ((n - a)/span*100) + '%"><span class="tlnwt">' + tlClock(n) + '</span></div>';
+  }
+  return '<div class="tlwrap"><div class="tlgut" style="height:' + H + 'px">' + gut + '</div>' +
+    '<div class="tlgrid" id="tlgrid" style="height:' + H + 'px">' + grid + '</div></div>';
+}
+/* the now line moves on its own, once a minute */
+function tlTick(){
+  const el = document.getElementById('tlnw'); if (!el) return;
+  const a = Number(el.getAttribute('data-a')), b = Number(el.getAttribute('data-b')), n = nowMins();
+  if (!(n >= a && n <= b)){ el.style.display = 'none'; return; }
+  el.style.display = '';
+  el.style.top = ((n - a)/(b - a)*100) + '%';
+  const lb = el.querySelector('.tlnwt'); if (lb) lb.textContent = tlClock(n);
+}
+function tlStart(){ tlStop(); if (typeof setInterval !== 'function') return; TL_TIMER = setInterval(tlTick, 60000); }
+function tlStop(){ if (TL_TIMER){ clearInterval(TL_TIMER); TL_TIMER = null; } }
+function tlScrollToNow(){
+  const el = document.getElementById('tlnw');
+  if (!el || typeof window.scrollTo !== 'function') return;
+  if (window.__tlScrolled === state.cursor) return;
+  window.__tlScrolled = state.cursor;
+  try {
+    const top = el.getBoundingClientRect().top + (window.scrollY || 0) - 170;
+    window.scrollTo(0, Math.max(0, top));
+  } catch (e) {}
+}
+
 function dayView(cur){
   const ds = ymd(cur), list = tasksOn(ds);
-  const timed = list.filter(t => t.start), untimed = list.filter(t => !t.start);
+  const timed = list.filter(t => t.start).sort((a, b) => toMins(a.start) - toMins(b.start));
+  const untimed = list.filter(t => !t.start);
   let h = '<div class="daybar noprint"><div class="ttl">' + WEEK[(cur.getDay()+1)%7] + ' · ' + cur.getDate() + ' ' + MONTHS[cur.getMonth()] + '</div>' +
     '<button class="btn pri" data-add="' + ds + '">＋ ضيف مهمة</button></div>';
   if (!state.markHint) h += '<div class="mhint noprint">دوس على المربع جنب المهمة: <b>✓</b> خلصت ← <b>✗</b> غلط ← فاضي. ' +
@@ -1192,7 +1333,9 @@ function dayView(cur){
     return h + '<div class="dblank"><div class="db1">مفيش مهام في اليوم ده</div>' +
       '<div class="db2 noprint">اضغط «＋ ضيف مهمة» وحدد الوقت اللي يناسبك</div></div>';
   }
-  h += '<div class="dlist">' + timed.map(taskRow).join('') + '</div>';
+  const isToday = ds === todayYmd();
+  if (timed.length) h += dayTimeline(timed, isToday);
+  else h += '<div class="tlempty noprint">مفيش مهام بوقت النهارده — ضيف مهمة بوقت وهتظهر هنا على التايم لاين</div>';
   if (untimed.length){
     h += '<div class="dunt"><div class="dh">من غير وقت</div><div class="dlist">' + untimed.map(taskRow).join('') + '</div></div>';
   }
@@ -1552,7 +1695,7 @@ function importData(file){
 
 /* ============ events ============ */
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-restore],[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel],[data-gsub],[data-gsubw]');
+  const el = e.target.closest('[data-restore],[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel],[data-gsub],[data-gsubw],[data-pmadd],[data-pmgsub],[data-pmgdel]');
   if (!el) return;
   const g = a => el.getAttribute(a);
   if (g('data-restore') !== null && el.hasAttribute('data-restore')) { restoreBackup(Number(g('data-restore')) || 0); return; }
