@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="3.5.0">
+<html lang="ar" dir="rtl" data-version="3.5.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,10 +18,11 @@
     --r:18px; --r-sm:12px; --tap:46px;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);
+  html,body{margin:0;padding:0;background:var(--bg);background-color:var(--bg);color:var(--tx);overscroll-behavior:none;
     font-family:"Segoe UI","Noto Naskh Arabic","Tahoma",system-ui,-apple-system,sans-serif;
     -webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;
     background-image:radial-gradient(1200px 380px at 100% -8%,#e7f4f2 0%,rgba(231,244,242,0) 70%);}
+  html{min-height:100vh;min-height:100dvh}
   body{padding-bottom:calc(96px + env(safe-area-inset-bottom));min-height:100vh;min-height:100dvh}
   #view{padding-bottom:10px}
   body.toolview{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
