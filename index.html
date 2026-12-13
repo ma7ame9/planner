@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="2.8.5">
+<html lang="ar" dir="rtl" data-version="2.9.2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -357,6 +357,7 @@
     .wblocks{gap:2mm !important}
     .goalrow input{font-size:8.5pt !important;min-height:0 !important;padding:.5mm 0 !important;border-bottom:.6pt dashed #b9bdb7 !important}
     .goalrow button,.gdel,.addrow{display:none !important}
+    .mline{display:none !important}
     input::placeholder,textarea::placeholder{color:transparent !important}
     .wbh .wbcount,.gh .gcount{display:none !important}
     .wb{padding:1.2mm !important;margin-bottom:1.2mm !important}
@@ -592,6 +593,9 @@
       border:1px dashed #dbe0db;border-radius:10px;background:#fcfdfc;color:var(--acc2);font:inherit;font-size:12.5px;
       font-weight:800;cursor:pointer}
     .addrow span{font-size:14px;line-height:1}
+    .mline{display:flex;align-items:baseline;gap:8px;margin:12px 0 0;padding:10px 2px 0;border-top:1px solid var(--line2);font-size:12px;color:#8a9794}
+    .mline .ml-k{font-weight:800;flex:none}
+    .mline .ml-t{color:#5d6a67;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .addrow.sm{padding:8px;font-size:11.5px;margin-top:8px}
     .wblocks{gap:10px}
     .wb{padding:12px 12px 10px}
@@ -1214,6 +1218,12 @@ function paperMonth(ym){
   if (!state.paper.months[ym] || typeof state.paper.months[ym] !== 'object') state.paper.months[ym] = {};
   const m = state.paper.months[ym];
   if (typeof m.goal !== 'string') m.goal = '';
+  /* month goals are a list now. an old month had a single text, keep its text as the first goal */
+  if (!Array.isArray(m.goals) || !m.goals.length) m.goals = [{ t: m.goal, s: '' }];
+  m.goals = m.goals.map(g => {
+    if (typeof g === 'string') return { t: g, s: '' };
+    return { t: (g && typeof g.t === 'string') ? g.t : '', s: (g && SUBJECT_IDS.indexOf(g.s) >= 0) ? g.s : '' };
+  });
   if (!Array.isArray(m.weeks)) m.weeks = [];
   while (m.weeks.length < 4) m.weeks.push({ goal: '' });
   if (m.weeks.length > 4) m.weeks = m.weeks.slice(0, 4);
@@ -1250,8 +1260,15 @@ function paperMonthView(cur){
   const ym = ymOf(cur), pm = paperMonth(ym), today = todayYmd();
   const dim = new Date(cur.getFullYear(), cur.getMonth()+1, 0).getDate();
   let h = '<div class="paper">';
-  h += '<div class="pgoalgrid"><label>هدف الشهر</label>' +
-    '<textarea class="goalbox" rows="1" data-pm="goal" placeholder="إيه اللي عايز تخلصه الشهر ده؟">' + esc(pm.goal) + '</textarea></div>';
+  const mcnt = n => n === 1 ? 'هدف واحد' : n === 2 ? 'هدفين' : n + ' أهداف';
+  h += '<div class="pgoalgrid"><div class="gh"><span class="h">أهداف الشهر</span><span class="gcount">' + mcnt(pm.goals.length) + '</span></div><div class="goalrows">';
+  pm.goals.forEach((g, i) => {
+    h += '<div class="goalrow" style="--c:' + esc(g.s ? colorOf(g.s) : '#c2cac6') + '"><span class="gn">' + (i+1) + '</span>' +
+      '<input type="text" data-pmgoal="' + i + '" value="' + esc(g.t) + '" placeholder="هدف ' + (i+1) + '">' +
+      gsubBtn('data-pmgsub="' + i + '"', g.s) +
+      (pm.goals.length > 1 ? '<button class="gdel" data-pmgdel="' + i + '" aria-label="امسح الهدف" title="امسح الهدف">×</button>' : '') + '</div>';
+  });
+  h += '</div><button class="addrow" data-pmadd="1"><span>+</span> ضيف هدف</button></div>';
   h += '<div class="wkblocks">';
   for (let w = 0; w < 4; w++){
     const from = w*7 + 1, to = Math.min(dim, (w+1)*7);
@@ -1304,7 +1321,7 @@ function paperWeekGoalsView(cur){
   const ym = ymOf(cur), pw = paperWeek(ym);
   const cnt = n => n === 1 ? 'هدف واحد' : n === 2 ? 'هدفين' : n + ' أهداف';
   let h = '<div class="paper">';
-  h += '<div class="wgoals"><div class="gh"><span class="h">أهداف الشهر</span><span class="gcount">' + cnt(pw.goals.length) + '</span></div><div class="goalrows">';
+  h += '<div class="wgoals"><div class="gh"><span class="h">أهداف الأسبوع</span><span class="gcount">' + cnt(pw.goals.length) + '</span></div><div class="goalrows">';
   pw.goals.forEach((g, i) => {
     h += '<div class="goalrow" style="--c:' + esc(g.s ? colorOf(g.s) : '#c2cac6') + '"><span class="gn">' + (i+1) + '</span>' +
       '<input type="text" data-pw="goal" data-i="' + i + '" value="' + esc(g.t) + '" placeholder="هدف ' + (i+1) + '">' +
@@ -1326,7 +1343,11 @@ function paperWeekGoalsView(cur){
     h += '</div>';
   }
   h += '</div><div class="wnotes"><div class="h">ملاحظات</div>' +
-    '<textarea rows="4" data-pw="notes" placeholder="اكتب هنا أي حاجة عايز تفتكرها">' + esc(pw.notes) + '</textarea></div></div>';
+    '<textarea rows="4" data-pw="notes" placeholder="اكتب هنا أي حاجة عايز تفتكرها">' + esc(pw.notes) + '</textarea></div>';
+  /* a quiet reminder of the month goals, read only: the real thing lives on the month page */
+  const mgl = paperMonth(ym).goals.map(g => g.t).filter(Boolean);
+  if (mgl.length) h += '<div class="mline"><span class="ml-k">هدف الشهر</span><span class="ml-t">' + esc(mgl.join(' · ')) + '</span></div>';
+  h += '</div>';
   return h;
 }
 
@@ -1563,6 +1584,17 @@ document.addEventListener('click', e => {
     else if (state.view === 'week') state.mode.week = md;
     save(); render(); return;
   }
+  if (el.hasAttribute('data-pmadd')) { const pm = paperMonth(ymOf(parseYmd(state.cursor))); pm.goals.push({ t: '', s: '' }); save(); render(); return; }
+  if (el.hasAttribute('data-pmgsub')) {
+    const pm = paperMonth(ymOf(parseYmd(state.cursor))), i = Number(g('data-pmgsub'));
+    if (pm.goals[i]) { pm.goals[i].s = nextSub(pm.goals[i].s); save(); render(); }
+    return;
+  }
+  if (el.hasAttribute('data-pmgdel')) {
+    const pm = paperMonth(ymOf(parseYmd(state.cursor))), i = Number(g('data-pmgdel'));
+    if (pm.goals.length > 1) pm.goals.splice(i, 1);
+    save(); render(); return;
+  }
   if (el.hasAttribute('data-pwadd')) { const pw = paperWeek(ymOf(parseYmd(state.cursor))); pw.goals.push({ t: '', s: '' }); save(); render(); return; }
   if (el.hasAttribute('data-gsub')) {
     const pw = paperWeek(ymOf(parseYmd(state.cursor))), i = Number(g('data-gsub'));
@@ -1608,6 +1640,11 @@ document.addEventListener('click', e => {
 
 document.addEventListener('input', e => {
   const el = e.target;
+  if (el.hasAttribute && el.hasAttribute('data-pmgoal')) {
+    const pm = paperMonth(ymOf(parseYmd(state.cursor))), i = Number(el.getAttribute('data-pmgoal'));
+    if (pm.goals[i]) { pm.goals[i].t = el.value; pm.goal = pm.goals[0].t; }
+    save(); return;
+  }
   if (el.hasAttribute && el.hasAttribute('data-pm')) {
     const pm = paperMonth(ymOf(parseYmd(state.cursor))), k = el.getAttribute('data-pm');
     if (k === 'goal') pm.goal = el.value;
