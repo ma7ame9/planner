@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="2.5.0">
+<html lang="ar" dir="rtl" data-version="2.5.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -82,7 +82,7 @@
   .chip .t{display:block;opacity:.75;font-weight:600;font-size:10.5px;line-height:1.25}
   .chip .ti{display:block;overflow:hidden;white-space:nowrap}
   .chip.done{text-decoration:line-through;opacity:.55}
-  .chip.st-missed{background:#fdecec !important;border-inline-start-color:#dc2626 !important;color:#b91c1c}
+  .chip.st-missed{background:#fbd9d9 !important;border-inline-start-color:#b91c1c !important;color:#8f1d1d}
   .more{font-size:10.5px;color:var(--dim);font-weight:700;padding:1px 4px}
   .cell > *{min-width:0}
   .chips{min-width:0;width:100%;display:block}
@@ -117,15 +117,16 @@
   .trow .tsub{font-size:11px;font-weight:800;opacity:.85;white-space:nowrap}
   .trow.done .ttl{text-decoration:line-through;opacity:.55}
   /* the mark beside every task: empty -> ✓ خلصت -> ✗ غلط -> empty */
-  .trowwrap{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:stretch}
-  .tmark{width:38px;min-height:38px;border-radius:11px;border:2px dashed #c2ccd4;background:#fff;color:#9aa9b4;
-    font-size:19px;font-weight:900;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;
+  .trowwrap{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}
+  .tmark{width:42px;height:42px;min-height:42px;align-self:center;border-radius:12px;border:2px dashed #c2ccd4;
+    background:#fff;color:#9aa9b4;font-size:21px;font-weight:900;line-height:1;padding:0;
+    display:flex;align-items:center;justify-content:center;
     cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inherit}
-  .tmark.on-done{border:2px solid #0d9488;background:#e6f7f4;color:#0f766e}
-  .tmark.on-missed{border:2px solid #dc2626;background:#fdecec;color:#b91c1c}
+  .tmark.on-done{border:2px solid #0f766e;background:#0d9488;color:#fff}
+  .tmark.on-missed{border:2px solid #b91c1c;background:#dc2626;color:#fff}
   .trow.st-done{opacity:.45;filter:grayscale(1)}
   .trow.st-done .ttl{text-decoration:line-through;text-decoration-color:rgba(15,27,36,.45)}
-  .trow.st-missed .ttl,.trow.st-missed .ttime,.trow.st-missed .tsub{color:#b91c1c}
+  .trow.st-missed .ttl,.trow.st-missed .ttime,.trow.st-missed .tsub{color:#8f1d1d}
   .mhint{font-size:12px;font-weight:700;color:var(--dim);background:#fff;border:1px dashed #d7e0e5;border-radius:12px;
     padding:8px 11px;margin:0 0 9px;line-height:1.8}
   .mhint b{color:var(--acc2)}
@@ -145,8 +146,8 @@
   .wst.st-missed{background:#fdecec;color:#b91c1c}
   .wstm{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:5px;
     font-size:11px;font-weight:900;line-height:1;margin-inline-end:5px;vertical-align:-3px;cursor:pointer}
-  .wstm.done{background:#e6f7f4;color:#0f766e;border:1px solid #9fd8d0}
-  .wstm.missed{background:#fdecec;color:#b91c1c;border:1px solid #f3b4b4}
+  .wstm.done{background:#0d9488;color:#fff;border:1px solid #0f766e}
+  .wstm.missed{background:#dc2626;color:#fff;border:1px solid #b91c1c}
   .wst .wsm{color:var(--acc2);font-weight:800}
   .wse{flex:1;font-size:11px;color:#c4ccd3;padding:3px 6px}
   .wst .wt{font-size:10.5px;font-weight:800;color:var(--acc2);margin-inline-end:5px}
@@ -300,8 +301,10 @@
     .tmark{width:5.5mm !important;height:5.5mm !important;min-height:5.5mm !important;border-radius:1mm !important;
       border-width:.6pt !important;font-size:8.5pt !important}
     .tmark.on-done,.tmark.on-missed{border-style:solid !important}
+    .tmark.on-done{background:#0d9488 !important;color:#fff !important;border-color:#0f766e !important}
+    .tmark.on-missed{background:#dc2626 !important;color:#fff !important;border-color:#b91c1c !important}
     .trow.st-done{opacity:.62 !important;filter:none !important}
-    .trow.st-missed .ttl,.trow.st-missed .ttime,.trow.st-missed .tsub{color:#b91c1c !important}
+    .trow.st-missed .ttl,.trow.st-missed .ttime,.trow.st-missed .tsub{color:#8f1d1d !important}
     .wstm{width:3.4mm !important;height:3.4mm !important;font-size:6pt !important;margin-inline-end:.8mm !important;vertical-align:-.6mm !important}
     .dunt{margin-top:3mm !important}
     .dunt .dh{font-size:7pt !important;margin:0 0 1mm !important}
@@ -720,7 +723,7 @@ function markBtn(t){
 /* a missed task goes red as a whole; everything else keeps its subject colour */
 function taskStyle(t){
   return stOf(t) === 'missed'
-    ? 'border-inline-start-color:#dc2626;background:#fdecec;box-shadow:inset 0 0 0 1.5px #f0b4b4'
+    ? 'border-inline-start-color:#b91c1c;background:#fbd9d9;box-shadow:inset 0 0 0 2px #dc2626'
     : 'border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .10);
 }
 function taskRow(t){
@@ -815,7 +818,7 @@ function paperMonthView(cur){
         '<span class="dn">' + WEEK[(d.getDay()+1)%7] + ' ' + day + '</span>' +
         (ds === today ? '<span class="tdbadge">النهارده</span>' : '') +
         '<span class="dchips">' + (list.length
-          ? list.slice(0, 3).map(t => '<span class="dchip' + stClass(t) + '" style="' + (stOf(t) === 'missed' ? 'border-inline-start-color:#dc2626;background:#fdecec;color:#b91c1c' : 'border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .12)) + '">' + (stOf(t) ? stGlyph(stOf(t)) + ' ' : '') + esc(cut(t.title, 24)) + '</span>').join('') + (list.length > 3 ? '<span class="dchip">+' + (list.length - 3) + '</span>' : '')
+          ? list.slice(0, 3).map(t => '<span class="dchip' + stClass(t) + '" style="' + (stOf(t) === 'missed' ? 'border-inline-start-color:#b91c1c;background:#fbd9d9;color:#8f1d1d' : 'border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .12)) + '">' + (stOf(t) ? stGlyph(stOf(t)) + ' ' : '') + esc(cut(t.title, 24)) + '</span>').join('') + (list.length > 3 ? '<span class="dchip">+' + (list.length - 3) + '</span>' : '')
           : '<span class="dnone">—</span>') + '</span></button>';
     }
     h += '<div class="wkb"><div class="wkbhead"><span class="wknum">' + WK_LABEL[w] + '</span>' +
