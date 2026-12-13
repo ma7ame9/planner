@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="4.3.0">
+<html lang="ar" dir="rtl" data-version="4.3.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -925,6 +925,23 @@
     .tabbar button svg{width:18px;height:18px}
     .tabbar button.on::before{top:-4px;height:2px}
   }
+  .shiftrow{display:none;gap:8px;margin:0 0 8px}
+  .shiftrow .btn{flex:0 0 auto;min-height:40px;padding:0 14px;font-size:12.5px;font-weight:800;border-radius:11px}
+  .shiftrow .btn:first-child{background:var(--acc);border-color:var(--acc);color:#fff}
+  /* landscape: no floating bar — the shift buttons sit in the day header and the timeline
+     gets its own scroll box that stops above the tab bar, so nothing is ever covered */
+  @media (orientation:landscape){
+    body.dayview #filters{display:none}
+    body.dayview .navrow .deskonly{display:none}
+    body.dayview .shiftrow{display:flex}
+    body.dayview .daytop{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+    body.dayview .daytop .daybar{margin:0;flex:1 1 auto;min-width:0}
+    body.dayview .daytop .shiftrow{margin:0;flex:0 0 auto}
+    body.dayview .bottombar{display:none !important}
+    body.dayview .tl-screen{max-height:calc(100dvh - 205px);overflow-y:auto;overscroll-behavior:contain;
+      padding-bottom:6px;scrollbar-width:none}
+    body.dayview .tl-screen::-webkit-scrollbar{width:0;height:0}
+  }
   @media (orientation:landscape) and (max-height:430px){
     .pomo{min-height:0;justify-content:flex-start;padding:6px 0 10px}
     .pchip{margin-bottom:6px}
@@ -1302,6 +1319,7 @@ function render(){
   } else {
     document.getElementById('period').textContent = WEEK[(cur.getDay()+1)%7] + ' ' + cur.getDate() + ' ' + MONTHS[cur.getMonth()];
     v.innerHTML = dayView(cur);
+    fitDayBox();
     tlStart(); tlScrollDay();
   }
   const todayBtn = document.getElementById('today');
@@ -1599,6 +1617,27 @@ function tlChromeH(){
   const r = t.getBoundingClientRect();
   return (r.top <= 1) ? Math.round(r.bottom) : 0;
 }
+/* landscape: the day box stops above the tab bar, measured from where it really starts */
+function fitDayBox(){
+  const ts = document.querySelector('.tl-screen');
+  if (!ts) return;
+  const land = window.matchMedia && window.matchMedia('(orientation:landscape)').matches;
+  if (land && document.body.classList.contains('dayview')){
+    const top = ts.getBoundingClientRect().top;
+    const h = Math.max(90, Math.round(window.innerHeight - top - 64));
+    ts.style.maxHeight = h + 'px';
+    ts.style.overflowY = 'auto';
+    if (window.__tlBoxTop) ts.scrollTop = window.__tlBoxTop;   /* a re-render keeps the day where he left it */
+  } else {
+    ts.style.maxHeight = '';
+    ts.style.overflowY = '';
+  }
+}
+function tlScroller(){
+  const el = document.querySelector('.tl-screen');
+  if (el && el.scrollHeight - el.clientHeight > 8) return el;
+  return null;
+}
 function tlScrollDay(){
   if (typeof window.scrollTo !== 'function') return;
   if (window.__tlScrolled === state.cursor) return;
@@ -1615,6 +1654,15 @@ function tlScrollDay(){
   const go = function(){
     try {
       const off = Math.max(Math.round(window.innerHeight * 0.18), tlChromeH() + 16);
+      const box = tlScroller();
+      if (box){
+        const first = box.querySelector('.tlblk') || el;
+        const r = first.getBoundingClientRect(), br = box.getBoundingClientRect();
+        box.scrollTop = Math.max(0, box.scrollTop + (r.top - br.top) - 10);
+        window.__tlBoxTop = Math.round(box.scrollTop);
+        expect = Math.round(box.scrollTop);
+        return;
+      }
       const top = el.getBoundingClientRect().top + (window.scrollY || 0) - off;
       window.scrollTo(0, Math.max(0, top));
       expect = Math.round(window.scrollY || 0);
@@ -1653,9 +1701,12 @@ function dayView(cur){
   const timed = list.filter(t => t.start).sort((a, b) => toMins(a.start) - toMins(b.start));
   const untimed = list.filter(t => !t.start);
   const rel = relDay(ds);
-  let h = '<div class="daybar noprint"><div class="ttl">' + WEEK[(cur.getDay()+1)%7] + ' · ' + cur.getDate() + ' ' + MONTHS[cur.getMonth()] +
+  let h = '<div class="daytop">';
+  h += '<div class="daybar noprint"><div class="ttl">' + WEEK[(cur.getDay()+1)%7] + ' · ' + cur.getDate() + ' ' + MONTHS[cur.getMonth()] +
     (rel ? ' <span class="rel">' + rel + '</span>' : '') + '</div>' +
-    '<button class="btn pri" data-add="' + ds + '">＋ ضيف مهمة</button></div>';
+    '<button class="btn pri" data-add="' + ds + '">＋ ضيف مهمة</button></div>' +
+    '<div class="shiftrow noprint"><button class="btn shf" data-shift="60">زحزح اليوم +ساعة</button>' +
+    '<button class="btn shf" data-shift="-60">−ساعة</button></div></div>';
   if (!state.markHint) h += '<div class="mhint noprint">دوس على المربع جنب المهمة: <b>✓</b> خلصت ← <b>✗</b> غلط ← فاضي. ' +
     'خلصت بتفضل في مكانها وبتبهت، والغلط بتحمرّ كلها.</div>';
   if (!list.length){
@@ -2719,6 +2770,12 @@ document.addEventListener('visibilitychange', () => {
   const before = LAST_DAY;
   rolloverCheck();
   if (LAST_DAY !== before || state.view === 'day'){ render(); syncHash(); }
+});
+window.addEventListener('resize', () => {
+  if (typeof fitDayBox === 'function') fitDayBox();
+});
+window.addEventListener('orientationchange', () => {
+  setTimeout(() => { if (typeof fitDayBox === 'function') fitDayBox(); }, 150);
 });
 window.addEventListener('focus', () => {
   const before = LAST_DAY;
