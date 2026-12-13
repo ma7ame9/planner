@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="2.4.0">
+<html lang="ar" dir="rtl" data-version="2.5.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -82,6 +82,7 @@
   .chip .t{display:block;opacity:.75;font-weight:600;font-size:10.5px;line-height:1.25}
   .chip .ti{display:block;overflow:hidden;white-space:nowrap}
   .chip.done{text-decoration:line-through;opacity:.55}
+  .chip.st-missed{background:#fdecec !important;border-inline-start-color:#dc2626 !important;color:#b91c1c}
   .more{font-size:10.5px;color:var(--dim);font-weight:700;padding:1px 4px}
   .cell > *{min-width:0}
   .chips{min-width:0;width:100%;display:block}
@@ -115,6 +116,19 @@
   .trow .ttl{font-size:14px;font-weight:800;color:var(--tx);line-height:1.5;min-width:0;overflow-wrap:anywhere}
   .trow .tsub{font-size:11px;font-weight:800;opacity:.85;white-space:nowrap}
   .trow.done .ttl{text-decoration:line-through;opacity:.55}
+  /* the mark beside every task: empty -> ✓ خلصت -> ✗ غلط -> empty */
+  .trowwrap{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:stretch}
+  .tmark{width:38px;min-height:38px;border-radius:11px;border:2px dashed #c2ccd4;background:#fff;color:#9aa9b4;
+    font-size:19px;font-weight:900;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inherit}
+  .tmark.on-done{border:2px solid #0d9488;background:#e6f7f4;color:#0f766e}
+  .tmark.on-missed{border:2px solid #dc2626;background:#fdecec;color:#b91c1c}
+  .trow.st-done{opacity:.45;filter:grayscale(1)}
+  .trow.st-done .ttl{text-decoration:line-through;text-decoration-color:rgba(15,27,36,.45)}
+  .trow.st-missed .ttl,.trow.st-missed .ttime,.trow.st-missed .tsub{color:#b91c1c}
+  .mhint{font-size:12px;font-weight:700;color:var(--dim);background:#fff;border:1px dashed #d7e0e5;border-radius:12px;
+    padding:8px 11px;margin:0 0 9px;line-height:1.8}
+  .mhint b{color:var(--acc2)}
   .dunt{margin-top:14px}
   .dunt .dh{font-size:12px;font-weight:800;color:var(--dim);margin:0 4px 6px}
   .dblank{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:26px 16px;text-align:center}
@@ -128,6 +142,11 @@
     border:0;border-inline-start:3px solid #999;border-radius:6px;padding:3px 6px;white-space:nowrap;overflow:hidden;
     text-overflow:ellipsis;cursor:pointer}
   .wst.done{opacity:.6}
+  .wst.st-missed{background:#fdecec;color:#b91c1c}
+  .wstm{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:5px;
+    font-size:11px;font-weight:900;line-height:1;margin-inline-end:5px;vertical-align:-3px;cursor:pointer}
+  .wstm.done{background:#e6f7f4;color:#0f766e;border:1px solid #9fd8d0}
+  .wstm.missed{background:#fdecec;color:#b91c1c;border:1px solid #f3b4b4}
   .wst .wsm{color:var(--acc2);font-weight:800}
   .wse{flex:1;font-size:11px;color:#c4ccd3;padding:3px 6px}
   .wst .wt{font-size:10.5px;font-weight:800;color:var(--acc2);margin-inline-end:5px}
@@ -154,6 +173,12 @@
   .sheet h3{margin:0 0 12px;font-size:17px}
   .field{margin-bottom:12px}
   .field label{display:block;font-size:13px;font-weight:800;color:var(--dim);margin-bottom:6px}
+  .stseg{display:flex;gap:6px}
+  .stseg .stbtn{flex:1;min-height:44px;border:1.5px solid var(--line);background:#fff;border-radius:12px;font:inherit;
+    font-weight:800;font-size:13.5px;color:var(--dim);cursor:pointer;padding:0 8px}
+  .stseg .stbtn.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc2)}
+  .stseg .stbtn.st-done.on{border-color:#0d9488;background:#e6f7f4;color:#0f766e}
+  .stseg .stbtn.st-missed.on{border-color:#dc2626;background:#fdecec;color:#b91c1c}
   input[type=text],input[type=date],input[type=time],select,textarea{
     width:100%;border:1px solid var(--line);border-radius:12px;background:#fbfbf9;color:var(--tx);
     padding:12px 12px;font-size:15px;font-family:inherit;min-height:var(--tap)}
@@ -250,8 +275,8 @@
     /* at 6.8pt a strike line runs through the Arabic glyphs and smears them; mark done with a tick instead */
     .chip.done,.wtask.done,.blk.done{text-decoration:none !important;opacity:.62}
     .chip.done::before,.wtask.done::before,.blk.done::before{content:"\2713  ";color:#1f9d8b;font-weight:800}
+    .chip.st-missed::before{content:"\2717  ";color:#b91c1c;font-weight:800}
     .trow.done .ttl{text-decoration:none !important;opacity:.62}
-    .trow.done .ttl::before{content:"\2713  ";color:#1f9d8b;font-weight:800}
     .more{font-size:6pt}
     /* week */
     .wgrid{gap:1.5mm}
@@ -271,6 +296,13 @@
     .trow .ttime{font-size:8pt !important;min-width:0 !important}
     .trow .ttl{font-size:8.6pt !important;line-height:1.35 !important}
     .trow .tsub{font-size:6.6pt !important}
+    .trowwrap{grid-template-columns:5.5mm 1fr !important;gap:1.5mm !important}
+    .tmark{width:5.5mm !important;height:5.5mm !important;min-height:5.5mm !important;border-radius:1mm !important;
+      border-width:.6pt !important;font-size:8.5pt !important}
+    .tmark.on-done,.tmark.on-missed{border-style:solid !important}
+    .trow.st-done{opacity:.62 !important;filter:none !important}
+    .trow.st-missed .ttl,.trow.st-missed .ttime,.trow.st-missed .tsub{color:#b91c1c !important}
+    .wstm{width:3.4mm !important;height:3.4mm !important;font-size:6pt !important;margin-inline-end:.8mm !important;vertical-align:-.6mm !important}
     .dunt{margin-top:3mm !important}
     .dunt .dh{font-size:7pt !important;margin:0 0 1mm !important}
     .dblank{border:0 !important;padding:0 !important;text-align:right !important}
@@ -480,6 +512,12 @@ function load(){
     if (t.start && t.end && toMins(t.end) <= toMins(t.start)) t.end = '';
     if (!t.start) t.end = '';
   });
+  /* the mark beside a task: '' (nothing) -> 'done' ✓ -> 'missed' ✗; an old done:true becomes 'done' */
+  s.tasks.forEach(t => {
+    t.status = (t.status === 'done' || t.status === 'missed') ? t.status : (t.done ? 'done' : '');
+    t.done = t.status === 'done';
+  });
+  if (typeof s.markHint !== 'boolean') s.markHint = false;
   s.view = (s.view === 'week' || s.view === 'day') ? s.view : 'month';
   s.cursor = /^\d{4}-\d{2}-\d{2}$/.test(s.cursor || '') ? s.cursor : todayYmd();
   s.filter = Array.isArray(s.filter) ? s.filter.filter(x => SUBJECT_IDS.indexOf(x) >= 0) : [];
@@ -615,7 +653,9 @@ function cut(str, n){
   return out + '\u200F';   // RLM keeps a truncated RTL line's tail anchored on the right
 }
 function chipHtml(t){
-  return '<button class="chip' + (t.done ? ' done' : '') + '" data-task="' + esc(t.id) + '" style="border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .10) + '">' +
+  const st = stOf(t);
+  return '<button class="chip' + (st === 'done' ? ' done' : '') + stClass(t) + '" data-task="' + esc(t.id) + '" style="' + taskStyle(t) + '">' +
+    (st ? stGlyph(st) + ' ' : '') +
     (t.start ? '<span class="t">' + esc(timeShort(t)) + '</span>' : '') + '<span class="ti">' + esc(cut(t.title, 18)) + '</span></button>';
 }
 
@@ -628,7 +668,8 @@ function weekView(ws){
     const shown = list.slice(0, 4);
     let rows = shown.map(t =>
       '<div class="wsrow">' +
-        '<button class="wst' + (t.done ? ' done' : '') + '" data-task="' + esc(t.id) + '" style="border-inline-start-color:' + esc(colorOf(t.subjectId)) + '">' +
+        '<button class="wst' + (stOf(t) === 'done' ? ' done' : '') + stClass(t) + '" data-task="' + esc(t.id) + '" style="' + taskStyle(t) + '">' +
+          (stOf(t) ? '<span class="wstm ' + stOf(t) + '" data-mark="' + esc(t.id) + '" title="' + esc(markLabel(stOf(t)) + ' · دوس تاني تغيّر') + '">' + stGlyph(stOf(t)) + '</span>' : '') +
           (t.start ? '<span class="wt">' + esc(timeShort(t)) + '</span>' : '') + esc(t.title) +
         '</button>' +
       '</div>').join('');
@@ -662,11 +703,33 @@ function timeRange(t, compact){
 }
 function timeShort(t){ return timeRange(t, true); }
 
+/* ============ the mark: empty -> ✓ خلصت -> ✗ غلط -> empty ============ */
+function stOf(t){ return (t && (t.status === 'done' || t.status === 'missed')) ? t.status : ((t && t.done) ? 'done' : ''); }
+function stClass(t){ const s = stOf(t); return s ? ' st-' + s : ''; }
+function stGlyph(st){ return st === 'done' ? '\u2713' : (st === 'missed' ? '\u2717' : ''); }
+function markLabel(st){
+  return st === 'done' ? 'خلصت — دوس تحولها غلط'
+    : st === 'missed' ? 'غلط — دوس ترجعها فاضي'
+    : 'لسه — دوس تحولها خلصت';
+}
+function markBtn(t){
+  const st = stOf(t);
+  return '<button type="button" class="tmark' + (st ? ' on-' + st : '') + '" data-mark="' + esc(t.id) + '"' +
+    ' aria-label="' + esc(markLabel(st)) + '" title="' + esc(markLabel(st) + ' · دوس تاني تغيّر') + '">' + stGlyph(st) + '</button>';
+}
+/* a missed task goes red as a whole; everything else keeps its subject colour */
+function taskStyle(t){
+  return stOf(t) === 'missed'
+    ? 'border-inline-start-color:#dc2626;background:#fdecec;box-shadow:inset 0 0 0 1.5px #f0b4b4'
+    : 'border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .10);
+}
 function taskRow(t){
-  return '<button class="trow' + (t.done ? ' done' : '') + '" data-task="' + esc(t.id) + '" style="border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .10) + '">' +
+  const st = stOf(t);
+  return '<div class="trowwrap">' + markBtn(t) +
+    '<button class="trow' + (st === 'done' ? ' done' : '') + stClass(t) + '" data-task="' + esc(t.id) + '" style="' + taskStyle(t) + '">' +
     '<span class="ttime">' + esc(timeRange(t)) + '</span>' +
     '<span class="ttl">' + esc(t.title) + '</span>' +
-    '<span class="tsub" style="color:' + esc(colorOf(t.subjectId)) + '">' + esc(nameOf(t.subjectId)) + '</span></button>';
+    '<span class="tsub" style="color:' + (st === 'missed' ? '#b91c1c' : esc(colorOf(t.subjectId))) + '">' + esc(nameOf(t.subjectId)) + '</span></button></div>';
 }
 
 function dayView(cur){
@@ -674,6 +737,8 @@ function dayView(cur){
   const timed = list.filter(t => t.start), untimed = list.filter(t => !t.start);
   let h = '<div class="daybar noprint"><div class="ttl">' + WEEK[(cur.getDay()+1)%7] + ' · ' + cur.getDate() + ' ' + MONTHS[cur.getMonth()] + '</div>' +
     '<button class="btn pri" data-add="' + ds + '">＋ ضيف مهمة</button></div>';
+  if (!state.markHint) h += '<div class="mhint noprint">دوس على المربع جنب المهمة: <b>✓</b> خلصت ← <b>✗</b> غلط ← فاضي. ' +
+    'خلصت بتفضل في مكانها وبتبهت، والغلط بتحمرّ كلها.</div>';
   if (!list.length){
     return h + '<div class="dblank"><div class="db1">مفيش مهام في اليوم ده</div>' +
       '<div class="db2 noprint">اضغط «＋ ضيف مهمة» وحدد الوقت اللي يناسبك</div></div>';
@@ -750,7 +815,7 @@ function paperMonthView(cur){
         '<span class="dn">' + WEEK[(d.getDay()+1)%7] + ' ' + day + '</span>' +
         (ds === today ? '<span class="tdbadge">النهارده</span>' : '') +
         '<span class="dchips">' + (list.length
-          ? list.slice(0, 3).map(t => '<span class="dchip" style="border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .12) + '">' + esc(cut(t.title, 24)) + '</span>').join('') + (list.length > 3 ? '<span class="dchip">+' + (list.length - 3) + '</span>' : '')
+          ? list.slice(0, 3).map(t => '<span class="dchip' + stClass(t) + '" style="' + (stOf(t) === 'missed' ? 'border-inline-start-color:#dc2626;background:#fdecec;color:#b91c1c' : 'border-inline-start-color:' + esc(colorOf(t.subjectId)) + ';background:' + tint(colorOf(t.subjectId), .12)) + '">' + (stOf(t) ? stGlyph(stOf(t)) + ' ' : '') + esc(cut(t.title, 24)) + '</span>').join('') + (list.length > 3 ? '<span class="dchip">+' + (list.length - 3) + '</span>' : '')
           : '<span class="dnone">—</span>') + '</span></button>';
     }
     h += '<div class="wkb"><div class="wkbhead"><span class="wknum">' + WK_LABEL[w] + '</span>' +
@@ -818,13 +883,20 @@ function taskSheet(id, dateStr, startStr){
       '<div class="field"><label>لـ (اختياري)</label><input type="time" id="f-end" value="' + esc(endVal) + '"></div>' +
     '</div>' +
     '<div class="hint" style="margin:0 0 8px">سيب الوقت فاضي لو المهمة من غير وقت. لو حطيت «من» يبقى «لـ» بعديها.</div>' +
-    (t ? '<div class="field"><label><input type="checkbox" id="f-done" ' + (t.done ? 'checked' : '') + '> خلصت</label></div>' : '') +
+    (t ? '<div class="field"><label>حالة المهمة</label>' + stSeg(stOf(t)) + '</div>' : '') +
     '<div class="row" style="margin-top:6px">' +
       '<button class="btn pri" data-save="' + (t ? esc(t.id) : '') + '" style="justify-content:center">حفظ</button>' +
       '<button class="btn ghost" data-close="1" style="justify-content:center">إلغاء</button>' +
     '</div>' +
     (t ? '<div style="height:8px"></div><button class="btn danger" data-del="' + esc(t.id) + '" style="width:100%;justify-content:center">حذف المهمة</button>' : ''));
   setTimeout(() => { const el = document.getElementById('f-title'); if (el) el.focus(); }, 60);
+}
+
+function stSeg(st){
+  const opts = [['', 'فاضي'], ['done', '✓ خلصت'], ['missed', '✗ غلط']];
+  return '<input type="hidden" id="f-st" value="' + esc(st) + '"><div class="stseg">' +
+    opts.map(o => '<button type="button" class="stbtn' + (st === o[0] ? ' on' : '') + (o[0] ? ' st-' + o[0] : '') + '" data-st="' + o[0] + '">' + o[1] + '</button>').join('') +
+    '</div>';
 }
 
 function subjectsSheet(){
@@ -873,12 +945,13 @@ function saveTask(id){
   if (start && end && toMins(end) <= toMins(start)) { toast('وقت النهاية لازم يكون بعد البداية'); return; }
   const dur = (start && end) ? (toMins(end) - toMins(start)) : 60;
   const subjectId = document.getElementById('f-sub').value || state.subjects[0].id;
-  const doneEl = document.getElementById('f-done');
+  const stEl = document.getElementById('f-st');
+  const st = (stEl && (stEl.value === 'done' || stEl.value === 'missed')) ? stEl.value : '';
   if (id) {
     const t = state.tasks.filter(x => x.id === id)[0];
-    if (t) { t.title = title; t.date = date; t.start = start; t.end = end; t.dur = dur; t.subjectId = subjectId; if (doneEl) t.done = !!doneEl.checked; }
+    if (t) { t.title = title; t.date = date; t.start = start; t.end = end; t.dur = dur; t.subjectId = subjectId; t.status = st; t.done = st === 'done'; }
   } else {
-    state.tasks.push({ id: uid('t'), title: title, date: date, start: start, end: end, dur: dur, subjectId: subjectId, done: false, createdAt: Date.now() });
+    state.tasks.push({ id: uid('t'), title: title, date: date, start: start, end: end, dur: dur, subjectId: subjectId, status: '', done: false, createdAt: Date.now() });
   }
   state.cursor = date;
   save(); closeSheet(); render(); toast('اتحفظت');
@@ -889,11 +962,15 @@ function deleteTask(id){
   save(); closeSheet(); render(); toast('اتشالت');
 }
 
-function toggleDone(id){
+function cycleMark(id){
   const t = state.tasks.filter(x => x.id === id)[0];
   if (!t) return;
-  t.done = !t.done; save(); render();
-  toast(t.done ? 'تمام ✓' : 'رجعت لسه');
+  const cur = stOf(t);
+  const next = cur === '' ? 'done' : (cur === 'done' ? 'missed' : '');
+  t.status = next; t.done = next === 'done';
+  if (!state.markHint) state.markHint = true;   /* the hint line goes away after the first tap */
+  save(); render();
+  toast(next === 'done' ? 'تمام ✓ خلصت' : next === 'missed' ? '✗ اتعلمت غلط' : 'رجعت فاضي');
 }
 
 function exportData(){
@@ -916,10 +993,14 @@ function importData(file){
     const subs = Array.isArray(d.subjects) && d.subjects.length ? d.subjects.filter(s => s && s.id && s.name) : state.subjects;
     const byId = {};
     subs.forEach(s => { byId[s.id] = true; });
-    const tasks = d.tasks.filter(t => t && t.title && t.date).map(t => ({
-      id: t.id || uid('t'), title: String(t.title), date: String(t.date), start: t.start || '',
-      end: t.end || '', dur: Number(t.dur) || 60, subjectId: byId[t.subjectId] ? t.subjectId : (subs[0] && subs[0].id), done: !!t.done
-    }));
+    const tasks = d.tasks.filter(t => t && t.title && t.date).map(t => {
+      const st = (t.status === 'done' || t.status === 'missed') ? t.status : (t.done ? 'done' : '');
+      return {
+        id: t.id || uid('t'), title: String(t.title), date: String(t.date), start: t.start || '',
+        end: t.end || '', dur: Number(t.dur) || 60, subjectId: byId[t.subjectId] ? t.subjectId : (subs[0] && subs[0].id),
+        status: st, done: st === 'done'
+      };
+    });
     if (!confirm('هيتم استبدال كل البيانات الحالية بـ' + tasks.length + ' مهمة و' + subs.length + ' مادة. تمام؟')) return;
     state.subjects = subs.slice(); state.tasks = tasks;
     if (d.paper && typeof d.paper === 'object') {
@@ -935,9 +1016,17 @@ function importData(file){
 
 /* ============ events ============ */
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel]');
+  const el = e.target.closest('[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel]');
   if (!el) return;
   const g = a => el.getAttribute(a);
+  if (g('data-mark')) { cycleMark(g('data-mark')); return; }
+  if (el.hasAttribute('data-st')) {
+    const v = g('data-st');
+    const hid = document.getElementById('f-st');
+    if (hid) hid.value = v;
+    Array.prototype.forEach.call(el.parentNode.querySelectorAll('.stbtn'), b => b.classList.toggle('on', b === el));
+    return;
+  }
   if (g('data-view')) { state.view = g('data-view'); save(); render(); return; }
   if (g('data-slot')) { taskSheet(null, g('data-slot-date'), String(g('data-slot')).padStart(2,'0') + ':00'); return; }
   if (g('data-day')) { state.cursor = g('data-day'); state.view = 'day'; save(); render(); return; }
