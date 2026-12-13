@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="3.2.0">
+<html lang="ar" dir="rtl" data-version="3.2.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1169,8 +1169,7 @@ function render(){
       v.innerHTML = paperWeekGoalsView(cur);
     }
   } else {
-    document.getElementById('period').textContent = WEEK[(cur.getDay()+1)%7] + ' ' + cur.getDate() + ' ' + MONTHS[cur.getMonth()] +
-      (relDay(state.cursor) ? ' · ' + relDay(state.cursor) : '');
+    document.getElementById('period').textContent = WEEK[(cur.getDay()+1)%7] + ' ' + cur.getDate() + ' ' + MONTHS[cur.getMonth()];
     v.innerHTML = dayView(cur);
     tlStart(); tlScrollToNow();
   }
