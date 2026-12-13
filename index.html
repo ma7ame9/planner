@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="4.0.2">
+<html lang="ar" dir="rtl" data-version="4.1.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -833,44 +833,48 @@
   .toolhint{font-size:12px;font-weight:600;color:#8a9794;line-height:1.7;margin:6px 0 0}
 
   /* pomodoro */
-  /* pomodoro: one dark flip card, nothing else on the screen */
+  /* pomodoro: two full-width flip cards stacked, like the reference app */
   .pomo{border-radius:0;padding:0;border:0;box-shadow:none;text-align:center;margin:0;
-    display:flex;flex-direction:column;justify-content:center;align-items:center;
-    min-height:calc(100dvh - 260px);padding-top:10px}
-  .pstage{font-size:12.5px;font-weight:800;color:var(--dim);letter-spacing:.4px;margin:6px 0 14px}
-  .pstage b{color:var(--acc);font-weight:900}
-  .fclock{display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr;margin:0 0 24px}
-  .fcard{position:relative;width:min(43vw,164px);height:min(58vw,220px);border-radius:20px;background:#1b1b1d;
-    box-shadow:0 10px 24px -14px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06);
-    perspective:520px;overflow:hidden;font-variant-numeric:tabular-nums}
+    display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:calc(100dvh - 210px)}
+  .pchip{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);
+    border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:800;color:var(--tx);margin:0 0 12px}
+  .pchip i{width:9px;height:9px;border-radius:50%;background:var(--acc);display:block}
+  .fclock{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:340px;margin:0 0 18px}
+  .fcard{position:relative;width:100%;height:min(42vw,190px);border-radius:22px;background:#1b1b1d;
+    box-shadow:0 12px 26px -18px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06);
+    perspective:640px;overflow:hidden;font-variant-numeric:tabular-nums}
   .fcard::after{content:'';position:absolute;inset-inline:0;top:50%;height:2px;margin-top:-1px;background:#0b0b0c;z-index:6}
   .fh{position:absolute;inset-inline:0;height:50%;overflow:hidden}
-  .fh span{position:absolute;inset-inline:0;height:min(58vw,220px);line-height:min(58vw,220px);
-    font-size:min(22vw,84px);font-weight:900;color:#f7f7f7;letter-spacing:0;width:100%;text-align:center;
+  .fh span{position:absolute;inset-inline:0;width:100%;height:min(42vw,190px);line-height:min(42vw,190px);
+    font-size:min(33vw,150px);font-weight:900;color:#f7f7f7;letter-spacing:-3px;text-align:center;
     font-family:"Segoe UI",system-ui,sans-serif}
-  .fh-top{top:0;border-radius:20px 20px 0 0;background:#232326}
+  .fh-top{top:0;border-radius:22px 22px 0 0;background:#232326}
   .fh-top span{top:0}
-  .fh-bot{bottom:0;border-radius:0 0 20px 20px;background:#1b1b1d}
+  .fh-bot{bottom:0;border-radius:0 0 22px 22px;background:#1b1b1d}
   .fh-bot span{bottom:0}
   .fleaf{position:absolute;inset-inline:0;height:50%;overflow:hidden;z-index:4;backface-visibility:hidden}
-  .fleaf span{position:absolute;inset-inline:0;height:min(58vw,220px);line-height:min(58vw,220px);
-    font-size:min(22vw,84px);font-weight:900;color:#f7f7f7;letter-spacing:0;width:100%;text-align:center;
+  .fleaf span{position:absolute;inset-inline:0;width:100%;height:min(42vw,190px);line-height:min(42vw,190px);
+    font-size:min(33vw,150px);font-weight:900;color:#f7f7f7;letter-spacing:-3px;text-align:center;
     font-family:"Segoe UI",system-ui,sans-serif}
-  .fleaf-top{top:0;transform-origin:bottom center;background:#232326;border-radius:20px 20px 0 0}
+  .fleaf-top{top:0;transform-origin:bottom center;background:#232326;border-radius:22px 22px 0 0}
   .fleaf-top span{top:0}
-  .fleaf-bot{bottom:0;transform-origin:top center;background:#1b1b1d;border-radius:0 0 20px 20px;transform:rotateX(90deg)}
+  .fleaf-bot{bottom:0;transform-origin:top center;background:#1b1b1d;border-radius:0 0 22px 22px;transform:rotateX(90deg)}
   .fleaf-bot span{bottom:0}
-  .fcard.fl .fleaf-top{animation:leafDown .28s ease-in forwards}
-  .fcard.fl .fleaf-bot{animation:leafUp .28s .28s ease-out forwards}
+  .fcard.fl .fleaf-top{animation:leafDown .3s ease-in forwards}
+  .fcard.fl .fleaf-bot{animation:leafUp .3s .3s ease-out forwards}
   @keyframes leafDown{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
   @keyframes leafUp{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
-  .fcolon{font-size:min(9vw,44px);font-weight:900;color:var(--dim);line-height:1;padding-bottom:8px}
-  .pbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 10px}
-  .pbtns .btn{min-height:52px;border-radius:16px;padding:0 26px;font-size:15px}
-  .pbtns .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:900}
-  .pmeta{font-size:12.5px;font-weight:700;color:var(--dim);margin:2px 0 0}
-  .pmeta b{color:var(--tx);font-size:15px}
-  .plink{margin-top:14px;font-size:12px;font-weight:800;color:var(--dim);background:none;border:0;text-decoration:underline;cursor:pointer}
+  .fcorner{position:absolute;inset-inline-end:14px;bottom:8px;z-index:7;font-size:14px;font-weight:900;color:var(--acc);opacity:.85}
+  .pbtns{display:flex;gap:16px;justify-content:center;align-items:center;margin:0 0 14px}
+  .pcirc{width:54px;height:54px;min-height:54px;border-radius:50%;border:1px solid var(--line);
+    background:var(--card);color:var(--tx);display:inline-flex;align-items:center;justify-content:center;
+    cursor:pointer;padding:0;box-shadow:var(--shadow-sm)}
+  .pcirc svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .pcirc.main{width:64px;height:64px;min-height:64px;background:var(--acc);border-color:var(--acc);color:#fff}
+  .pcirc.main svg{width:26px;height:26px;fill:currentColor;stroke:none}
+  .pmeta{font-size:12.5px;font-weight:700;color:var(--dim);margin:0}
+  .pmeta b{color:var(--tx);font-size:14px}
+  .plink{margin-top:10px;font-size:11.5px;font-weight:800;color:var(--dim);background:none;border:0;text-decoration:underline;cursor:pointer}
   .pcfg{display:flex;gap:10px;justify-content:center;margin:0 0 12px;flex-wrap:wrap}
   .pcfg label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--dim)}
   .pcfg input{width:58px;min-height:36px;border:1px solid var(--line);border-radius:10px;text-align:center;
@@ -1976,7 +1980,7 @@ document.addEventListener('click', e => {
       '<button class="btn pri" data-close="1" style="width:100%">تم</button>');
     return;
   }
-  if (el.hasAttribute('data-pomo')) { const a = g('data-pomo'); if (a === 'start') pomoStart(); else if (a === 'pause') pomoPause(); else pomoReset(); return; }
+  if (el.hasAttribute('data-pomo')) { const a = g('data-pomo'); if (a === 'start') pomoStart(); else if (a === 'pause') pomoPause(); else if (a === 'skip') pomoSkip(); else pomoReset(); return; }
   if (el.hasAttribute('data-pomobg')) { POMO.bg = g('data-pomobg'); pomoSave(); render(); return; }
   if (el.hasAttribute('data-recshow')) { const p = document.getElementById('ra-' + g('data-recshow')); if (p) p.classList.toggle('open'); return; }
   if (g('data-rec')) { recAnswer(g('data-id'), g('data-rec') === 'got'); return; }
@@ -2218,15 +2222,30 @@ function pomoCard(which, val){
     '<div class="fleaf fleaf-top"><span>' + val + '</span></div>' +
     '<div class="fleaf fleaf-bot"><span>' + val + '</span></div></div>';
 }
+function pomoCard(which, val){
+  return '<div class="fcard" id="fc' + which + '" data-v="' + val + '">' +
+    '<div class="fh fh-top"><span>' + val + '</span></div>' +
+    '<div class="fh fh-bot"><span>' + val + '</span></div>' +
+    '<div class="fleaf fleaf-top"><span>' + val + '</span></div>' +
+    '<div class="fleaf fleaf-bot"><span>' + val + '</span></div>' +
+    (which === 'sec' ? '<div class="fcorner">' + POMO.done + '</div>' : '') + '</div>';
+}
 function pomoView(){
   const mm = pomoMMSS();
+  const isFocus = POMO_MODE === 'focus';
+  const total = isFocus ? POMO.focus : POMO.brk;
+  const playIcon = POMO_RUN
+    ? '<svg viewBox="0 0 24 24"><rect x="7" y="5" width="4" height="14" rx="1.2"/><rect x="13" y="5" width="4" height="14" rx="1.2"/></svg>'
+    : '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>';
   let h = '<div class="pomo">';
-  h += '<div class="pstage">' + (POMO_MODE === 'focus' ? '<b>وقت التركيز</b> · ' + POMO.focus + ' دقيقة' : '<b>وقت الراحة</b> · ' + POMO.brk + ' دقيقة') + '</div>';
-  h += '<div class="fclock">' + pomoCard('min', mm[0]) + '<div class="fcolon">:</div>' + pomoCard('sec', mm[1]) + '</div>';
+  h += '<div class="pchip"><i></i>' + (isFocus ? 'وقت التركيز' : 'وقت الراحة') + '</div>';
+  h += '<div class="fclock">' + pomoCard('min', mm[0]) + pomoCard('sec', mm[1]) + '</div>';
   h += '<div class="pbtns">' +
-       '<button class="btn pri" data-pomo="' + (POMO_RUN ? 'pause' : 'start') + '">' + (POMO_RUN ? 'إيقاف مؤقت' : 'ابدأ') + '</button>' +
-       '<button class="btn ghost" data-pomo="reset">تصفير</button></div>';
-  h += '<div class="pmeta">جلسات مكتملة <b>' + POMO.done + '</b></div>';
+       '<button class="pcirc" data-pomo="reset" aria-label="تصفير"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg></button>' +
+       '<button class="pcirc main" data-pomo="' + (POMO_RUN ? 'pause' : 'start') + '" aria-label="' + (POMO_RUN ? 'إيقاف مؤقت' : 'ابدأ') + '">' + playIcon + '</button>' +
+       '<button class="pcirc" data-pomo="skip" aria-label="تخطي"><svg viewBox="0 0 24 24"><path d="M6 5.5v13l9-6.5z"/><path d="M18 5v14"/></svg></button>' +
+       '</div>';
+  h += '<div class="pmeta">جلسات مكتملة <b>' + POMO.done + '</b> · ' + total + ' دقيقة</div>';
   h += '<button class="plink" data-pomocfg-open="1">مدة التركيز والراحة</button>';
   h += '</div>';
   return h;
@@ -2249,6 +2268,13 @@ function pomoSet(which, val){
     if (hb) hb.textContent = val;
     card.classList.remove('fl');
   }, 580);
+}
+function pomoSkip(){
+  POMO_MODE = POMO_MODE === 'focus' ? 'brk' : 'focus';
+  POMO_LEFT = (POMO_MODE === 'focus' ? POMO.focus : POMO.brk) * 60;
+  POMO_RUN = false;
+  if (POMO_T){ clearInterval(POMO_T); POMO_T = null; }
+  render();
 }
 function pomoPaint(){
   const mm = pomoMMSS();
