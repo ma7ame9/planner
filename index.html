@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="3.4.2">
+<html lang="ar" dir="rtl" data-version="3.4.3">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -767,10 +767,14 @@
   .tlblk{position:absolute;overflow:hidden;border-radius:9px;border:0;border-inline-start:3px solid var(--c,#999);
     background:var(--bg,#eef2f0);padding:3px 7px;text-align:start;cursor:pointer;font:inherit;
     display:flex;flex-direction:column;gap:1px;min-height:20px}
-  .tlblk .tl-t{font-size:12.5px;font-weight:800;color:var(--tx);line-height:1.25;overflow:hidden;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding-inline-end:24px;
+  .tlblk .tl-t{font-size:12.5px;font-weight:800;color:var(--tx);line-height:1.25;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline-end:24px;
     flex:1 1 auto;min-height:0}
-  .tlblk .tl-h{font-size:10.5px;font-weight:700;color:#7d8a87;font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .tlblk .tl-h{font-size:10px;font-weight:700;color:#7d8a87;font-variant-numeric:tabular-nums;flex:0 0 auto;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  /* a crowded hour splits into lanes: the title is what matters, the clock goes away */
+  .tlblk.narrow .tl-h{display:none}
+  .tlblk.narrow .tl-t{font-size:11px;padding-inline-end:20px}
   .tlblk.done{opacity:.55}
   .tlblk.done .tl-t{text-decoration:line-through}
   .tlblk.st-missed{background:color-mix(in srgb,#dc2626 14%,var(--card)) !important;border-inline-start-color:#dc2626 !important}
@@ -1454,7 +1458,8 @@ function dayTimeline(timed, isToday, full){
     const top = (it._s - a)/span*100, hgt = (it._e - it._s)/span*100;
     const lanes = it._lanes || 1, lane = it._lane || 0, w = 100/lanes, left = lane*w;
     const tiny = (it._e - it._s) < 40 ? ' tiny' : '';
-    grid += '<div class="tlblk' + tiny + (st === 'done' ? ' done' : '') + stClass(t) + '" data-task="' + esc(t.id) + '"' +
+    const narrow = lanes >= 3 ? ' narrow' : '';
+    grid += '<div class="tlblk' + tiny + narrow + (st === 'done' ? ' done' : '') + stClass(t) + '" data-task="' + esc(t.id) + '"' +
       ' style="--c:' + esc(colorOf(t.subjectId)) + ';--bg:' + tint(colorOf(t.subjectId), .10) + ';top:' + top + '%;height:' + hgt + '%;' +
       'inset-inline-start:' + left + '%;width:calc(' + w + '% - 5px)">' +
       markBtn(t) +
