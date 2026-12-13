@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="4.1.0">
+<html lang="ar" dir="rtl" data-version="4.1.2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -839,22 +839,23 @@
   .pchip{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);
     border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:800;color:var(--tx);margin:0 0 12px}
   .pchip i{width:9px;height:9px;border-radius:50%;background:var(--acc);display:block}
-  .fclock{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:340px;margin:0 0 18px}
-  .fcard{position:relative;width:100%;height:min(42vw,190px);border-radius:22px;background:#1b1b1d;
+  .fclock{--ch:min(42vw,190px);--fs:min(33vw,150px);
+    display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:340px;margin:0 0 18px}
+  .fcard{position:relative;width:100%;height:var(--ch);border-radius:22px;background:#1b1b1d;
     box-shadow:0 12px 26px -18px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.06);
     perspective:640px;overflow:hidden;font-variant-numeric:tabular-nums}
   .fcard::after{content:'';position:absolute;inset-inline:0;top:50%;height:2px;margin-top:-1px;background:#0b0b0c;z-index:6}
   .fh{position:absolute;inset-inline:0;height:50%;overflow:hidden}
-  .fh span{position:absolute;inset-inline:0;width:100%;height:min(42vw,190px);line-height:min(42vw,190px);
-    font-size:min(33vw,150px);font-weight:900;color:#f7f7f7;letter-spacing:-3px;text-align:center;
+  .fh span{position:absolute;inset-inline:0;width:100%;height:var(--ch);line-height:var(--ch);
+    font-size:var(--fs);font-weight:900;color:#f7f7f7;letter-spacing:-3px;text-align:center;
     font-family:"Segoe UI",system-ui,sans-serif}
   .fh-top{top:0;border-radius:22px 22px 0 0;background:#232326}
   .fh-top span{top:0}
   .fh-bot{bottom:0;border-radius:0 0 22px 22px;background:#1b1b1d}
   .fh-bot span{bottom:0}
   .fleaf{position:absolute;inset-inline:0;height:50%;overflow:hidden;z-index:4;backface-visibility:hidden}
-  .fleaf span{position:absolute;inset-inline:0;width:100%;height:min(42vw,190px);line-height:min(42vw,190px);
-    font-size:min(33vw,150px);font-weight:900;color:#f7f7f7;letter-spacing:-3px;text-align:center;
+  .fleaf span{position:absolute;inset-inline:0;width:100%;height:var(--ch);line-height:var(--ch);
+    font-size:var(--fs);font-weight:900;color:#f7f7f7;letter-spacing:-3px;text-align:center;
     font-family:"Segoe UI",system-ui,sans-serif}
   .fleaf-top{top:0;transform-origin:bottom center;background:#232326;border-radius:22px 22px 0 0}
   .fleaf-top span{top:0}
@@ -882,6 +883,27 @@
   .pbgrow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
   .pbg{height:44px;border-radius:12px;border:2px solid transparent;cursor:pointer;padding:0}
   .pbg.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft)}
+  /* landscape: cards side by side, digits scale to the space */
+  @media (orientation:landscape){
+    .pomo{min-height:calc(100dvh - 150px)}
+    .pchip{margin-bottom:8px;padding:5px 12px;font-size:11.5px}
+    .fclock{flex-direction:row;max-width:none;gap:12px;margin-bottom:12px;
+      --ch:min(36vh,210px);--fs:min(27vh,155px)}
+    .fcard{width:calc(50% - 6px);max-width:380px}
+    .pbtns{gap:14px;margin-bottom:8px}
+    .pcirc{width:46px;height:46px;min-height:46px}
+    .pcirc svg{width:19px;height:19px}
+    .pcirc.main{width:54px;height:54px;min-height:54px}
+    .pcirc.main svg{width:22px;height:22px}
+    .plink{display:none}
+  }
+  @media (orientation:landscape) and (max-height:430px){
+    .pomo{min-height:0;justify-content:flex-start;padding:6px 0 10px}
+    .pchip{margin-bottom:6px}
+    .fclock{--ch:min(24vh,110px);--fs:min(19vh,86px);margin-bottom:8px}
+    .pbtns{margin-bottom:6px}
+    .pmeta{font-size:11.5px}
+  }
 
   /* recall */
   .rcard{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px;background:var(--bg2)}
