@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="3.2.3">
+<html lang="ar" dir="rtl" data-version="3.2.4">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1182,6 +1182,8 @@ function render(){
     v.innerHTML = dayView(cur);
     tlStart(); tlScrollDay();
   }
+  const todayBtn = document.getElementById('today');
+  if (todayBtn) todayBtn.style.display = (state.cursor === todayYmd()) ? 'none' : '';
   const bk = backups().filter(b => b.tasks.length);
   if (!state.tasks.length && bk.length) {
     const newest = bk[0];
@@ -1451,6 +1453,13 @@ function tlTick(){
 }
 function tlStart(){ tlStop(); if (typeof setInterval !== 'function') return; TL_TIMER = setInterval(tlTick, 60000); }
 function tlStop(){ if (TL_TIMER){ clearInterval(TL_TIMER); TL_TIMER = null; } }
+function tlChromeH(){
+  /* how much of the top of the screen the sticky header is covering right now */
+  const t = document.querySelector('.top');
+  if (!t || !t.getBoundingClientRect) return 0;
+  const r = t.getBoundingClientRect();
+  return (r.top <= 1) ? Math.round(r.bottom) : 0;
+}
 function tlScrollDay(){
   if (typeof window.scrollTo !== 'function') return;
   if (window.__tlScrolled === state.cursor) return;
@@ -1463,10 +1472,18 @@ function tlScrollDay(){
     el = labs[8] || labs[0] || null;
   }
   if (!el) return;
-  try {
-    const top = el.getBoundingClientRect().top + (window.scrollY || 0) - Math.round(window.innerHeight * 0.22);
-    window.scrollTo(0, Math.max(0, top));
-  } catch (e) {}
+  let expect = 0;
+  const go = function(){
+    try {
+      const off = Math.max(Math.round(window.innerHeight * 0.18), tlChromeH() + 16);
+      const top = el.getBoundingClientRect().top + (window.scrollY || 0) - off;
+      window.scrollTo(0, Math.max(0, top));
+      expect = Math.round(window.scrollY || 0);
+    } catch (e) {}
+  };
+  go();
+  /* the page can still settle (fonts, the start note) — fix the position once, unless the user already scrolled */
+  setTimeout(function(){ try { if (Math.abs(Math.round(window.scrollY || 0) - expect) < 6) go(); } catch (e) {} }, 220);
 }
 function tlScrollToNow(){ tlScrollDay(); }
 
@@ -1481,8 +1498,9 @@ function dayView(cur){
   if (!state.markHint) h += '<div class="mhint noprint">دوس على المربع جنب المهمة: <b>✓</b> خلصت ← <b>✗</b> غلط ← فاضي. ' +
     'خلصت بتفضل في مكانها وبتبهت، والغلط بتحمرّ كلها.</div>';
   if (!list.length){
-    return h + '<div class="dblank"><div class="db1">مفيش مهام في اليوم ده</div>' +
-      '<div class="db2 noprint">اضغط «＋ ضيف مهمة» وحدد الوقت اللي يناسبك</div></div>';
+    /* an empty day still shows the whole axis, so the day looks the same as any other */
+    return h + '<div class="tlempty noprint">مفيش مهام في اليوم ده — المحور كامل، اضغط «＋ ضيف مهمة» وحدد الوقت</div>' +
+      '<div class="tl-screen">' + dayTimeline([], false, true) + '</div>';
   }
   const isToday = ds === todayYmd();
   /* the screen always shows the whole day, 00:00 to 24:00 */
