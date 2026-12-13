@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="4.0.0">
+<html lang="ar" dir="rtl" data-version="4.0.2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -834,24 +834,28 @@
 
   /* pomodoro */
   /* pomodoro: one dark flip card, nothing else on the screen */
-  .pomo{border-radius:0;padding:0;border:0;box-shadow:none;text-align:center;margin:0}
+  .pomo{border-radius:0;padding:0;border:0;box-shadow:none;text-align:center;margin:0;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    min-height:calc(100dvh - 260px);padding-top:10px}
   .pstage{font-size:12.5px;font-weight:800;color:var(--dim);letter-spacing:.4px;margin:6px 0 14px}
   .pstage b{color:var(--acc);font-weight:900}
-  .fclock{display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr;margin:0 0 18px}
-  .fcard{position:relative;width:132px;height:168px;border-radius:20px;background:#1b1b1d;
+  .fclock{display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr;margin:0 0 24px}
+  .fcard{position:relative;width:min(43vw,164px);height:min(58vw,220px);border-radius:20px;background:#1b1b1d;
     box-shadow:0 10px 24px -14px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06);
     perspective:520px;overflow:hidden;font-variant-numeric:tabular-nums}
   .fcard::after{content:'';position:absolute;inset-inline:0;top:50%;height:2px;margin-top:-1px;background:#0b0b0c;z-index:6}
   .fh{position:absolute;inset-inline:0;height:50%;overflow:hidden}
-  .fh span{position:absolute;inset-inline:0;height:168px;line-height:168px;font-size:112px;font-weight:900;
-    color:#f7f7f7;letter-spacing:-4px;text-align:center;font-family:"Segoe UI",system-ui,sans-serif}
+  .fh span{position:absolute;inset-inline:0;height:min(58vw,220px);line-height:min(58vw,220px);
+    font-size:min(22vw,84px);font-weight:900;color:#f7f7f7;letter-spacing:0;width:100%;text-align:center;
+    font-family:"Segoe UI",system-ui,sans-serif}
   .fh-top{top:0;border-radius:20px 20px 0 0;background:#232326}
   .fh-top span{top:0}
   .fh-bot{bottom:0;border-radius:0 0 20px 20px;background:#1b1b1d}
   .fh-bot span{bottom:0}
   .fleaf{position:absolute;inset-inline:0;height:50%;overflow:hidden;z-index:4;backface-visibility:hidden}
-  .fleaf span{position:absolute;inset-inline:0;height:168px;line-height:168px;font-size:112px;font-weight:900;
-    color:#f7f7f7;letter-spacing:-4px;text-align:center;font-family:"Segoe UI",system-ui,sans-serif}
+  .fleaf span{position:absolute;inset-inline:0;height:min(58vw,220px);line-height:min(58vw,220px);
+    font-size:min(22vw,84px);font-weight:900;color:#f7f7f7;letter-spacing:0;width:100%;text-align:center;
+    font-family:"Segoe UI",system-ui,sans-serif}
   .fleaf-top{top:0;transform-origin:bottom center;background:#232326;border-radius:20px 20px 0 0}
   .fleaf-top span{top:0}
   .fleaf-bot{bottom:0;transform-origin:top center;background:#1b1b1d;border-radius:0 0 20px 20px;transform:rotateX(90deg)}
@@ -860,7 +864,7 @@
   .fcard.fl .fleaf-bot{animation:leafUp .28s .28s ease-out forwards}
   @keyframes leafDown{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
   @keyframes leafUp{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
-  .fcolon{font-size:52px;font-weight:900;color:var(--dim);line-height:1;padding-bottom:8px}
+  .fcolon{font-size:min(9vw,44px);font-weight:900;color:var(--dim);line-height:1;padding-bottom:8px}
   .pbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 10px}
   .pbtns .btn{min-height:52px;border-radius:16px;padding:0 26px;font-size:15px}
   .pbtns .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:900}
