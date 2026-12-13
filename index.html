@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="2.5.2">
+<html lang="ar" dir="rtl" data-version="2.6.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -355,7 +355,11 @@
     .wkblocks{gap:1mm !important}
     .wblocks{gap:2mm !important}
     .goalrow input{font-size:8.5pt !important;min-height:0 !important;padding:.5mm 0 !important;border-bottom:.6pt dashed #b9bdb7 !important}
-    .goalrow button{display:none !important}
+    .goalrow button,.gdel,.addrow{display:none !important}
+    input::placeholder,textarea::placeholder{color:transparent !important}
+    .wbh .wbcount,.gh .gcount{display:none !important}
+    .wb{padding:1.2mm !important;margin-bottom:1.2mm !important}
+    .slot input[type=text]{min-height:0 !important}
     .slot{margin-bottom:1mm !important}
     .slot input[type=checkbox]{width:3.4mm !important;height:3.4mm !important;border:.6pt solid #777 !important;appearance:none !important;-webkit-appearance:none !important;border-radius:.6mm !important;accent-color:#0f766e}
     .slot input[type=checkbox]:checked{background:#0f766e !important;border-color:#0f766e !important}
@@ -425,6 +429,82 @@
     .wblocks{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px}
     .wb{padding:8px}
     .slot input[type=text]{font-size:14px}
+  }
+
+  /* ---------- refined visual layer (screen only; print rules above still win) ---------- */
+  @media screen{
+    :root{
+      --bg:#f6f7f5; --card:#ffffff; --tx:#101d1b; --dim:#68787a; --line:#e5e8e5;
+      --acc:#0f766e; --acc2:#0b5c55; --acc-soft:#e8f4f1;
+      --shadow:0 1px 2px rgba(16,29,27,.04),0 14px 30px -22px rgba(16,29,27,.45);
+      --shadow-sm:0 1px 2px rgba(16,29,27,.05);
+    }
+    html,body{background:var(--bg);background-image:none}
+    .app{max-width:1040px;padding:0 16px}
+    header.top{background:rgba(246,247,245,.94);border-bottom:1px solid var(--line);padding:12px 16px 10px;margin:0 -16px}
+    h1{font-size:18px;font-weight:800;letter-spacing:-.2px;display:flex;align-items:center;gap:9px}
+    h1::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--acc);flex:none}
+    .seg{background:#ebeeec;border-radius:12px;padding:3px;gap:2px}
+    .seg button{border-radius:9px;font-size:13.5px;font-weight:700;min-height:36px;padding:7px 15px}
+    .seg button.on{background:#fff;color:var(--acc2);box-shadow:0 1px 2px rgba(16,29,27,.09)}
+    .period{font-size:14.5px;font-weight:800;letter-spacing:-.1px}
+    .iconbtn{background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:none;font-size:16px;color:var(--tx)}
+    .btn{background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:none;font-weight:700;font-size:13.5px}
+    .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 6px 14px -10px rgba(15,118,110,.9)}
+    .btn.ghost{background:transparent;border-color:transparent;color:var(--dim)}
+    .btn.danger{background:#fff;border-color:#f0d6d2;color:#a3231a}
+    .filters{gap:6px;padding:9px 0 4px}
+    .fchip{background:#fff;border:1px solid var(--line);box-shadow:none;font-size:13px;font-weight:700;padding:7px 12px;min-height:38px;border-radius:10px}
+    .fchip .dot{width:9px;height:9px}
+    .fchip.all{background:var(--acc);border-color:var(--acc);box-shadow:none}
+    .fchip.off{opacity:.55}
+    .modeseg button{border-radius:10px;font-size:12.5px;font-weight:700;padding:6px 13px;min-height:34px;background:#fff;border-color:var(--line)}
+    .modeseg button.on{background:var(--acc-soft);color:var(--acc2);border-color:#cfe6e1}
+    #view{margin-top:12px}
+    .card,.pgoalgrid,.wkb,.wgoals,.wb,.wnotes,.wcol{border:1px solid var(--line);box-shadow:none;border-radius:14px}
+    .pgoalgrid{background:#fff}
+    .cell{background:#fff;border:1px solid var(--line);box-shadow:none;border-radius:12px}
+    .cell.out{background:#fafaf8;opacity:.6}
+    .cell.today{box-shadow:inset 0 0 0 1.5px var(--acc);background:#f7fcfb}
+    .trow{background:#fff;border:1px solid var(--line);border-inline-start-width:3px;box-shadow:none;border-radius:12px}
+    .trow.st-missed{border-color:#e9b4b4}
+    .tmark{border-radius:10px}
+    .daybar .ttl{font-size:14.5px;font-weight:800}
+    .dunt .dh,.gh .h{font-size:11.5px;font-weight:800;letter-spacing:.3px;color:#8a9a99}
+    .dblank{background:#fff;border:1px dashed #dfe3e0;border-radius:14px}
+    .bottombar .btn{border-radius:999px;padding:0 22px;box-shadow:0 10px 24px -14px rgba(15,118,110,.8)}
+    input[type=text],input[type=date],input[type=time],select,textarea{background:#fff;border-color:var(--line);border-radius:10px}
+    .sheet .inner{border-radius:20px 20px 0 0}
+    .sheet h3{font-size:16px;letter-spacing:-.2px}
+    .stseg .stbtn{border-radius:10px}
+    /* goals: a real list he grows with + */
+    .wgoals,.wb{background:#fff;padding:14px 14px 12px}
+    .gh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+    .gh .h{margin:0}
+    .gcount{font-size:11px;font-weight:800;color:var(--dim);background:#f1f3f1;border-radius:999px;padding:3px 9px;white-space:nowrap}
+    .goalrows{display:flex;flex-direction:column}
+    .goalrow{display:flex;align-items:center;gap:8px;border-bottom:1px solid #f0f2ef}
+    .goalrow .gn{font-size:11px;font-weight:800;color:#aab6b4;width:16px;text-align:center;flex:none}
+    .goalrow input{flex:1;min-width:0;border:0;background:transparent;font-size:15px;font-weight:600;padding:11px 2px;min-height:44px}
+    .goalrow input:focus{outline:none}
+    .goalrow .gdel,.slot .gdel{flex:none;width:32px;height:32px;min-height:0;border:0;border-radius:8px;
+      background:transparent;color:#b9c4c2;font-size:16px;line-height:1;padding:0;cursor:pointer;font-family:inherit;
+      display:inline-flex;align-items:center;justify-content:center}
+    .goalrow .gdel:hover,.slot .gdel:hover{background:#fdeeee;color:#b42318}
+    .addrow{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;padding:11px;border:1px dashed #d7dedb;border-radius:11px;background:#fbfcfb;color:var(--acc2);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+    .addrow span{font-size:15px;line-height:1}
+    .addrow.sm{padding:8px;font-size:12px;margin-top:8px}
+    .wbh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+    .wbnum{font-size:12.5px;font-weight:800;color:var(--acc2)}
+    .wbcount{font-size:11px;font-weight:800;color:#9aa8a6}
+    .slot{border-bottom:1px solid #f0f2ef;margin:0}
+    .slot input[type=text]{border:0;font-size:14.5px;min-height:44px;padding:8px 2px}
+    .slot input[type=checkbox]{width:20px;height:20px;flex:none}
+  }
+  @media screen and (max-width:720px){
+    /* goals get the full width on a phone: one week per row, never two squeezed columns */
+    .wblocks{grid-template-columns:1fr !important}
+    .wb{padding:12px 12px 10px}
   }
 </style>
 </head>
@@ -884,8 +964,7 @@ function paperWeek(ym){
   if (!state.paper.weeks[ym] || typeof state.paper.weeks[ym] !== 'object') state.paper.weeks[ym] = {};
   const w = state.paper.weeks[ym];
   if (!Array.isArray(w.goals) || !w.goals.length) w.goals = ['', ''];
-  w.goals = w.goals.map(g => typeof g === 'string' ? g : '');
-  if (w.goals.length > 4) w.goals = w.goals.slice(0, 4);
+  w.goals = w.goals.map(g => typeof g === 'string' ? g : '');   /* no cap: he adds as many as he wants */
   if (typeof w.notes !== 'string') w.notes = '';
   if (!Array.isArray(w.weeks)) w.weeks = [];
   while (w.weeks.length < 4) w.weeks.push({ slots: [] });
@@ -893,8 +972,7 @@ function paperWeek(ym){
   for (let i = 0; i < 4; i++){
     const wk = w.weeks[i] && typeof w.weeks[i] === 'object' ? w.weeks[i] : (w.weeks[i] = { slots: [] });
     if (!Array.isArray(wk.slots)) wk.slots = [];
-    while (wk.slots.length < 3) wk.slots.push({ t: '', d: false });
-    if (wk.slots.length > 4) wk.slots = wk.slots.slice(0, 4);
+    while (wk.slots.length < 1) wk.slots.push({ t: '', d: false });   /* start with one, add as many as he wants */
     wk.slots = wk.slots.map(s => ({ t: (s && typeof s.t === 'string') ? s.t : '', d: !!(s && s.d) }));
   }
   return w;
@@ -932,23 +1010,25 @@ function paperMonthView(cur){
 
 function paperWeekGoalsView(cur){
   const ym = ymOf(cur), pw = paperWeek(ym);
+  const cnt = n => n === 1 ? 'هدف واحد' : n === 2 ? 'هدفين' : n + ' أهداف';
   let h = '<div class="paper">';
-  h += '<div class="wgoals"><div class="h">أهداف الشهر — اكتب ٢ أو ٣ أهداف</div>';
+  h += '<div class="wgoals"><div class="gh"><span class="h">أهداف الشهر</span><span class="gcount">' + cnt(pw.goals.length) + '</span></div><div class="goalrows">';
   pw.goals.forEach((g, i) => {
-    h += '<div class="goalrow"><input type="text" data-pw="goal" data-i="' + i + '" value="' + esc(g) + '" placeholder="هدف ' + (i+1) + '">' +
-      (pw.goals.length > 1 ? '<button data-pwdel="' + i + '" aria-label="امسح الهدف">×</button>' : '') + '</div>';
+    h += '<div class="goalrow"><span class="gn">' + (i+1) + '</span>' +
+      '<input type="text" data-pw="goal" data-i="' + i + '" value="' + esc(g) + '" placeholder="هدف ' + (i+1) + '">' +
+      (pw.goals.length > 1 ? '<button class="gdel" data-pwdel="' + i + '" aria-label="امسح الهدف" title="امسح الهدف">×</button>' : '') + '</div>';
   });
-  if (pw.goals.length < 4) h += '<button class="btn ghost" data-pwadd="1" style="margin-top:8px">＋ ضيف هدف</button>';
-  h += '</div><div class="wblocks">';
+  h += '</div><button class="addrow" data-pwadd="1"><span>+</span> ضيف هدف</button></div>';
+  h += '<div class="wblocks">';
   for (let w = 0; w < 4; w++){
-    h += '<div class="wb"><div class="wbh">' + WK_LABEL[w] + '</div>';
-    pw.weeks[w].slots.forEach((sl, i) => {
+    const slots = pw.weeks[w].slots;
+    h += '<div class="wb"><div class="wbh"><span class="wbnum">' + WK_LABEL[w] + '</span><span class="wbcount">' + cnt(slots.length) + '</span></div>';
+    slots.forEach((sl, i) => {
       h += '<div class="slot"><input type="checkbox" data-pw="slotd" data-w="' + w + '" data-s="' + i + '"' + (sl.d ? ' checked' : '') + '>' +
-        '<input type="text" data-pw="slott" data-w="' + w + '" data-s="' + i + '" value="' + esc(sl.t) + '"></div>';
+        '<input type="text" data-pw="slott" data-w="' + w + '" data-s="' + i + '" value="' + esc(sl.t) + '" placeholder="اكتب هدف الأسبوع">' +
+        (slots.length > 1 ? '<button class="gdel" data-slotdel="' + w + ':' + i + '" aria-label="امسح الهدف" title="امسح الهدف">×</button>' : '') + '</div>';
     });
-    h += '<div class="slotbtns">' + (pw.weeks[w].slots.length < 4
-      ? '<button data-slotadd="' + w + '">＋ خانة</button>'
-      : '<button data-slotdel="' + w + '">− خانة</button>') + '</div>';
+    h += '<button class="addrow sm" data-slotadd="' + w + '"><span>+</span> ضيف هدف</button>';
     h += '</div>';
   }
   h += '</div><div class="wnotes"><div class="h">ملاحظات</div>' +
@@ -1150,7 +1230,7 @@ document.addEventListener('click', e => {
     else if (state.view === 'week') state.mode.week = md;
     save(); render(); return;
   }
-  if (el.hasAttribute('data-pwadd')) { const pw = paperWeek(ymOf(parseYmd(state.cursor))); if (pw.goals.length < 4) pw.goals.push(''); save(); render(); return; }
+  if (el.hasAttribute('data-pwadd')) { const pw = paperWeek(ymOf(parseYmd(state.cursor))); pw.goals.push(''); save(); render(); return; }
   if (el.hasAttribute('data-pwdel')) {
     const pw = paperWeek(ymOf(parseYmd(state.cursor))), i = Number(g('data-pwdel'));
     if (pw.goals.length > 1) pw.goals.splice(i, 1);
@@ -1158,12 +1238,13 @@ document.addEventListener('click', e => {
   }
   if (el.hasAttribute('data-slotadd')) {
     const pw = paperWeek(ymOf(parseYmd(state.cursor))), w = Number(g('data-slotadd'));
-    if (pw.weeks[w].slots.length < 4) pw.weeks[w].slots.push({ t: '', d: false });
+    pw.weeks[w].slots.push({ t: '', d: false });
     save(); render(); return;
   }
   if (el.hasAttribute('data-slotdel')) {
-    const pw = paperWeek(ymOf(parseYmd(state.cursor))), w = Number(g('data-slotdel'));
-    if (pw.weeks[w].slots.length > 3) pw.weeks[w].slots.pop();
+    const pw = paperWeek(ymOf(parseYmd(state.cursor)));
+    const parts = String(g('data-slotdel')).split(':'), w = Number(parts[0]), i = Number(parts[1]);
+    if (pw.weeks[w] && pw.weeks[w].slots.length > 1 && i >= 0 && i < pw.weeks[w].slots.length) pw.weeks[w].slots.splice(i, 1);
     save(); render(); return;
   }
   if (g('data-close')) { closeSheet(); return; }
