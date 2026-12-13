@@ -41,7 +41,8 @@ export async function open(page, opts = {}) {
   await page.addInitScript((data) => {
     try { Object.keys(data).forEach((k) => localStorage.setItem(k, JSON.stringify(data[k]))); } catch (e) {}
   }, seed);
-  await page.goto('/index.html', { waitUntil: 'load' });
+  const base = (process.env.BASE_URL || '').replace(/\/+$/, '');
+  await page.goto(base ? base + '/index.html' : '/index.html', { waitUntil: 'load' });
   await page.waitForSelector('#view');
   await page.waitForTimeout(250);
 }

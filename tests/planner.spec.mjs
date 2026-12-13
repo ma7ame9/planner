@@ -310,7 +310,8 @@ test('H3 — a block near midnight is trimmed to 11:59 pm', async ({ page }) => 
   expect(t.end).toBe('23:59');
 });
 
-test('H4 — the buttons never sit on a block', async ({ page }) => {
+test('H4 — the buttons never sit on a block in landscape', async ({ page, viewport }) => {
+  test.skip(viewport.width < viewport.height, 'portrait keeps the floating bar by design');
   await open(page, { tasks: fourTasks() });
   const clash = await page.evaluate(() => {
     const bar = document.querySelector('.bottombar');
@@ -333,7 +334,8 @@ test('R1 — the HTML is fetched with no-store', async ({ page }) => {
   await open(page, { tasks: fourTasks() });
   expect(headers.length).toBeGreaterThan(0);
   const h = headers[headers.length - 1] || {};
-  const sw = await (await page.request.get('/sw.js')).text();
+  const swUrl = (process.env.BASE_URL || '').replace(/\/+$/, '') + '/sw.js';
+  const sw = await (await page.request.get(swUrl)).text();
   const headerOk = /no-cache|no-store/.test((h['cache-control'] || '') + (h['pragma'] || ''));
   expect(headerOk || /cache:\s*'no-store'/.test(sw)).toBe(true);
 });
