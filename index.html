@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="4.1.2">
+<html lang="ar" dir="rtl" data-version="4.2.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -760,6 +760,16 @@
     .wsrow{border-bottom:0 !important;padding:0 !important;grid-template-columns:3.4mm 1fr !important;gap:.8mm !important}
     .wadd{display:none !important}
   }
+  /* new-version banner */
+  .upd{position:fixed;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:9999;
+    display:none;align-items:center;gap:10px;justify-content:space-between;
+    background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:10px 12px;
+    box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
+  .upd.on{display:flex}
+  .upd span{font-size:12.5px;font-weight:800;color:var(--tx)}
+  .upd button{min-height:34px;padding:0 14px;border-radius:10px;border:0;background:var(--acc);
+    color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+  @media print{.upd{display:none !important}}
 </style>
 <style id="tl-css">
   .tlwrap{position:relative;display:flex;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 0 12px;margin:2px 0 0;overflow:hidden}
@@ -969,6 +979,7 @@
 </style>
 </head>
 <body>
+<div class="upd" id="upd"><span>في تحديث جديد للنسخة</span><button id="updBtn">تحديث</button></div>
 <div class="app">
   <header class="top noprint">
     <div class="row1">
@@ -2672,8 +2683,33 @@ window.addEventListener('focus', () => {
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
+    updCheck();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) updCheck(); });
+    setInterval(updCheck, 120000);
   });
 }
+let UPD_BUSY = false, UPD_LAST = 0;
+function updShow(){ const el = document.getElementById('upd'); if (el) el.classList.add('on'); }
+function updCheck(){
+  /* compare the live data-version with the one this page was loaded with */
+  if (UPD_BUSY || Date.now() - UPD_LAST < 30000) return;
+  UPD_LAST = Date.now();
+  fetch('./index.html?ts=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
+    const m = t.match(/data-version="([^"]+)"/);
+    if (m && m[1] && m[1] !== document.documentElement.getAttribute('data-version')) updShow();
+  }).catch(() => {});
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('#updBtn');
+  if (!b) return;
+  e.preventDefault();
+  UPD_BUSY = true;
+  b.textContent = 'بنحدّث…';
+  const done = () => location.reload();
+  const p = ('caches' in window) ? caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k)))) : Promise.resolve();
+  p.then(() => navigator.serviceWorker.getRegistrations()).then((rs) => Promise.all((rs || []).map((r) => r.unregister())))
+   .then(done).catch(done);
+});
 </script>
 </body>
 </html>

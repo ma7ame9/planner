@@ -1,6 +1,6 @@
 /* مخطط المذاكرة — service worker (offline shell). Scope is /planner/ only,
    so it never touches the AI app at the site root. */
-const CACHE = 'planner-v4-1-2';
+const CACHE = 'planner-v4-2-0';
 const ASSETS = [
   './',
   './index.html',
@@ -34,7 +34,9 @@ self.addEventListener('fetch', (e) => {
 
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then((res) => {
+      /* GitHub Pages sends max-age=600 on index.html, so the browser cache
+         would hand back the old shell. no-store keeps the HTML network-fresh. */
+      fetch(req, { cache: 'no-store' }).then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
         return res;
