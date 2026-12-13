@@ -354,6 +354,17 @@ test('P17 — six or more digit fonts, the pick applies and persists', async ({ 
   expect(stored).toBe('orbitron');
 });
 
+
+test('P20 — the refresh button lives in the timer settings, not on the timer', async ({ page }) => {
+  await pomo(page);
+  await expect(page.locator('.pomo #rf')).toHaveCount(0);
+  await page.locator('[data-pomocfg-open]').first().click();
+  await expect(page.locator('.pset [data-refresh]')).toHaveCount(1);
+  const box = await page.locator('.pset [data-refresh]').boundingBox();
+  expect(box.width).toBeGreaterThan(60);
+  expect(box.height).toBeGreaterThanOrEqual(44);
+});
+
 test('P18 — the badge bites into the top edge of the first card', async ({ page }) => {
   await pomo(page);
   const r = await page.evaluate(() => {

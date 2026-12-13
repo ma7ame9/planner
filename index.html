@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="4.5.0">
+<html lang="ar" dir="rtl" data-version="4.5.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2164,9 +2164,10 @@ function importData(file){
 
 /* ============ events ============ */
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-restore],[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel],[data-gsub],[data-gsubw],[data-pmadd],[data-pmgsub],[data-pmgdel],[data-pomo],[data-pomobg],[data-psk],[data-pfont],[data-ptab],[data-rec],[data-recshow],[data-recadd],[data-recdel],[data-anadd],[data-andel],[data-set],[data-more],[data-pomocfg-open],[data-shift]');
+  const el = e.target.closest('[data-restore],[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel],[data-gsub],[data-gsubw],[data-pmadd],[data-pmgsub],[data-pmgdel],[data-pomo],[data-pomobg],[data-refresh],[data-psk],[data-pfont],[data-ptab],[data-rec],[data-recshow],[data-recadd],[data-recdel],[data-anadd],[data-andel],[data-set],[data-more],[data-pomocfg-open],[data-shift]');
   if (!el) return;
   const g = a => el.getAttribute(a);
+  if (el.hasAttribute('data-refresh')) { hardRefresh(); return; }
   if (el.hasAttribute('data-ptab')) { POMO_TAB = g('data-ptab'); render(); return; }
   if (el.hasAttribute('data-psk')) { POMO.skin = g('data-psk'); pomoSave(); render(); return; }
   if (el.hasAttribute('data-pfont')) { POMO.font = g('data-pfont'); pomoSave(); render(); return; }
@@ -2524,7 +2525,7 @@ function pomoCfgView(){
   }
   h += '<div class="pcfg"><label>تركيز <input type="number" min="1" max="180" data-pomocfg="focus" value="' + POMO.focus + '"> دقيقة</label>' +
     '<label>راحة <input type="number" min="1" max="60" data-pomocfg="brk" value="' + POMO.brk + '"> دقيقة</label></div>' +
-    '<div class="prow"><button class="btn" data-pomo="reset">تصفير</button><button class="btn" data-pomo="skip">تخطي</button></div></div>';
+    '<div class="prow"><button class="btn" data-refresh="1">تحديث</button><button class="btn" data-pomo="reset">تصفير</button><button class="btn" data-pomo="skip">تخطي</button></div></div>';
   return h;
 }
 function pomoSet(which, val){
