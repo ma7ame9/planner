@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="3.2.2">
+<html lang="ar" dir="rtl" data-version="3.2.3">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -23,6 +23,8 @@
     -webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;
     background-image:radial-gradient(1200px 380px at 100% -8%,#e7f4f2 0%,rgba(231,244,242,0) 70%);}
   body{padding-bottom:84px}
+  #view{padding-bottom:10px}
+  @media (max-width:640px){ body{padding-bottom:122px} }
   button{font-family:inherit}
   .app{max-width:1120px;margin:0 auto;padding:12px 14px 0}
 
@@ -792,6 +794,8 @@
   .seg button{white-space:nowrap}
   body.toolview .navrow,body.toolview #filters,body.toolview #modeseg,body.toolview .bottombar,body.toolview #startnote{display:none !important}
   .daybar .rel{font-size:11px;font-weight:800;color:var(--acc2);background:var(--acc-soft);border-radius:999px;padding:3px 8px;margin-inline-start:6px;vertical-align:2px}
+  #today{border-color:var(--line) !important;font-weight:800;color:var(--acc2)}
+  #today:active{background:var(--acc-soft)}
   .stagechip{font-size:11px;font-weight:800;color:var(--acc2);background:var(--acc-soft);border-radius:999px;padding:4px 9px;white-space:nowrap;max-width:132px;overflow:hidden;text-overflow:ellipsis}
   .stagechip:empty{display:none}
   .toolcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 14px;box-shadow:var(--shadow-sm);margin:0 0 12px}
@@ -898,7 +902,7 @@
     </div>
     <div class="navrow">
       <div class="period" id="period"></div>
-      <button class="btn ghost" id="today">النهارده</button>
+      <button class="btn ghost" id="today" title="روح لتاريخ النهارده">↺ النهارده</button>
       <button class="iconbtn" id="prev" aria-label="السابق">‹</button>
       <button class="iconbtn" id="next" aria-label="التالي">›</button>
       <div class="grow navspace"></div>
@@ -1176,7 +1180,7 @@ function render(){
   } else {
     document.getElementById('period').textContent = WEEK[(cur.getDay()+1)%7] + ' ' + cur.getDate() + ' ' + MONTHS[cur.getMonth()];
     v.innerHTML = dayView(cur);
-    tlStart(); tlScrollToNow();
+    tlStart(); tlScrollDay();
   }
   const bk = backups().filter(b => b.tasks.length);
   if (!state.tasks.length && bk.length) {
@@ -1447,16 +1451,24 @@ function tlTick(){
 }
 function tlStart(){ tlStop(); if (typeof setInterval !== 'function') return; TL_TIMER = setInterval(tlTick, 60000); }
 function tlStop(){ if (TL_TIMER){ clearInterval(TL_TIMER); TL_TIMER = null; } }
-function tlScrollToNow(){
-  const el = document.getElementById('tlnw');
-  if (!el || typeof window.scrollTo !== 'function') return;
+function tlScrollDay(){
+  if (typeof window.scrollTo !== 'function') return;
   if (window.__tlScrolled === state.cursor) return;
   window.__tlScrolled = state.cursor;
+  /* today opens on the now line, any other day opens on its first task, or 08:00 when it has none */
+  let el = document.getElementById('tlnw');
+  if (!el) el = document.querySelector('.tl-screen .tlblk');
+  if (!el){
+    const labs = document.querySelectorAll('.tl-screen .tlhl');
+    el = labs[8] || labs[0] || null;
+  }
+  if (!el) return;
   try {
-    const top = el.getBoundingClientRect().top + (window.scrollY || 0) - Math.round(window.innerHeight * 0.28);
+    const top = el.getBoundingClientRect().top + (window.scrollY || 0) - Math.round(window.innerHeight * 0.22);
     window.scrollTo(0, Math.max(0, top));
   } catch (e) {}
 }
+function tlScrollToNow(){ tlScrollDay(); }
 
 function dayView(cur){
   const ds = ymd(cur), list = tasksOn(ds);
