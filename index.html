@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="3.4.1">
+<html lang="ar" dir="rtl" data-version="3.4.2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -24,11 +24,15 @@
     background-image:radial-gradient(1200px 380px at 100% -8%,#e7f4f2 0%,rgba(231,244,242,0) 70%);}
   body{padding-bottom:calc(96px + env(safe-area-inset-bottom));min-height:100vh;min-height:100dvh}
   #view{padding-bottom:10px}
+  body.toolview{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+  @media (max-width:640px){ body.toolview{padding-bottom:calc(150px + env(safe-area-inset-bottom))} }
   @media (max-width:640px){ body{padding-bottom:calc(136px + env(safe-area-inset-bottom))} }
   button{font-family:inherit}
   .app{max-width:1120px;margin:0 auto;padding:12px 14px 0}
 
   /* ---------- header ---------- */
+  header.top::after{content:'';position:absolute;inset-inline:0;bottom:-16px;height:16px;pointer-events:none;
+    background:linear-gradient(to bottom,var(--topbg),transparent)}
   header.top{position:sticky;top:0;z-index:20;padding:10px 0 8px;
     background:rgba(242,245,247,.86);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
   .row1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -1351,11 +1355,12 @@ function timeRange(t, compact){
   /* a range that lands on the half hour keeps the minutes on both ends: 6:00–6:45 م, not 6–6:45 */
   const forceMin = compact && !!(toMins(t.start) % 60 || (t.end && toMins(t.end) % 60));
   const a = hmLabel(t.start, compact, forceMin), pa = ampm(t.start);
-  const LRI = '\u2066', PDI = '\u2069';   /* isolate the numbers so 9:00 – 10:00 never flips */
-  if (!t.end) return compact ? a + pa : a + ' ' + pa;
+  const LRI = '\u2066', PDI = '\u2069';   /* every clock is its own LTR island, so 9:00 stays 9:00 */
+  const iso = function(v){ return LRI + v + PDI; };
+  if (!t.end) return iso(a) + ' ' + pa;
   const b = hmLabel(t.end, compact, forceMin), pb = ampm(t.end);
-  if (pa === pb) return compact ? LRI + a + '–' + b + PDI + pb : LRI + a + ' – ' + b + PDI + ' ' + pb;
-  return compact ? LRI + a + pa + '–' + b + PDI + pb : LRI + a + ' ' + pa + ' – ' + b + PDI + ' ' + pb;
+  if (pa === pb) return iso(a) + '–' + iso(b) + ' ' + pb;
+  return iso(a) + ' ' + pa + ' – ' + iso(b) + ' ' + pb;
 }
 function timeShort(t){ return timeRange(t, true); }
 
