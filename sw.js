@@ -1,6 +1,6 @@
 /* مخطط المذاكرة — service worker (offline shell). Scope is /planner/ only,
    so it never touches the AI app at the site root. */
-const CACHE = 'planner-v4-7-0';
+const CACHE = 'planner-v4-7-1';
 const FONTS = 'planner-fonts-v1';
 const ASSETS = [
   './',

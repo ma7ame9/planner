@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="4.7.0">
+<html lang="ar" dir="rtl" data-version="4.7.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -886,25 +886,15 @@
   .fback{position:absolute;left:10px;right:10px;top:-8px;bottom:8px;border-radius:24px;background:var(--fback,#0d0d0d)}
   .fcard{position:absolute;inset:0;border-radius:24px;background:var(--fcard,#141414);overflow:hidden;
     box-shadow:0 24px 40px -30px #000}
-  .fdigits{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 31px}
+  .fdigits{position:absolute;inset:0;display:flex;direction:ltr;align-items:center;justify-content:center;gap:14px;padding:0 31px}
   .fdigits.n3 .fnum{width:calc((var(--cw) - 76px - 28px) / 3)}
   .fdigits.n3 .fnum span{font-size:calc(var(--th) * var(--fsz) * .74)}
   .fnum{position:relative;width:var(--tw);height:var(--th);border-radius:20px;background:transparent;
     overflow:visible;display:flex;align-items:center;justify-content:center}
-  .fnum span{font-family:var(--pfont,"Anton",system-ui,sans-serif);font-size:calc(var(--th) * var(--fsz,1.23));
+  .fnum span{direction:ltr;unicode-bidi:isolate;font-family:var(--pfont,"Anton",system-ui,sans-serif);font-size:calc(var(--th) * var(--fsz,1.23));
     font-weight:900;line-height:1;color:var(--fnum,#c9c9c9);letter-spacing:-.01em;font-variant-numeric:tabular-nums;
     display:block;transform:translateY(-.01em)}
   .fsplit{position:absolute;inset-inline:0;top:49%;height:4px;margin-top:-2px;background:#000;z-index:6;display:block}
-  .fhalf{position:absolute;inset-inline:0;top:0;height:49%;overflow:hidden;z-index:4;backface-visibility:hidden;display:none}
-  .fhalf .fdigits{height:var(--ch)}
-  .fhalf.ftop{transform-origin:bottom center;background:var(--fcard,#141414);border-radius:24px 24px 0 0}
-  .fhalf.fbot{top:49%;bottom:0;height:51%;transform-origin:top center;background:var(--fcard,#141414);
-    border-radius:0 0 24px 24px;transform:rotateX(90deg)}
-  .fcard.fl .fhalf{display:block}
-  .fcard.fl .ftop{animation:leafDown .2s ease-in forwards}
-  .fcard.fl .fbot{animation:leafUp .2s .2s ease-out forwards}
-  @keyframes leafDown{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
-  @keyframes leafUp{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
   .fcorner{position:absolute;right:16px;bottom:4px;z-index:7;font-size:20px;font-weight:800;
     color:var(--fnum,#c9c9c9);opacity:.3;letter-spacing:.02em;font-family:var(--pfont,"Anton",system-ui,sans-serif)}
   .badge{position:absolute;top:-16px;right:20px;z-index:9;height:40px;border-radius:999px;background:var(--fpill,#1c1c1c);
@@ -2564,8 +2554,6 @@ function pomoRow(val){
 function pomoCard(which, val){
   return '<div class="fwrap"><i class="fback"></i><div class="fcard" id="fc' + which + '" data-v="' + val + '">' +
     pomoRow(val) +
-    '<div class="fhalf ftop">' + pomoRow(val) + '</div>' +
-    '<div class="fhalf fbot">' + pomoRow(val) + '</div>' +
     '<i class="fsplit"></i>' +
     (which === 'sec' ? '<div class="fcorner">' + String(POMO.done).padStart(2, '0') + '</div>' : '') + '</div></div>';
 }
@@ -2620,26 +2608,13 @@ function pomoCfgView(){
 function pomoSet(which, val){
   const card = document.getElementById('fc' + which);
   if (!card) return;
-  const old = card.getAttribute('data-v');
-  if (old === val) return;
+  if (card.getAttribute('data-v') === val) return;
   card.setAttribute('data-v', val);
-  const rowOf = function(sel){
-    const box = sel ? card.querySelector(sel) : card;
-    const r = box.querySelector(':scope > .fdigits');
-    if (r) r.outerHTML = pomoRow(val);
-  };
-  /* the card shows the new time the moment it is known; the leaf is only paint */
+  /* one face, one write: the card can only ever show the value it was given.
+     the old flip leaves painted the previous number over the new one, which is
+     what made the clock read 59/58 (and 84 seconds) at the same time. */
   const main = card.querySelector(':scope > .fdigits');
   if (main) main.outerHTML = pomoRow(val);
-  const top = card.querySelector('.ftop');
-  const bot = card.querySelector('.fbot');
-  if (top){ const r = top.querySelector('.fdigits'); if (r) r.outerHTML = pomoRow(old); }
-  if (bot){ const r = bot.querySelector('.fdigits'); if (r) r.outerHTML = pomoRow(val); }
-  if (card._flipT){ clearTimeout(card._flipT); card._flipT = null; }
-  card.classList.remove('fl');
-  void card.offsetWidth;
-  card.classList.add('fl');
-  card._flipT = setTimeout(function(){ card.classList.remove('fl'); card._flipT = null; }, 420);
 }
 function pomoPaint(){
   const mm = pomoMMSS();
@@ -3116,6 +3091,10 @@ document.addEventListener('input', e => {
 function settingsView(){
   const subs = state.subjects;
   let h = '';
+  h += '<div class="toolcard"><div class="th">الإصدار</div>' +
+    '<div class="aline">انت شغال على <b>' + esc(document.documentElement.getAttribute('data-version') || '—') + '</b>' +
+    (('serviceWorker' in navigator) ? (navigator.serviceWorker.controller ? ' · النسخة المحفوظة على الجهاز' : ' · من غير كاش لسه') : '') + '</div>' +
+    '<div class="btnrow"><button class="btn" data-refresh="1">حدّث لآخر نسخة</button></div></div>';
   h += '<div class="toolcard"><div class="th">التطبيق على الجهاز</div>' +
     '<div class="toolhint">ثبّته مرة واحدة وهيشتغل من غير نت خالص — أيقونة على الديسكتوب وتفتح في نافذة لوحدها.</div>' +
     '<div class="btnrow"><button class="btn pri" data-install="1">ثبّت التطبيق</button></div>' +

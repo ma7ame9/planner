@@ -436,6 +436,26 @@ test('P25 — pause freezes the time and resume carries on from it', async ({ pa
   expect(await page.evaluate(() => POMO_LEFT)).toBeLessThan(paused);
 });
 
+
+test('P26 — the digits read left to right and there is only one face', async ({ page }) => {
+  await pomo(page);
+  const r = await page.evaluate(() => {
+    const card = document.getElementById('fcmin');
+    const sp = card.querySelectorAll(':scope > .fdigits .fnum span');
+    return {
+      leaves: document.querySelectorAll('.fhalf').length,
+      spans: card.querySelectorAll('.fnum span').length,
+      order: sp.length === 2 ? sp[0].getBoundingClientRect().left < sp[1].getBoundingClientRect().left : null,
+      text: Array.from(sp).map((e) => e.textContent).join(''),
+      model: pomoMMSS()[0],
+    };
+  });
+  expect(r.leaves).toBe(0);                       // no flip leaves to paint an old number
+  expect(r.spans).toBe(2);                        // one face per card
+  expect(r.order, 'digits must read 25, never 52').toBe(true);
+  expect(r.text).toBe(r.model);
+});
+
 test('P18 — the badge bites into the top edge of the first card', async ({ page }) => {
   await pomo(page);
   const r = await page.evaluate(() => {
