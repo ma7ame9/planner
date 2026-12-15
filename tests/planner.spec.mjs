@@ -171,7 +171,12 @@ test('L17 — the day prints on one A4 page', async ({ page }) => {
 
 /* ---------------- pomodoro ---------------- */
 
-const pomo = async (page, extra = {}) => open(page, { view: 'pomo', ...extra });
+const pomo = async (page, extra = {}) => {
+  await open(page, { view: 'pomo', ...extra });
+  /* the digit fonts land after first paint and move the cards a little */
+  await page.evaluate(() => (document.fonts ? document.fonts.ready : null)).catch(() => {});
+  await page.waitForTimeout(150);
+};
 
 test('P1 — portrait: the two cards stack', async ({ page, viewport }) => {
   test.skip(viewport.width > viewport.height, 'portrait only');
@@ -264,12 +269,44 @@ test('P9 — the session number sits in the corner and no meta line is left', as
 });
 
 test('P10 — a finished focus session counts once', async ({ page }) => {
-  await page.addInitScript(() => { window.__pomoTicks = 0; });
-  await pomo(page, { pomo: { focus: 1, brk: 5, done: 0, bg: 'g2', skin: 'black', font: 'inter' } });
-  await page.evaluate(() => { POMO_MODE = 'focus'; POMO_LEFT = 1; POMO_RUN = true; pomoTick(); pomoTick(); });
+  await pomo(page, { pomo: { focus: 1, brk: 5, done: 0, bg: 'g2', skin: 'black', font: 'inter', mode: 'focus', left: 60, run: false, endAt: 0 } });
+  await page.evaluate(() => { POMO_MODE = 'focus'; POMO_RUN = true; POMO_END = Date.now() - 500; pomoTick(); pomoTick(); });
   await page.waitForTimeout(300);
+  const st = await page.evaluate(() => JSON.parse(localStorage.getItem('planner.pomo') || '{}'));
+  expect(st.done).toBe(1);
+  expect(st.mode).toBe('brk');
+});
+
+test('P21 — a running timer resumes from the clock after a reload', async ({ page }) => {
+  await pomo(page, { pomo: { focus: 25, brk: 5, done: 0, bg: 'g2', skin: 'black', font: 'inter', mode: 'focus', left: 1500, run: true, endAt: Date.now() + 300000 } });
+  const before = await page.evaluate(() => POMO_LEFT);
+  expect(before).toBeGreaterThan(250);
+  await page.waitForTimeout(1200);
+  const after = await page.evaluate(() => POMO_LEFT);
+  expect(after).toBeLessThan(before);
+  expect(await page.locator('[data-pomo="pause"]').count()).toBe(1);
+});
+
+test('P22 — the countdown is read off the wall clock, not a tick counter', async ({ page }) => {
+  await pomo(page, { pomo: { focus: 25, brk: 5, done: 0, bg: 'g2', skin: 'black', font: 'inter', mode: 'focus', left: 1500, run: true, endAt: Date.now() + 120000 } });
+  // pretend the tab was throttled for two minutes
+  await page.evaluate(() => { POMO_END = Date.now() - 1000; pomoTick(); });
+  await page.waitForTimeout(400);
+  const st = await page.evaluate(() => JSON.parse(localStorage.getItem('planner.pomo') || '{}'));
+  expect(st.done).toBe(1);
+  expect(st.mode).toBe('brk');
+  expect(st.run).toBe(false);
+});
+
+test('P23 — the session count survives a reload', async ({ page }) => {
+  await pomo(page, { pomo: { focus: 25, brk: 5, done: 4, bg: 'g2', skin: 'black', font: 'inter', mode: 'focus', left: 1500, run: false, endAt: 0 } });
+  await expect(page.locator('.fcorner')).toHaveText('04');
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(400);
+  await goView(page, 'pomo');
+  await expect(page.locator('.fcorner')).toHaveText('04');
   const done = await page.evaluate(() => JSON.parse(localStorage.getItem('planner.pomo') || '{}').done);
-  expect(done).toBe(1);
+  expect(done).toBe(4);
 });
 
 test('P11 — rotating never resets the timer', async ({ page, viewport }) => {
@@ -363,6 +400,40 @@ test('P20 — the refresh button lives in the timer settings, not on the timer',
   const box = await page.locator('.pset [data-refresh]').boundingBox();
   expect(box.width).toBeGreaterThan(60);
   expect(box.height).toBeGreaterThanOrEqual(44);
+});
+
+
+test('P24 — the digits always show the timer, never a stale value', async ({ page }) => {
+  await pomo(page, { pomo: { focus: 25, brk: 5, done: 0, bg: 'g2', skin: 'black', font: 'inter', mode: 'focus', left: 1500, run: true, endAt: Date.now() + 90000 } });
+  const seen = [];
+  for (let i = 0; i < 12; i++) {
+    const r = await page.evaluate(() => ({
+      shown: Array.from(document.querySelectorAll('#fcmin > .fdigits .fnum span')).map((e) => e.textContent).join('') + ':' +
+        Array.from(document.querySelectorAll('#fcsec > .fdigits .fnum span')).map((e) => e.textContent).join(''),
+      model: pomoMMSS().join(':'),
+      left: POMO_LEFT,
+    }));
+    if (!r.shown) continue;            /* a repaint was mid-flight */
+    expect(r.shown, 'face must equal the timer').toBe(r.model);
+    seen.push(r.left);
+    await page.waitForTimeout(120);
+  }
+  for (let i = 1; i < seen.length; i++) expect(seen[i]).toBeLessThanOrEqual(seen[i - 1]);
+});
+
+test('P25 — pause freezes the time and resume carries on from it', async ({ page }) => {
+  await pomo(page);
+  await page.locator('[data-pomo="start"]').click();
+  await page.waitForTimeout(1400);
+  await page.locator('[data-pomo="pause"]').click();
+  const paused = await page.evaluate(() => POMO_LEFT);
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => POMO_LEFT)).toBe(paused);
+  const shown = await page.evaluate(() => Array.from(document.querySelectorAll('#fcmin > .fdigits .fnum span')).map((e) => e.textContent).join('') + ':' + Array.from(document.querySelectorAll('#fcsec > .fdigits .fnum span')).map((e) => e.textContent).join(''));
+  expect(shown).toBe(await page.evaluate(() => pomoMMSS().join(':')));
+  await page.locator('[data-pomo="start"]').click();
+  await page.waitForTimeout(1600);
+  expect(await page.evaluate(() => POMO_LEFT)).toBeLessThan(paused);
 });
 
 test('P18 — the badge bites into the top edge of the first card', async ({ page }) => {
@@ -509,6 +580,28 @@ test('R4 — the app keeps a full offline copy of itself', async ({ page }) => {
 });
 
 /* ---------------- general ---------------- */
+
+
+test('R6 — with the network off the app still opens and the data is still there', async ({ page, context }) => {
+  await open(page, { tasks: fourTasks() });
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForTimeout(1400);
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(600);
+  await page.evaluate(() => localStorage.setItem('offline-probe', 'kept-' + Date.now()));
+  const probe = await page.evaluate(() => localStorage.getItem('offline-probe'));
+  await context.setOffline(true);
+  let opened = true;
+  try { await page.reload({ waitUntil: 'load', timeout: 12000 }); } catch (e) { opened = false; }
+  await page.waitForTimeout(500);
+  expect(opened, 'the app must open with no network').toBe(true);
+  const len = await page.evaluate(() => (document.getElementById('view') || {}).innerHTML?.length || 0);
+  expect(len).toBeGreaterThan(200);
+  expect(await page.evaluate(() => localStorage.getItem('offline-probe'))).toBe(probe);
+  const tasks = await page.evaluate(() => (JSON.parse(localStorage.getItem('planner.v1') || '{}').tasks || []).length);
+  expect(tasks).toBe(4);
+  await context.setOffline(false);
+});
 
 test('G1 — no console errors anywhere', async ({ page }) => {
   const errs = [];
