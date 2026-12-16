@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="4.7.1">
+<html lang="ar" dir="rtl" data-version="4.8.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -863,8 +863,8 @@
   body.pomoview #view{padding:0}
   .pomo{border:0;box-shadow:none;margin:0;padding:0;border-radius:0;text-align:center;
     min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;gap:0;padding-top:calc(20px + env(safe-area-inset-top));
-    padding-bottom:calc(18px + env(safe-area-inset-bottom));background-color:#0a0a0a;
+    justify-content:center;gap:0;padding-top:calc(8px + env(safe-area-inset-top));
+    padding-bottom:calc(6px + env(safe-area-inset-bottom));background-color:#0a0a0a;
     background-repeat:no-repeat,no-repeat,no-repeat;background-size:100% 100%,100% 100%,100% 46%;
     background-position:0 0,0 0,0 100%}
 .pomo.fnt-anton{--pfont:"Anton", Impact, sans-serif;--fsz:1.10}
@@ -881,7 +881,7 @@
 .pomo.sk-night{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 900' preserveAspectRatio='none'><circle cx='300' cy='150' r='54' fill='%23ffffff' opacity='.12'/><circle cx='300' cy='150' r='36' fill='%23ffffff' opacity='.09'/></svg>"),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 220' preserveAspectRatio='none'><g fill='%23ffffff' opacity='.55'><circle cx='40' cy='30' r='1.8'/><circle cx='96' cy='62' r='1.2'/><circle cx='150' cy='24' r='1.6'/><circle cx='212' cy='54' r='1.1'/><circle cx='268' cy='30' r='1.9'/><circle cx='330' cy='66' r='1.3'/><circle cx='360' cy='20' r='1.5'/><circle cx='70' cy='92' r='1.1'/></g><path d='M0 176 L64 118 L118 162 L188 92 L252 152 L316 108 L390 172 L390 220 L0 220 Z' fill='%23000000' opacity='.55'/></svg>"),linear-gradient(180deg,#0e2340,#04070f);background-size:100% 100%,100% 28%,100% 100%;background-position:0 0,0 100%,0 0;background-repeat:no-repeat,no-repeat,no-repeat}
 .pomo.sk-red{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 900' preserveAspectRatio='none'><circle cx='300' cy='150' r='54' fill='%23ffffff' opacity='.12'/><circle cx='300' cy='150' r='36' fill='%23ffffff' opacity='.09'/></svg>"),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 240' preserveAspectRatio='none'><path d='M0 190 L58 130 L110 172 L176 112 L240 166 L308 122 L390 186 L390 240 L0 240 Z' fill='%23000000' opacity='.5'/></svg>"),linear-gradient(180deg,#4a0d0d,#150202);background-size:100% 100%,100% 26%,100% 100%;background-position:0 0,0 100%,0 0;background-repeat:no-repeat,no-repeat,no-repeat}
   .fclock{--cw:min(354px,calc(100vw - 36px));--ch:calc(var(--cw) * .9096);--th:calc(var(--ch) * .54);
-    --tw:calc((var(--cw) - 76px) / 2);width:var(--cw);display:flex;flex-direction:column;gap:35px}
+    --tw:calc((var(--cw) - 76px) / 2);width:var(--cw);display:flex;flex-direction:column;gap:18px}
   .fwrap{position:relative;width:100%;height:var(--ch)}
   .fback{position:absolute;left:10px;right:10px;top:-8px;bottom:8px;border-radius:24px;background:var(--fback,#0d0d0d)}
   .fcard{position:absolute;inset:0;border-radius:24px;background:var(--fcard,#141414);overflow:hidden;
@@ -903,7 +903,12 @@
   .badge svg{width:15px;height:15px;stroke:#8e8e8e;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
   .badge i{width:11px;height:11px;border-radius:50%;background:#ff3b30;display:block;flex:0 0 auto}
   .badge b{font-size:13.5px;font-weight:800;color:#fff;font-family:"Segoe UI","Tahoma",system-ui,sans-serif}
-  .pbtns{display:flex;gap:37px;justify-content:center;align-items:center;margin:26px 0 0}
+  .pstats{display:flex;gap:8px;justify-content:center;width:calc(100% - 36px);max-width:354px;margin:8px 0 0}
+  .pst{flex:1 1 0;background:var(--fpill);border-radius:12px;padding:7px 3px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .pst b{font-size:14px;font-weight:900;color:var(--fnum);direction:ltr;font-variant-numeric:tabular-nums;letter-spacing:0}
+  .pst span{font-size:9.5px;color:var(--fnum);opacity:.6;font-weight:700}
+  .pround{font-size:11.5px;font-weight:800;color:var(--fnum);opacity:.65;margin-top:4px}
+  .pbtns{display:flex;gap:37px;justify-content:center;align-items:center;margin:10px 0 0}
   .pcirc{width:47px;height:47px;min-height:47px;border-radius:12px;border:0;background:var(--fpill,#1c1c1c);
     color:#9a9a9a;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
   .pcirc svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -2095,7 +2100,7 @@ function saveTask(id){
     const t = state.tasks.filter(x => x.id === id)[0];
     const before = t ? stOf(t) : '';
     if (t) { t.title = title; t.date = date; t.start = start; t.end = end; t.dur = dur; t.subjectId = subjectId; t.status = st; t.done = st === 'done'; }
-    if (st && st !== before) sfx(st === 'done' ? 'done' : 'missed');
+    if (st && st !== before){ sfx(st === 'done' ? 'done' : 'missed'); say(st === 'done' ? 'تمام' : 'ما تذاكر… المهمة ما خلصتش', st === 'done' ? 'warm' : 'gruff'); }
   } else {
     state.tasks.push({ id: uid('t'), title: title, date: date, start: start, end: end, dur: dur, subjectId: subjectId, status: '', done: false, createdAt: Date.now() });
   }
@@ -2133,6 +2138,43 @@ function sfx(kind){
   const p = a.play();
   if (p && p.catch) p.catch(() => {});
 }
+/* ---------- the voice: warm when he wins, gruff when he does not ---------- */
+let VOICE_CACHE = null;
+function pickVoice(){
+  try {
+    if (VOICE_CACHE) return VOICE_CACHE;
+    const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+    VOICE_CACHE = vs.filter(function(v){ return /^ar/i.test(v.lang); })[0] || null;
+    return VOICE_CACHE;
+  } catch(e){ return null; }
+}
+if ('speechSynthesis' in window){
+  try { speechSynthesis.addEventListener('voiceschanged', function(){ VOICE_CACHE = null; pickVoice(); }); } catch(e) {}
+}
+function say(text, tone){
+  if (!sfxOn()) return;
+  if (!('speechSynthesis' in window)) return;
+  try {
+    const u = new SpeechSynthesisUtterance(String(text));
+    u.lang = 'ar-EG';
+    u.pitch = tone === 'gruff' ? 0.3 : 1.2;
+    u.rate = tone === 'gruff' ? 0.82 : 1.02;
+    u.volume = 1;
+    const v = pickVoice();
+    if (v) u.voice = v;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    try { window.__lastSay = { text: String(text), tone: tone || 'warm' }; } catch(e) {}
+  } catch(e) {}
+}
+function unlockVoice(){
+  try {
+    if (!('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0; u.lang = 'ar-EG';
+    speechSynthesis.speak(u);
+  } catch(e) {}
+}
 function paintSfx(){
   const b = document.getElementById('sfx');
   if (!b) return;
@@ -2151,6 +2193,8 @@ function cycleMark(id){
   const next = cur === '' ? 'done' : (cur === 'done' ? 'missed' : '');
   t.status = next; t.done = next === 'done';
   if (next === 'done' || next === 'missed') sfx(next);
+  if (next === 'missed') say('ما تذاكر… المهمة ما خلصتش', 'gruff');
+  if (next === 'done') say('تمام', 'warm');
   if (!state.markHint) state.markHint = true;   /* the hint line goes away after the first tap */
   save(); render();
   toast(next === 'done' ? 'تمام ✓ خلصت' : next === 'missed' ? '✗ اتعلمت غلط' : 'رجعت فاضي');
@@ -2199,9 +2243,12 @@ function importData(file){
 
 /* ============ events ============ */
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-restore],[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel],[data-gsub],[data-gsubw],[data-pmadd],[data-pmgsub],[data-pmgdel],[data-pomo],[data-pomobg],[data-install],[data-refresh],[data-psk],[data-pfont],[data-ptab],[data-rpick],[data-rec],[data-recshow],[data-recadd],[data-recdel],[data-anadd],[data-andel],[data-set],[data-more],[data-pomocfg-open],[data-shift]');
+  const el = e.target.closest('[data-restore],[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel],[data-gsub],[data-gsubw],[data-pmadd],[data-pmgsub],[data-pmgdel],[data-pomo],[data-pomobg],[data-notif],[data-stadd],[data-stdel],[data-install],[data-refresh],[data-psk],[data-pfont],[data-ptab],[data-rpick],[data-rec],[data-recshow],[data-recadd],[data-recdel],[data-anadd],[data-andel],[data-set],[data-more],[data-pomocfg-open],[data-shift]');
   if (!el) return;
   const g = a => el.getAttribute(a);
+  if (el.hasAttribute('data-notif')){ askNotif(); return; }
+  if (el.hasAttribute('data-stadd')){ studyAdd(); return; }
+  if (el.hasAttribute('data-stdel')){ studyDel(g('data-stdel')); return; }
   if (el.hasAttribute('data-install')){
     if (DEFERRED){ try { DEFERRED.prompt(); } catch (err) {} DEFERRED = null; }
     else toast('من المتصفح: ⋮ ← تثبيت التطبيق');
@@ -2445,6 +2492,89 @@ function extraGet(k, dflt){
 }
 function extraSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
 
+/* ---------- study times and their reminders ---------- */
+const K_FIRED = 'planner.notif.fired';
+function studyTimes(){
+  if (!Array.isArray(SET.sessions)) SET.sessions = [];
+  return SET.sessions;
+}
+function studySave(){ setSave(); }
+function firedMap(){
+  try { return JSON.parse(localStorage.getItem(K_FIRED) || '{}') || {}; } catch(e) { return {}; }
+}
+function firedSet(m){ try { localStorage.setItem(K_FIRED, JSON.stringify(m)); } catch(e) {} }
+function notifState(){
+  try { return ('Notification' in window) ? Notification.permission : 'unsupported'; } catch(e) { return 'unsupported'; }
+}
+function askNotif(){
+  if (!('Notification' in window)){ toast('المتصفح ده مش بيدعم الإشعارات'); return; }
+  Notification.requestPermission().then(function(p){
+    if (p === 'granted'){ toast('الإشعارات اتفعلت ✓'); say('تمام، هفكرك قبل المذاكرة', 'warm'); }
+    else toast('الإشعارات مقفولة من المتصفح');
+    render();
+  }).catch(function(){});
+}
+function pushNote(title, body, key){
+  try {
+    if (notifState() !== 'granted') return false;
+    const opts = { body: body, icon: './icon-192.png', badge: './icon-192.png', tag: key || 'study',
+      lang: 'ar', dir: 'rtl', vibrate: [140, 70, 140], data: { url: './' } };
+    try { window.__lastNote = { title: title, body: body }; } catch(e) {}
+    if (navigator.serviceWorker && navigator.serviceWorker.ready){
+      navigator.serviceWorker.ready.then(function(reg){ try { reg.showNotification(title, opts); } catch(e) {} });
+    } else {
+      new Notification(title, opts);
+    }
+    return true;
+  } catch(e){ return false; }
+}
+function studyTick(){
+  const times = studyTimes();
+  if (!times.length) return;
+  const now = new Date();
+  const today = todayYmd();
+  const fm = firedMap();
+  let changed = false;
+  times.forEach(function(s){
+    if (!s || !/^\d{2}:\d{2}$/.test(String(s.time))) return;
+    const parts = s.time.split(':');
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(parts[0]), Number(parts[1]), 0, 0);
+    const diff = Math.round((start - now) / 60000);
+    const plan = [
+      [60, 'h1', 'فاضل ساعة على المذاكرة', 'خلي بالك، اظبط مكتبك، فاضل ساعة على المذاكرة'],
+      [10, 'm10', 'فاضل ١٠ دقايق', 'خلي بالك، فاضل عشرة دقايق على المذاكرة'],
+      [0, 'now', 'المذاكرة بدأت', 'يلا يا عبد الحميد، المذاكرة بدأت']
+    ];
+    plan.forEach(function(p){
+      const key = today + '|' + s.id + '|' + p[1];
+      if (fm[key]) return;
+      if (Math.abs(diff - p[0]) <= 1){
+        fm[key] = 1; changed = true;
+        try { window.__lastNote = { title: p[2], body: p[3] }; } catch(e) {}
+        pushNote(p[2], p[3], key);
+        say(p[3], 'warm');
+      }
+    });
+  });
+  if (changed){
+    const keep = {};
+    Object.keys(fm).forEach(function(k){ if (k.indexOf(today) === 0) keep[k] = 1; });
+    firedSet(keep);
+  }
+}
+function studyAdd(){
+  const el = document.getElementById('stime');
+  const v = (el && el.value || '').trim();
+  if (!/^\d{2}:\d{2}$/.test(v)){ toast('اكتب الوقت زي 16:00'); return; }
+  if (studyTimes().some(function(s){ return s.time === v; })){ toast('الوقت ده موجود'); return; }
+  SET.sessions.push({ id: uid('st'), time: v });
+  studySave(); render(); toast('اتضاف ✓');
+}
+function studyDel(id){
+  SET.sessions = studyTimes().filter(function(s){ return s.id !== id; });
+  studySave(); render();
+}
+
 /* ---------- pomodoro ---------- */
 const POMO_DEF = { focus: 25, brk: 5, done: 0, bg: 'g2', skin: 'black', font: 'inter', log: [], mode: 'focus', left: 0, run: false, endAt: 0 };
 const POMO_BGS = [
@@ -2492,6 +2622,7 @@ function pomoArm(){
 }
 function pomoRemaining(){ return POMO_RUN && POMO_END ? Math.max(0, Math.round((POMO_END - Date.now()) / 1000)) : Math.max(0, POMO_LEFT); }
 function pomoUnlock(){
+  unlockVoice();
   try {
     Object.keys(SFX_SRC).forEach(function(k){
       const a = sfxEl(k);
@@ -2551,6 +2682,46 @@ function pomoRow(val){
   return '<div class="fdigits' + (d.length > 2 ? ' n3' : '') + '">' +
     d.map(function(c){ return '<div class="fnum"><span>' + c + '</span></div>'; }).join('') + '</div>';
 }
+const POMO_ROUND = 4;                 /* four focus sessions make one دورة */
+function pomoLog(){
+  if (!Array.isArray(POMO.log)) POMO.log = [];
+  return POMO.log;
+}
+function pomoStats(){
+  const log = pomoLog();
+  const t = todayYmd();
+  const y = new Date(); y.setDate(y.getDate() - 1); const yd = ymd(y);
+  const ws = weekStart(parseYmd(t));
+  const yr = new Date().getFullYear();
+  let today = 0, yest = 0, week = 0, year = 0, total = 0;
+  log.forEach(function(x){
+    const m = Number(x.min) || 0;
+    if (!x || !x.d) return;
+    total += m;
+    if (x.d === t) today += m;
+    if (x.d === yd) yest += m;
+    const d = parseYmd(x.d);
+    if (d && d >= ws) week += m;
+    if (d && d.getFullYear() === yr) year += m;
+  });
+  return { today: today, yest: yest, week: week, year: year, total: total };
+}
+function hm(mins){
+  const m = Math.max(0, Math.round(mins || 0));
+  return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
+}
+function pomoRound(){ return Math.floor(POMO.done / POMO_ROUND) + 1; }
+function pomoRoundPos(){ return (POMO.done % POMO_ROUND) + 1; }
+function pomoStatsBar(){
+  const st = pomoStats();
+  const cell = function(v, k){ return '<div class="pst"><b>' + hm(v) + '</b><span>' + k + '</span></div>'; };
+  return '<div class="pstats">' + cell(st.today, 'النهارده') + cell(st.week, 'الأسبوع') + cell(st.year, 'السنة') + cell(st.total, 'الإجمالي') + '</div>' +
+    '<div class="pround">الدورة ' + arNum(pomoRound()) + ' · جلسة ' + arNum(pomoRoundPos()) + ' من ' + arNum(POMO_ROUND) + '</div>';
+}
+function arNum(n){
+  const ar = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  return String(n).replace(/\d/g, function(d){ return ar[Number(d)]; });
+}
 function pomoCard(which, val){
   return '<div class="fwrap"><i class="fback"></i><div class="fcard" id="fc' + which + '" data-v="' + val + '">' +
     pomoRow(val) +
@@ -2575,6 +2746,7 @@ function pomoView(){
        '<button class="pcirc main" data-pomo="' + (POMO_RUN ? 'pause' : 'start') + '" aria-label="' + (POMO_RUN ? 'إيقاف مؤقت' : 'ابدأ') + '">' + playIcon + '</button>' +
        '<button class="pcirc" data-view="analysis" aria-label="إحصائيات"><svg viewBox="0 0 24 24"><rect x="4.5" y="12.5" width="3.4" height="7" rx="1" fill="currentColor" stroke="none"/><rect x="10.3" y="7.5" width="3.4" height="12" rx="1" fill="currentColor" stroke="none"/><rect x="16.1" y="10.5" width="3.4" height="9" rx="1" fill="currentColor" stroke="none"/></svg></button>' +
        '</div>';
+  h += pomoStatsBar();
   h += '</div>';
   return h;
 }
@@ -2648,6 +2820,18 @@ function pomoFinish(quiet){
   if (!quiet){
     try { sfx('done'); } catch(e) {}
     toast(wasFocus ? 'خلصت جلسة ✓ خد راحة ' + POMO.brk + ' دقيقة' : 'الراحة خلصت — يلا نرجع');
+    if (wasFocus){
+      const st = pomoStats();
+      if (POMO.done % POMO_ROUND === 0){
+        say('خلصت الدورة ' + arNum(pomoRound() - 1) + ' — الدورة ' + arNum(pomoRound()) + ' جاية، خد راحة طويلة', 'warm');
+      } else if (st.yest === 0){
+        say('شاطر يا عبد الحميد، ذاكرت النهارده ' + arNum(Math.round(st.today / 60 * 10) / 10) + ' ساعة، استمر', 'warm');
+      } else if (st.today > st.yest){
+        say('شاطر يا عبد الحميد، ذاكرت أكتر من امبارح، استمر', 'warm');
+      } else {
+        say('ما تذاكر… ذاكرت أقل من امبارح، ضيعت اليوم', 'gruff');
+      }
+    }
   }
   if (state.view === 'pomo') render();
 }
@@ -3091,6 +3275,17 @@ document.addEventListener('input', e => {
 function settingsView(){
   const subs = state.subjects;
   let h = '';
+  h += '<div class="toolcard"><div class="th">مواعيد المذاكرة<span class="grow"></span><span class="gcount">' + studyTimes().length + '</span></div>';
+  if (!studyTimes().length) h += '<div class="toolhint">ضيف وقت المذاكرة، وهفكرك قبله بساعة وقبلها بعشر دقايق، وفي الميعاد نفسه.</div>';
+  studyTimes().forEach(function(st){
+    h += '<div class="rrow"><span class="rt">' + esc(st.time) + '</span>' +
+      '<button class="gdel" data-stdel="' + esc(st.id) + '" aria-label="امسح">×</button></div>';
+  });
+  h += '<div class="toolrow"><input id="stime" type="time" value="16:00"></div>' +
+    '<div class="btnrow"><button class="btn" data-stadd="1">＋ ضيف وقت</button>' +
+    '<button class="btn ' + (notifState() === 'granted' ? '' : 'pri') + '" data-notif="1">' +
+    (notifState() === 'granted' ? 'الإشعارات مفعلة ✓' : 'فعّل الإشعارات') + '</button></div>' +
+    '<div class="toolhint">الإشعارات بتوصل والتطبيق شغال أو مثبت على الشاشة — لو قافله خالص مش هيوصلك. سيب الإشعارات مفعلة والصوت مفتوح.</div></div>';
   h += '<div class="toolcard"><div class="th">الإصدار</div>' +
     '<div class="aline">انت شغال على <b>' + esc(document.documentElement.getAttribute('data-version') || '—') + '</b>' +
     (('serviceWorker' in navigator) ? (navigator.serviceWorker.controller ? ' · النسخة المحفوظة على الجهاز' : ' · من غير كاش لسه') : '') + '</div>' +
@@ -3155,6 +3350,8 @@ window.addEventListener('orientationchange', () => {
   setTimeout(() => { if (typeof fitDayBox === 'function') fitDayBox(); }, 150);
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && POMO_RUN) pomoTick(); });
+setInterval(function(){ try { studyTick(); } catch(e) {} }, 30000);
+setTimeout(function(){ try { studyTick(); } catch(e) {} }, 2500);
 window.addEventListener('focus', () => {
   const before = LAST_DAY;
   rolloverCheck();

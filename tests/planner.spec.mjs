@@ -456,6 +456,70 @@ test('P26 — the digits read left to right and there is only one face', async (
   expect(r.text).toBe(r.model);
 });
 
+
+test('P27 — the study hours count focus minutes only, today/week/year/total', async ({ page }) => {
+  const t = today();
+  const d1 = new Date(); d1.setDate(d1.getDate() - 1);
+  const d2 = new Date(); d2.setDate(d2.getDate() - 2);
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const y1 = `${d1.getFullYear()}-${pad2(d1.getMonth() + 1)}-${pad2(d1.getDate())}`;
+  const y2 = `${d2.getFullYear()}-${pad2(d2.getMonth() + 1)}-${pad2(d2.getDate())}`;
+  await pomo(page, { pomo: { focus: 50, brk: 10, done: 2, bg: 'g2', skin: 'black', font: 'inter', mode: 'focus', left: 3000, run: false, endAt: 0,
+    log: [{ d: t, min: 100 }, { d: y1, min: 50 }, { d: y2, min: 150 }] } });
+  const cells = await page.locator('.pst').evaluateAll((els) => els.map((e) => ({ v: e.querySelector('b').textContent, k: e.querySelector('span').textContent })));
+  const by = {};
+  cells.forEach((c) => { by[c.k] = c.v; });
+  expect(by['النهارده']).toBe('1:40');
+  expect(by['الأسبوع']).toBe('5:00');
+  expect(by['السنة']).toBe('5:00');
+  expect(by['الإجمالي']).toBe('5:00');
+});
+
+test('P28 — the round counter follows the finished sessions', async ({ page }) => {
+  await pomo(page, { pomo: { focus: 50, brk: 10, done: 6, bg: 'g2', skin: 'black', font: 'inter', mode: 'focus', left: 3000, run: false, endAt: 0, log: [] } });
+  await expect(page.locator('.pround')).toContainText('٢');
+  await expect(page.locator('.pround')).toContainText('٣ من ٤');
+});
+
+test('P29 — a study time is saved and the reminders carry the right words', async ({ page, context }) => {
+  await context.grantPermissions(['notifications']);
+  await open(page, { tasks: [] });
+  await goView(page, 'settings');
+  await page.evaluate(() => { SET.sessions = []; setSave(); render(); });
+  await page.locator('#stime').fill('23:59');
+  await page.locator('[data-stadd]').click();
+  await page.waitForTimeout(200);
+  const saved = await page.evaluate(() => (JSON.parse(localStorage.getItem('planner.settings') || '{}').sessions || []));
+  expect(saved.length).toBe(1);
+  expect(saved[0].time).toBe('23:59');
+  // pretend the session starts in exactly 60 / 10 / 0 minutes
+  const hit = await page.evaluate(() => {
+    const out = [];
+    [60, 10, 0].forEach((m) => {
+      const d = new Date(Date.now() + m * 60000);
+      SET.sessions = [{ id: 'x', time: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }];
+      localStorage.setItem('planner.notif.fired', '{}');
+      studyTick();
+      out.push(window.__lastNote ? window.__lastNote.body : '');
+    });
+    return out;
+  });
+  expect(hit[0]).toContain('فاضل ساعة');
+  expect(hit[1]).toContain('عشرة دقايق');
+  expect(hit[2]).toContain('المذاكرة بدأت');
+});
+
+test('P30 — missing a task speaks the gruff line', async ({ page }) => {
+  await open(page, { tasks: fourTasks() });
+  await goView(page, 'day');
+  const id = await page.evaluate(() => state.tasks[0].id);
+  await page.evaluate((tid) => cycleMark(tid), id);
+  await page.evaluate((tid) => cycleMark(tid), id);
+  const said = await page.evaluate(() => window.__lastSay || null);
+  expect(said).not.toBeNull();
+  expect(said.tone).toBe('gruff');
+});
+
 test('P18 — the badge bites into the top edge of the first card', async ({ page }) => {
   await pomo(page);
   const r = await page.evaluate(() => {
