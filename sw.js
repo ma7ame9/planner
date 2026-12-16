@@ -1,6 +1,6 @@
 /* مخطط المذاكرة — service worker (offline shell). Scope is /planner/ only,
    so it never touches the AI app at the site root. */
-const CACHE = 'planner-v4-8-1';
+const CACHE = 'planner-v4-9-8';
 const FONTS = 'planner-fonts-v1';
 const ASSETS = [
   './',
@@ -11,7 +11,9 @@ const ASSETS = [
   './icon-maskable-512.png',
   './icon-180.png',
   './assets/shatr.mp3',
-  './assets/batl.mp3'
+  './assets/batl.mp3',
+  './assets/fonts.css',
+  './assets/voice/miss.mp3'
 ];
 
 self.addEventListener('install', (e) => {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="4.8.1">
+<html lang="ar" dir="rtl" data-version="4.9.8">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,6 +9,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="icon" href="./icon-192.png">
+<script>window.IS_NATIVE = !!(window.PlannerNative && window.PlannerNative.appVersion);</script>
 <style>
   :root{
     --bg:#f2f5f7; --bg2:#ffffff; --card:#ffffff; --tx:#0f1b24; --dim:#5f7385; --line:#e4eaef;
@@ -1009,6 +1010,19 @@
   }
   #rf{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
   #rf svg{display:block;transition:transform .2s}
+  .rngrow{margin:10px 0}
+  .rlab{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;color:var(--tx);opacity:.9;margin-bottom:5px}
+  .rlab b{font-weight:900;color:var(--acc);font-variant-numeric:tabular-nums}
+  .rng{width:100%;height:30px;accent-color:var(--acc);background:transparent}
+  .sel{height:42px;border-radius:12px;background:var(--card);color:var(--tx);border:1.5px solid var(--line);padding:0 10px;font:inherit;font-size:13px;font-weight:800}
+  .tlslot{position:absolute;inset-inline-start:0;width:100%;z-index:1;-webkit-tap-highlight-color:transparent}
+  .tlslot:active{background:rgba(127,127,127,.07)}
+  .tlblk{z-index:2;touch-action:none}
+  .tlnw{z-index:3}
+  .tlrz{position:absolute;left:0;right:0;bottom:-1px;height:16px;z-index:4;touch-action:none;display:block}
+  .tlrz:after{content:'';position:absolute;left:50%;transform:translateX(-50%);bottom:3px;width:26px;height:3px;border-radius:3px;background:currentColor;opacity:.4}
+  .tlblk.dragging{outline:2px solid var(--c);opacity:.94;box-shadow:0 10px 26px rgba(0,0,0,.4);z-index:6}
+  @media print{.tlslot,.tlrz{display:none!important}}
   #rf.spin svg{animation:rfspin .9s linear infinite}
   @keyframes rfspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
   .frinote{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:var(--acc-soft);
@@ -1100,8 +1114,7 @@
     .pomo,.rcard,.toolcard{break-inside:avoid}
   }
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@700;800;900&family=Rubik:wght@700;800;900&family=Bebas+Neue&family=Orbitron:wght@700;900&family=Chakra+Petch:wght@700&family=Righteous&display=swap" rel="stylesheet">
+<link rel="preload" href="./assets/fonts.css" as="style"><link href="./assets/fonts.css" rel="stylesheet">
 </head>
 <body>
 <div class="upd" id="upd"><span>في تحديث جديد للنسخة</span><button id="updBtn">تحديث</button></div>
@@ -1376,7 +1389,16 @@ function tint(hex, a){
 }
 
 /* ============ views ============ */
+let RENDER_DEFER = false;
+function editingField(){
+  const el = document.activeElement;
+  return !!(el && el.isConnected && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA'));
+}
 function render(){
+  /* rebuilding the DOM while someone is typing kills the field: the value and the
+     keyboard go with it. Wait for the field to let go, then draw. */
+  if (editingField()){ RENDER_DEFER = true; return; }
+  setTimeout(function(){ try { if (state.view === 'settings') refreshAlarmInfo(); } catch(e) {} }, 40);
   const v = document.getElementById('view');
   if (state.view !== 'day') tlStop();
   document.querySelectorAll('#seg button, #tabbar button').forEach(b => b.classList.toggle('on', b.getAttribute('data-view') === state.view));
@@ -1563,12 +1585,14 @@ function timeRange(t, compact){
   /* a range that lands on the half hour keeps the minutes on both ends: 6:00–6:45 م, not 6–6:45 */
   const forceMin = compact && !!(toMins(t.start) % 60 || (t.end && toMins(t.end) % 60));
   const a = hmLabel(t.start, compact, forceMin), pa = ampm(t.start);
-  const LRI = '\u2066', PDI = '\u2069';   /* every clock is its own LTR island, so 9:00 stays 9:00 */
+  const LRI = '\u2066', PDI = '\u2069';
+  /* each clock is its own LTR island and Arabic words carry the order, so the two
+     times can never be read the wrong way round: «من 10:00 ص لـ 11:00 م» */
   const iso = function(v){ return LRI + v + PDI; };
   if (!t.end) return iso(a) + ' ' + pa;
   const b = hmLabel(t.end, compact, forceMin), pb = ampm(t.end);
-  if (pa === pb) return iso(a) + '–' + iso(b) + ' ' + pb;
-  return iso(a) + ' ' + pa + ' – ' + iso(b) + ' ' + pb;
+  if (compact) return (pa === pb) ? (iso(a) + '–' + iso(b) + ' ' + pb) : (iso(a) + ' ' + pa + '–' + iso(b) + ' ' + pb);
+  return 'من ' + iso(a) + ' ' + pa + ' لـ ' + iso(b) + ' ' + pb;
 }
 function timeShort(t){ return timeRange(t, true); }
 
@@ -1605,7 +1629,7 @@ function taskRow(t){
 }
 
 /* ============ day timeline: hours down the page, a block per task by its real time ============ */
-const TL_PXH = 58;          /* one hour on screen */
+
 let TL_TIMER = null;
 function nowMins(){ const d = new Date(); return d.getHours()*60 + d.getMinutes(); }
 function tlRange(timed, isToday){
@@ -1650,8 +1674,8 @@ function tlLanes(items){
   });
 }
 function tlClock(m){ const v = hhmm(m); return hmLabel(v, false) + ' ' + ampm(v); }
-function dayTimeline(timed, isToday, full){
-  const r = full ? { a: 0, b: 24*60 } : tlRange(timed, isToday), a = r.a, b = r.b, span = b - a;
+function dayTimeline(timed, isToday, full, ds){
+  const r = full ? { a: (SET ? SET.tlFrom : 0), b: (SET ? SET.tlTo : 1440) } : tlRange(timed, isToday), a = r.a, b = r.b, span = b - a;
   const items = timed.filter(t => !t._skip).map(t => {
     const s = toMins(t.start);
     let e = t.end ? toMins(t.end) : s + 30;
@@ -1659,12 +1683,17 @@ function dayTimeline(timed, isToday, full){
     return { t, _s: Math.max(s, a), _e: Math.min(e, b) };
   });
   tlLanes(items);
-  const H = Math.round(span/60*TL_PXH);
+  const H = Math.round(span/60*tlPxh());
   let gut = '', grid = '';
   for (let m = a; m <= b; m += 60){
     const pct = (m - a)/span*100;
     gut += '<span class="tlhl" style="top:' + pct + '%">' + tlClock(m) + '</span>';
-    if (m < b) grid += '<div class="tlhr" style="top:' + pct + '%"></div>';
+    if (m < b){
+      grid += '<div class="tlhr" style="top:' + pct + '%"></div>';
+      /* an empty hour is a button: tap it and the new task already knows its time */
+      grid += '<div class="tlslot" data-slot="' + (m/60) + '" data-slot-date="' + esc(ds || todayYmd()) + '"' +
+        ' style="top:' + pct + '%;height:' + (60/span*100) + '%"></div>';
+    }
   }
   items.forEach(it => {
     if (it._skip) return;              /* the extra lanes are folded into the +N chip */
@@ -1685,6 +1714,7 @@ function dayTimeline(timed, isToday, full){
       markBtn(t) +
       '<span class="tl-t">' + esc(t.title) + '</span>' +
       '<span class="tl-h">' + esc(timeRange(t)) + '</span>' +
+      '<i class="tlrz" data-rz="1" aria-hidden="true"></i>' +
       '</div>';
   });
   if (isToday){
@@ -1692,7 +1722,7 @@ function dayTimeline(timed, isToday, full){
     if (n >= a && n <= b) grid += '<div class="tlnw" id="tlnw" data-a="' + a + '" data-b="' + b + '" style="top:' + ((n - a)/span*100) + '%"><span class="tlnwt">' + tlClock(n) + '</span></div>';
   }
   return '<div class="tlwrap"><div class="tlgut" style="height:' + H + 'px">' + gut + '</div>' +
-    '<div class="tlgrid" id="tlgrid" style="height:' + H + 'px">' + grid + '</div></div>';
+    '<div class="tlgrid" id="tlgrid" data-a="' + a + '" data-b="' + b + '" style="height:' + H + 'px">' + grid + '</div></div>';
 }
 /* the now line moves on its own, once a minute */
 function tlTick(){
@@ -1705,6 +1735,115 @@ function tlTick(){
 }
 function tlStart(){ tlStop(); if (typeof setInterval !== 'function') return; TL_TIMER = setInterval(tlTick, 60000); }
 function tlStop(){ if (TL_TIMER){ clearInterval(TL_TIMER); TL_TIMER = null; } }
+/* ---------- drag the block: pull the bottom grip to resize, hold the body to move ---------- */
+/* the step comes from the settings: 15 or 30 minutes */
+let TL = null, TL_HOLD = null, TL_SKIP = false;
+
+function tlGridInfo(g){
+  const r = g.getBoundingClientRect();
+  const a = Number(g.getAttribute('data-a')) || 0, b = Number(g.getAttribute('data-b')) || 1440;
+  return { a: a, b: b, pxMin: r.height / (b - a) };
+}
+/* the free space around this task: never let it swallow the one before or after it */
+function tlBounds(t){
+  const s = toMins(t.start), e = t.end ? toMins(t.end) : s + 30;
+  let lo = 0, hi = 24 * 60;
+  tasksOn(t.date).forEach(function(x){
+    if (!x.start || x.id === t.id) return;
+    const xs = toMins(x.start), xe = x.end ? toMins(x.end) : xs + 30;
+    if (xe <= s && xe > lo) lo = xe;
+    if (xs >= e && xs < hi) hi = xs;
+  });
+  return { lo: lo, hi: hi, s: s, e: e };
+}
+function tlPaint(blk, s, e, g){
+  blk.style.top = ((s - g.a) / (g.b - g.a) * 100) + '%';
+  blk.style.height = ((e - s) / (g.b - g.a) * 100) + '%';
+  const lab = blk.querySelector('.tl-h');
+  if (lab) lab.textContent = timeRange({ start: hhmm(s), end: hhmm(e) });
+}
+function tlCommit(t, s, e){
+  if (s === toMins(t.start) && e === (t.end ? toMins(t.end) : s + 30)) return;
+  t.start = hhmm(s);
+  t.end = hhmm(e);
+  t.dur = e - s;
+  save(); render();
+  toast('المهمة بقت ' + timeRange({ start: hhmm(s), end: hhmm(e) }));
+}
+function tlArm(blk){
+  try { blk.classList.add('dragging'); document.body.style.userSelect = 'none'; } catch(e) {}
+}
+
+document.addEventListener('pointerdown', function(e){
+  if (e.button && e.button !== 0) return;
+  const grid = e.target.closest && e.target.closest('#tlgrid');
+  const blk = e.target.closest && e.target.closest('.tlblk[data-task]');
+  if (!grid || !blk) return;
+  if (e.target.closest('.tmark')) return;                /* the tick button keeps working as a tap */
+  const t = state.tasks.filter(function(x){ return x.id === blk.getAttribute('data-task'); })[0];
+  if (!t || !t.start) return;
+  const g = tlGridInfo(grid), b = tlBounds(t);
+  const resize = !!e.target.closest('.tlrz');
+  TL = { mode: resize ? 'resize' : 'hold', t: t, blk: blk, g: g, b: b, y0: e.clientY, s: b.s, e: b.e, moved: false };
+  if (resize){
+    e.preventDefault();
+    try { blk.setPointerCapture(e.pointerId); } catch(err) {}
+    tlArm(blk);
+  } else {
+    clearTimeout(TL_HOLD);
+    TL_HOLD = setTimeout(function(){
+      if (TL && TL.mode === 'hold'){ TL.mode = 'move'; tlArm(TL.blk); }
+    }, 260);
+  }
+}, true);
+
+document.addEventListener('pointermove', function(e){
+  if (!TL) return;
+  if (TL.mode === 'hold'){
+    if (Math.abs(e.clientY - TL.y0) > 8){ clearTimeout(TL_HOLD); TL = null; }   /* that was a scroll, not a drag */
+    return;
+  }
+  if (TL.mode !== 'resize' && TL.mode !== 'move') return;
+  e.preventDefault();
+  const dy = e.clientY - TL.y0;
+  if (Math.abs(dy) > 3) TL.moved = true;
+  const dm = Math.round((dy / TL.g.pxMin) / tlSnapM()) * tlSnapM();
+  if (TL.mode === 'resize'){
+    TL.e = Math.min(TL.b.hi, Math.max(TL.b.s + tlSnapM(), TL.b.e + dm));
+  } else {
+    const len = TL.b.e - TL.b.s;
+    TL.s = Math.min(TL.b.hi - len, Math.max(TL.b.lo, TL.b.s + dm));
+    TL.e = TL.s + len;
+  }
+  tlPaint(TL.blk, TL.s, TL.e, TL.g);
+}, { passive: false });
+
+function tlEnd(commit, e){
+  clearTimeout(TL_HOLD);
+  const st = TL;
+  TL = null;
+  /* the last pointermove can be coalesced away: settle on where the finger actually let go */
+  if (st && (st.mode === 'resize' || st.mode === 'move') && e && typeof e.clientY === 'number'){
+    const dm = Math.round(((e.clientY - st.y0) / st.g.pxMin) / tlSnapM()) * tlSnapM();
+    if (st.mode === 'resize') st.e = Math.min(st.b.hi, Math.max(st.b.s + tlSnapM(), st.b.e + dm));
+    else {
+      const len = st.b.e - st.b.s;
+      st.s = Math.min(st.b.hi - len, Math.max(st.b.lo, st.b.s + dm));
+      st.e = st.s + len;
+    }
+    if (Math.abs(e.clientY - st.y0) > 3) st.moved = true;
+  }
+  if (!st) return;
+  try { st.blk.classList.remove('dragging'); document.body.style.userSelect = ''; } catch(e) {}
+  if (st.mode === 'hold' || !st.moved) return;          /* a tap: the click below opens the editor */
+  TL_SKIP = true;
+  setTimeout(function(){ TL_SKIP = false; }, 500);
+  if (commit) tlCommit(st.t, st.s, st.e);
+  else render();
+}
+document.addEventListener('pointerup', function(e){ tlEnd(true, e); });
+document.addEventListener('pointercancel', function(e){ tlEnd(false, e); });
+
 function tlChromeH(){
   /* how much of the top of the screen the sticky header is covering right now */
   const t = document.querySelector('.top');
@@ -1802,19 +1941,19 @@ function dayView(cur){
     '<button class="btn pri" data-add="' + ds + '">＋ ضيف مهمة</button></div>' +
     '<div class="shiftrow noprint"><button class="btn shf" data-shift="60">زحزح اليوم +ساعة</button>' +
     '<button class="btn shf" data-shift="-60">−ساعة</button></div></div>';
-  if (cur.getDay() === 5) h += '<div class="frinote noprint">الجمعة إجازة — مفيش مهام مكتبية، الدروس بس</div>';
+  if (cur.getDay() === 5 && SET.friOff !== false) h += '<div class="frinote noprint">الجمعة إجازة — مفيش مهام مكتبية، الدروس بس</div>';
   if (!state.markHint) h += '<div class="mhint noprint">دوس على المربع جنب المهمة: <b>✓</b> خلصت ← <b>✗</b> غلط ← فاضي. ' +
     'خلصت بتفضل في مكانها وبتبهت، والغلط بتحمرّ كلها.</div>';
   if (!list.length){
     /* an empty day still shows the whole axis, so the day looks the same as any other */
     return h + '<div class="tlempty noprint">مفيش مهام في اليوم ده — المحور كامل، اضغط «＋ ضيف مهمة» وحدد الوقت</div>' +
-      '<div class="tl-screen">' + dayTimeline([], ds === todayYmd(), true) + '</div>';
+      '<div class="tl-screen">' + dayTimeline([], ds === todayYmd(), true, ds) + '</div>';
   }
   const isToday = ds === todayYmd();
   /* the screen always shows the whole day, 00:00 to 24:00 */
-  h += '<div class="tl-screen">' + dayTimeline(timed, isToday, true) + '</div>';
+  h += '<div class="tl-screen">' + dayTimeline(timed, isToday, true, ds) + '</div>';
   /* print keeps the day inside one A4 page: the same timeline over the hours that hold tasks */
-  if (timed.length) h += '<div class="tl-print">' + dayTimeline(timed, isToday, false) + '</div>';
+  if (timed.length) h += '<div class="tl-print">' + dayTimeline(timed, isToday, false, ds) + '</div>';
   else h += '<div class="tlempty noprint">مفيش مهام بوقت النهارده — المحور كامل، وضيف مهمة بوقت وهتظهر هنا</div>';
   if (untimed.length){
     h += '<div class="dunt"><div class="dh">من غير وقت</div><div class="dlist">' + untimed.map(taskRow).join('') + '</div></div>';
@@ -1880,7 +2019,7 @@ function paperMonth(ym){
 function paperWeek(ym){
   if (!state.paper.weeks[ym] || typeof state.paper.weeks[ym] !== 'object') state.paper.weeks[ym] = {};
   const w = state.paper.weeks[ym];
-  if (!Array.isArray(w.goals) || !w.goals.length) w.goals = [{ t: '', s: '' }, { t: '', s: '' }];
+  if (!Array.isArray(w.goals) || !w.goals.length) w.goals = Array.from({ length: (SET ? SET.goalW : 2) }, function(){ return { t: '', s: '' }; });
   /* no cap: he adds as many as he wants. an old goal was a plain string — keep its text, no subject */
   w.goals = w.goals.map(g => {
     if (typeof g === 'string') return { t: g, s: '' };
@@ -2119,7 +2258,7 @@ function deleteTask(id){
 const SFX_KEY = 'planner.sfx';
 const SFX_SRC = { done: 'assets/shatr.mp3', missed: 'assets/batl.mp3' };
 const SFX_EL = {};
-function sfxOn(){ try { return localStorage.getItem(SFX_KEY) !== '0'; } catch(e) { return true; } }
+function sfxOn(){ try { return localStorage.getItem(SFX_KEY) !== '0' && (!SET || SET.sndOn !== false); } catch(e) { return true; } }
 function sfxEl(kind){
   if (SFX_EL[kind]) return SFX_EL[kind];
   try {
@@ -2134,6 +2273,7 @@ function sfx(kind){
   if (!sfxOn()) return;
   const a = sfxEl(kind);
   if (!a) return;
+  try { a.volume = Math.max(0, Math.min(1, (SET ? SET.sndVol : 100) / 100)); } catch(e) {}
   try { a.pause(); a.currentTime = 0; } catch(e) {}
   const p = a.play();
   if (p && p.catch) p.catch(() => {});
@@ -2151,7 +2291,25 @@ function pickVoice(){
 if ('speechSynthesis' in window){
   try { speechSynthesis.addEventListener('voiceschanged', function(){ VOICE_CACHE = null; pickVoice(); }); } catch(e) {}
 }
+const MISS_CLIP = 'assets/voice/miss.mp3';      /* «بطل العلوقية!» — bundled, no system TTS */
 function say(text, tone){
+  if (!sfxOn()) return;
+  const gruff = tone === 'gruff';
+  if (gruff && SET && SET.gruffOn === false) return;
+  if (!gruff && SET && SET.warmOn === false) return;
+  if (text === 'ما تذاكر… المهمة ما خلصتش'){
+    try {
+      const a = new Audio(MISS_CLIP);
+      a.volume = Math.max(0, Math.min(1, (SET ? SET.gruffVol : 100) / 100));
+      const p = a.play();
+      if (p && p.catch) p.catch(function(){ ttsSay(text, tone); });
+      try { window.__lastSay = { text: String(text), tone: 'gruff', clip: MISS_CLIP }; } catch(e) {}
+      return;
+    } catch(e) { /* no audio at all: fall through to the voice */ }
+  }
+  ttsSay(text, tone);
+}
+function ttsSay(text, tone){
   if (!sfxOn()) return;
   if (!('speechSynthesis' in window)) return;
   try {
@@ -2159,7 +2317,7 @@ function say(text, tone){
     u.lang = 'ar-EG';
     u.pitch = tone === 'gruff' ? 0.3 : 1.2;
     u.rate = tone === 'gruff' ? 0.82 : 1.02;
-    u.volume = 1;
+    u.volume = Math.max(0, Math.min(1, ((tone === 'gruff' ? SET.gruffVol : SET.warmVol) || 100) / 100));
     const v = pickVoice();
     if (v) u.voice = v;
     speechSynthesis.cancel();
@@ -2202,6 +2360,9 @@ function cycleMark(id){
 
 function exportData(){
   const data = JSON.stringify({ app: 'planner', version: 2, exportedAt: new Date().toISOString(), subjects: state.subjects, tasks: state.tasks, paper: state.paper }, null, 2);
+  if (window.IS_NATIVE){
+    try { PlannerNative.saveExport('planner-' + todayYmd() + '.json', data); toast('اتصدّر — اختار مكان الملف'); return; } catch(e) {}
+  }
   const blob = new Blob([data], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -2243,7 +2404,7 @@ function importData(file){
 
 /* ============ events ============ */
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-restore],[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel],[data-gsub],[data-gsubw],[data-pmadd],[data-pmgsub],[data-pmgdel],[data-pomo],[data-pomobg],[data-notif],[data-stadd],[data-stdel],[data-install],[data-refresh],[data-psk],[data-pfont],[data-ptab],[data-rpick],[data-rec],[data-recshow],[data-recadd],[data-recdel],[data-anadd],[data-andel],[data-set],[data-more],[data-pomocfg-open],[data-shift]');
+  const el = e.target.closest('[data-restore],[data-mark],[data-st],[data-view],[data-day],[data-slot],[data-task],[data-add],[data-filter],[data-save],[data-del],[data-close],[data-sdel],[data-mode],[data-pwadd],[data-pwdel],[data-slotadd],[data-slotdel],[data-gsub],[data-gsubw],[data-pmadd],[data-pmgsub],[data-pmgdel],[data-pomo],[data-pomobg],[data-notif],[data-stadd],[data-stdel],[data-install],[data-refresh],[data-psk],[data-pfont],[data-ptab],[data-rpick],[data-rec],[data-recshow],[data-recadd],[data-recdel],[data-anadd],[data-andel],[data-set],[data-more],[data-pomocfg-open],[data-shift],[data-notiftest],[data-battery],[data-settog],[data-setact]');
   if (!el) return;
   const g = a => el.getAttribute(a);
   if (el.hasAttribute('data-notif')){ askNotif(); return; }
@@ -2255,6 +2416,8 @@ document.addEventListener('click', e => {
     return;
   }
   if (el.hasAttribute('data-refresh')) { hardRefresh(); return; }
+  if (el.hasAttribute('data-notiftest')) { try { PlannerNative.testNotification(); } catch(e) { toast('مش متاح هنا'); } return; }
+  if (el.hasAttribute('data-battery')) { try { PlannerNative.askBattery(); } catch(e) { toast('مش متاح هنا'); } return; }
   if (el.hasAttribute('data-ptab')) { POMO_TAB = g('data-ptab'); render(); return; }
   if (el.hasAttribute('data-psk')) { POMO.skin = g('data-psk'); pomoSave(); render(); return; }
   if (el.hasAttribute('data-pfont')) { POMO.font = g('data-pfont'); pomoSave(); render(); return; }
@@ -2269,6 +2432,25 @@ document.addEventListener('click', e => {
   if (el.hasAttribute('data-anadd')) { anaAdd(); return; }
   if (el.hasAttribute('data-andel')) { anaDel(g('data-andel')); return; }
   if (el.hasAttribute('data-set')) { setAction(g('data-set'), g('data-v')); return; }
+  if (g('data-settog')){
+    const k = g('data-settog');
+    SET[k] = (SET[k] === false);
+    setSave(); setApply(k); render();
+    if (k === 'notifOn') toast(SET.notifOn !== false ? 'الإشعارات اتفعلت' : 'الإشعارات اتقفلت');
+    return;
+  }
+  if (g('data-setact')){
+    const k = g('data-setact');
+    if (k === 'hearWarm'){ say('شاطر يا ' + userName() + '، ذاكرت أكتر من امبارح، استمر', 'warm'); toast('ده صوت المكافأة'); return; }
+    if (k === 'hearGruff'){ say('ما تذاكر… المهمة ما خلصتش', 'gruff'); toast('ده صوت الغلط'); return; }
+    if (k === 'wipe'){
+      if (!confirm('هيتم مسح كل المهام والأهداف والمواد والإعدادات من الجهاز. متأكد؟')) return;
+      try { Object.keys(localStorage).forEach(function(k2){ if (k2.indexOf('planner') === 0) localStorage.removeItem(k2); }); } catch(e) {}
+      try { location.reload(); } catch(e) {}
+      return;
+    }
+    return;
+  }
   if (g('data-restore') !== null && el.hasAttribute('data-restore')) { restoreBackup(Number(g('data-restore')) || 0); return; }
   if (g('data-mark')) { cycleMark(g('data-mark')); return; }
   if (el.hasAttribute('data-st')) {
@@ -2363,6 +2545,20 @@ document.addEventListener('click', e => {
 
 document.addEventListener('input', e => {
   const el = e.target;
+  if (el.hasAttribute && el.hasAttribute('data-setnum')){
+    const k = el.getAttribute('data-setnum');
+    SET[k] = Number(el.value);
+    const lab = document.getElementById('v-' + k);
+    if (lab) lab.textContent = el.value + (k === 'fs' ? '٪' : (k === 'tlH' ? 'px' : (k.indexOf('Vol') >= 0 || k === 'pFocus' || k === 'pBrk' || k === 'pLong' ? '٪'.replace('٪','') : '')));
+    setSave(); setApply(k);
+    return;
+  }
+  if (el.hasAttribute && el.hasAttribute('data-setsel')){
+    const k = el.getAttribute('data-setsel');
+    SET[k] = el.value; setSave(); setApply(k); return;
+  }
+  if (el.id === 'sstage'){ SET.stage = el.value; setSave(); return; }
+  if (el.id === 'sname'){ SET.name = el.value; setSave(); return; }
   if (el.hasAttribute && el.hasAttribute('data-pmgoal')) {
     const pm = paperMonth(ymOf(parseYmd(state.cursor))), i = Number(el.getAttribute('data-pmgoal'));
     if (pm.goals[i]) { pm.goals[i].t = el.value; pm.goal = pm.goals[0].t; }
@@ -2397,10 +2593,23 @@ document.getElementById('next').addEventListener('click', () => shift(1));
 document.getElementById('today').addEventListener('click', () => { state.cursor = todayYmd(); save(); render(); });
 document.getElementById('add').addEventListener('click', () => openTaskSheet(state.cursor));
 /* one tap gets the newest release: spin at once, ask the worker, then come back on the same day */
+let SPIN_MAX = 12000, SPIN_T = null;
+function spinStop(){
+  const btn = document.getElementById('rf');
+  if (btn) btn.classList.remove('spin');
+  if (SPIN_T){ clearTimeout(SPIN_T); SPIN_T = null; }
+}
 function hardRefresh(){
   const btn = document.getElementById('rf');
   if (btn) btn.classList.add('spin');
   toast('بنجيب آخر نسخة…');
+  /* whatever happens below, the arrow never spins for ever */
+  if (SPIN_T) clearTimeout(SPIN_T);
+  SPIN_T = setTimeout(spinStop, SPIN_MAX);
+  if (window.IS_NATIVE){
+    try { PlannerNative.checkUpdate(); } catch(e) { spinStop(); toast('مش قادر يفحص التحديث'); }
+    return;
+  }
   window.__manualRefresh = true;
   let went = false;
   const go = (msg) => {
@@ -2498,15 +2707,55 @@ function studyTimes(){
   if (!Array.isArray(SET.sessions)) SET.sessions = [];
   return SET.sessions;
 }
-function studySave(){ setSave(); }
+function studySave(){ setSave(); syncNativeTimes(); }
+function alarmInfoText(){
+  if (!window.IS_NATIVE) return '';
+  const a = window.__alarmInfo;
+  if (!a) return 'بشوف المنبهات…';
+  const perm = a.permission === 'granted' ? 'الإذن مفعّل ✓'
+    : (a.permission === 'denied' ? 'الإذن مقفول ✗ — افتح إعدادات التطبيق'
+    : 'الإذن لسه مااتطلبش — دوس «فعّل الإشعارات»');
+  if (!a.alarms) return 'مفيش منبهات متظبطة — ضيف وقت مذاكرة الأول · ' + perm;
+  const iso = function(v){ return '\u2066' + v + '\u2069'; };
+  const mins = Math.round((Number(a.next) - Number(a.now)) / 60000);
+  const when = mins <= 0 ? 'دلوقتي'
+    : (mins < 60 ? ('بعد ' + iso(mins) + ' دقيقة')
+    : ('بعد ' + iso(Math.floor(mins / 60)) + ' ساعة و' + iso(mins % 60) + ' دقيقة'));
+  return 'منبهات متظبطة: ' + iso(a.alarms) + ' على ' + (a.times || []).map(iso).join(' · ') + ' — أقرب واحد ' + when + ' · ' + perm;
+}
+function refreshAlarmInfo(){
+  if (!window.IS_NATIVE) return;
+  try {
+    window.__alarmInfo = JSON.parse(PlannerNative.alarmInfo());
+    const el = document.getElementById('alarminfo');
+    if (el) el.textContent = alarmInfoText();
+  } catch(e) {}
+}
+
+function syncNativeTimes(){
+  if (!window.IS_NATIVE) return;
+  try {
+    const times = studyTimes().map(function(s){ return String(s.time || ''); }).filter(function(t){ return /^\d{2}:\d{2}$/.test(t); });
+    PlannerNative.setStudyTimes(JSON.stringify(times));
+  } catch(e) {}
+}
 function firedMap(){
   try { return JSON.parse(localStorage.getItem(K_FIRED) || '{}') || {}; } catch(e) { return {}; }
 }
 function firedSet(m){ try { localStorage.setItem(K_FIRED, JSON.stringify(m)); } catch(e) {} }
 function notifState(){
+  if (window.IS_NATIVE) return window.__nativeNotif || 'default';
   try { return ('Notification' in window) ? Notification.permission : 'unsupported'; } catch(e) { return 'unsupported'; }
 }
 function askNotif(){
+  if (window.IS_NATIVE){
+    try {
+      if (notifState() === 'denied' && PlannerNative.openNotifSettings) PlannerNative.openNotifSettings();
+      else PlannerNative.requestNotifications();
+    } catch(e) {}
+    toast(notifState() === 'denied' ? 'افتح الإشعارات من إعدادات التطبيق' : 'فعّل الإشعارات من الرسالة اللي هتطلع');
+    return;
+  }
   if (!('Notification' in window)){ toast('المتصفح ده مش بيدعم الإشعارات'); return; }
   Notification.requestPermission().then(function(p){
     if (p === 'granted'){ toast('الإشعارات اتفعلت ✓'); say('تمام، هفكرك قبل المذاكرة', 'warm'); }
@@ -2515,6 +2764,7 @@ function askNotif(){
   }).catch(function(){});
 }
 function pushNote(title, body, key){
+  if (window.IS_NATIVE) return true;      /* the Android alarm posts it, even with the app closed */
   try {
     if (notifState() !== 'granted') return false;
     const opts = { body: body, icon: './icon-192.png', badge: './icon-192.png', tag: key || 'study',
@@ -2543,7 +2793,7 @@ function studyTick(){
     const plan = [
       [60, 'h1', 'فاضل ساعة على المذاكرة', 'خلي بالك، اظبط مكتبك، فاضل ساعة على المذاكرة'],
       [10, 'm10', 'فاضل ١٠ دقايق', 'خلي بالك، فاضل عشرة دقايق على المذاكرة'],
-      [0, 'now', 'المذاكرة بدأت', 'يلا يا عبد الحميد، المذاكرة بدأت']
+      [0, 'now', 'المذاكرة بدأت', 'يلا يا ' + userName() + '، المذاكرة بدأت']
     ];
     plan.forEach(function(p){
       const key = today + '|' + s.id + '|' + p[1];
@@ -2682,7 +2932,7 @@ function pomoRow(val){
   return '<div class="fdigits' + (d.length > 2 ? ' n3' : '') + '">' +
     d.map(function(c){ return '<div class="fnum"><span>' + c + '</span></div>'; }).join('') + '</div>';
 }
-const POMO_ROUND = 4;                 /* four focus sessions make one دورة */
+/* how many focus sessions make one دورة: from the settings */
 function pomoLog(){
   if (!Array.isArray(POMO.log)) POMO.log = [];
   return POMO.log;
@@ -2710,13 +2960,13 @@ function hm(mins){
   const m = Math.max(0, Math.round(mins || 0));
   return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
 }
-function pomoRound(){ return Math.floor(POMO.done / POMO_ROUND) + 1; }
-function pomoRoundPos(){ return (POMO.done % POMO_ROUND) + 1; }
+function pomoRound(){ return Math.floor(POMO.done / pomoRounds()) + 1; }
+function pomoRoundPos(){ return (POMO.done % pomoRounds()) + 1; }
 function pomoStatsBar(){
   const st = pomoStats();
   const cell = function(v, k){ return '<div class="pst"><b>' + hm(v) + '</b><span>' + k + '</span></div>'; };
   return '<div class="pstats">' + cell(st.today, 'النهارده') + cell(st.week, 'الأسبوع') + cell(st.year, 'السنة') + cell(st.total, 'الإجمالي') + '</div>' +
-    '<div class="pround">دي الدورة <bdi>' + arOrd(pomoRound()) + '</bdi> · جلسة <bdi>' + pomoRoundPos() + '</bdi> من <bdi>' + POMO_ROUND + '</bdi></div>';
+    '<div class="pround">دي الدورة <bdi>' + arOrd(pomoRound()) + '</bdi> · جلسة <bdi>' + pomoRoundPos() + '</bdi> من <bdi>' + pomoRounds() + '</bdi></div>';
 }
 function arOrd(n){
   const w = ['الأولى','التانية','التالتة','الرابعة','الخامسة','السادسة','السابعة','التامنة','التاسعة','العاشرة'];
@@ -2826,12 +3076,12 @@ function pomoFinish(quiet){
     toast(wasFocus ? 'خلصت جلسة ✓ خد راحة ' + POMO.brk + ' دقيقة' : 'الراحة خلصت — يلا نرجع');
     if (wasFocus){
       const st = pomoStats();
-      if (POMO.done % POMO_ROUND === 0){
+      if (POMO.done % pomoRounds() === 0){
         say('خلصت الدورة ' + arOrd(pomoRound() - 1) + ' — الدورة ' + arOrd(pomoRound()) + ' جاية، خد راحة طويلة', 'warm');
       } else if (st.yest === 0){
-        say('شاطر يا عبد الحميد، ذاكرت النهارده، استمر', 'warm');
+        say('شاطر يا ' + userName() + '، ذاكرت النهارده، استمر', 'warm');
       } else if (st.today > st.yest){
-        say('شاطر يا عبد الحميد، ذاكرت أكتر من امبارح، استمر', 'warm');
+        say('شاطر يا ' + userName() + '، ذاكرت أكتر من امبارح، استمر', 'warm');
       } else {
         say('ما تذاكر… ذاكرت أقل من امبارح، ضيعت اليوم', 'gruff');
       }
@@ -2873,7 +3123,7 @@ function pomoSkip(){
 }
 /* ---------- active recall ---------- */
 const REC_DEF = { items: [] };
-const REC_STEPS = [1, 3, 7, 14, 30];   /* days after each successful recall */
+
 let REC = null;
 function recInit(){
   REC = extraGet(K_RECALL, REC_DEF);
@@ -2901,7 +3151,7 @@ function recDueList(){
 }
 function recNextDue(box){
   const d = new Date();
-  d.setDate(d.getDate() + REC_STEPS[Math.min(4, Math.max(0, box))]);
+  d.setDate(d.getDate() + recSteps()[Math.min(4, Math.max(0, box))]);
   return ymd(d);
 }
 function recAnswer(id, got){
@@ -2914,7 +3164,7 @@ function recAnswer(id, got){
   REC.log.push({ d: it.last, ok: got ? 1 : 0, sub: it.sub || '' });
   if (REC.log.length > 400) REC.log = REC.log.slice(-400);
   recSave();
-  const dd = REC_STEPS[it.box];
+  const dd = recSteps()[it.box];
   const word = dd === 1 ? 'يوم' : dd === 2 ? 'يومين' : dd + ' أيام';
   toast(got ? 'تمام ✓ هترجع بعد ' + word : 'هترجع بكره تاني');
   render();
@@ -2977,7 +3227,7 @@ function recView(){
       h += '<div class="rdiff">' +
         (it.mine ? '<div class="dcol"><b>اللي كتبته</b><span>' + esc(it.mine) + '</span></div>' : '') +
         (it.a ? '<div class="dcol good"><b>الإجابة الصح</b><span>' + esc(it.a) + '</span></div>' : '') +
-        '</div><div class="rstate ' + (ok ? 'ok' : 'bad') + '">' + (ok ? '✓ افتكرتها — ترجع ' + L + REC_STEPS[it.box] + P + ' يوم' : '✗ نسيتها — ترجع بكره') + '</div>';
+        '</div><div class="rstate ' + (ok ? 'ok' : 'bad') + '">' + (ok ? '✓ افتكرتها — ترجع ' + L + recSteps()[it.box] + P + ' يوم' : '✗ نسيتها — ترجع بكره') + '</div>';
     } else {
       h += '<div class="rbtns"><button class="btn pri" data-rec="got" data-id="' + esc(it.id) + '">افتكرتها</button>' +
         '<button class="btn ghost" data-rec="miss" data-id="' + esc(it.id) + '">مش فاكرها</button></div>';
@@ -3217,7 +3467,15 @@ function anaExamBlock(){
 }
 
 /* ---------- settings ---------- */
-const SET_DEF = { stage: '', theme: 'light', accent: '#0d9488' };
+const SET_DEF = {
+  stage: '', theme: 'light', accent: '#0d9488',
+  name: 'عبد الحميد', fs: 100,
+  pFocus: 25, pBrk: 5, pRounds: 4, pLong: 15,
+  sndOn: true, sndVol: 100, warmOn: true, warmVol: 100, gruffOn: true, gruffVol: 100,
+  notifOn: true, chime: 'default',
+  tlSnap: 15, tlFrom: 0, tlTo: 1440, tlH: 58,
+  recDays: '1,3,7,14,30', goalW: 2, goalM: 1, friOff: true
+};
 const THEMES = ['light', 'paper', 'dark', 'black', 'navy'];
 const THEME_BG = { light: '#f7f7f5', paper: '#f6efe3', dark: '#0f1518', black: '#000000', navy: '#0b1220' };
 const THEME_LABEL = { light: 'فاتح', paper: 'ورقي', dark: 'غامق', black: 'أسود', navy: 'بحري' };
@@ -3228,8 +3486,52 @@ function setInit(){
   if (THEMES.indexOf(SET.theme) < 0) SET.theme = 'light';
   if (ACCENTS.indexOf(SET.accent) < 0) SET.accent = ACCENTS[0];
   if (typeof SET.stage !== 'string') SET.stage = '';
-  applyTheme();
+  const num = function(v, d, lo, hi){ v = Number(v); if (!isFinite(v)) v = d; return Math.min(hi, Math.max(lo, Math.round(v))); };
+  SET.name = (typeof SET.name === 'string' && SET.name.trim()) ? SET.name.trim().slice(0, 24) : SET_DEF.name;
+  SET.fs = num(SET.fs, 100, 80, 140);
+  SET.pFocus = num(SET.pFocus, 25, 1, 180);
+  SET.pBrk = num(SET.pBrk, 5, 1, 60);
+  SET.pRounds = num(SET.pRounds, 4, 2, 8);
+  SET.pLong = num(SET.pLong, 15, 5, 60);
+  SET.sndVol = num(SET.sndVol, 100, 0, 100);
+  SET.warmVol = num(SET.warmVol, 100, 0, 100);
+  SET.gruffVol = num(SET.gruffVol, 100, 0, 100);
+  SET.tlSnap = (Number(SET.tlSnap) === 30) ? 30 : 15;
+  SET.tlFrom = num(SET.tlFrom, 0, 0, 1380);
+  SET.tlTo = num(SET.tlTo, 1440, 60, 1440);
+  if (SET.tlTo <= SET.tlFrom){ SET.tlFrom = 0; SET.tlTo = 1440; }
+  SET.tlH = num(SET.tlH, 58, 40, 110);
+  SET.goalW = num(SET.goalW, 2, 1, 8);
+  SET.goalM = num(SET.goalM, 1, 1, 8);
+  if (typeof SET.recDays !== 'string') SET.recDays = '1,3,7,14,30';
+  ['sndOn','warmOn','gruffOn','notifOn','friOff'].forEach(function(k){ SET[k] = SET[k] !== false; });
+  if (SET.chime !== 'default' && SET.chime !== 'vibrate' && SET.chime !== 'silent') SET.chime = 'default';
+  applyTheme(); applyFontScale(); syncNativePrefs();
 }
+/* the whole screen can grow: everything is px, so scale the view itself */
+function applyFontScale(){
+  try {
+    const v = document.getElementById('view');
+    if (v && v.style) v.style.zoom = (SET.fs / 100);
+  } catch(e) {}
+}
+/* the app tells Android the name, whether reminders are on, and which sound they use */
+function syncNativePrefs(){
+  if (!window.IS_NATIVE) return;
+  try {
+    if (PlannerNative.setUser) PlannerNative.setUser(String(SET.name || ''));
+    if (PlannerNative.setNotif) PlannerNative.setNotif(SET.notifOn !== false, String(SET.chime || 'default'));
+  } catch(e) {}
+}
+function userName(){ return (SET && SET.name) ? SET.name : 'عبد الحميد'; }
+function recSteps(){
+  const a = String((SET && SET.recDays) || '1,3,7,14,30').split(/[^0-9]+/).map(Number).filter(function(n){ return n > 0; }).slice(0, 5);
+  while (a.length < 5) a.push(a.length ? a[a.length-1] : 1);
+  return a;
+}
+function tlPxh(){ return (SET && SET.tlH) || 58; }
+function tlSnapM(){ return (SET && SET.tlSnap) || 15; }
+function pomoRounds(){ return (SET && SET.pRounds) || 4; }
 function setSave(){ extraSet(K_SET, SET); }
 function applyTheme(){
   const r = document.documentElement;
@@ -3249,9 +3551,38 @@ function applyTheme(){
 }
 function setTheme(v){ SET.theme = THEMES.indexOf(v) >= 0 ? v : 'light'; setSave(); applyTheme(); render(); }
 function setAccent(c){ if (ACCENTS.indexOf(c) < 0) return; SET.accent = c; setSave(); applyTheme(); render(); }
+function setApply(key){
+  if (key === 'fs') applyFontScale();
+  if (key === 'pFocus'){ POMO.focus = SET.pFocus; if (!POMO_RUN && POMO_MODE === 'focus') POMO_LEN_RESET(); }
+  if (key === 'pBrk'){ POMO.brk = SET.pBrk; if (!POMO_RUN && POMO_MODE === 'brk') POMO_LEN_RESET(); }
+  if (key === 'tlH' || key === 'tlSnap' || key === 'tlFrom' || key === 'tlTo') { try { render(); } catch(e) {} }
+  if (key === 'notifOn' || key === 'chime') syncNativePrefs();
+  if (key === 'name') syncNativePrefs();
+  if (key === 'sndOn' || key === 'sndVol' || key === 'warmOn' || key === 'gruffOn' || key === 'warmVol' || key === 'gruffVol') { try { pomoSave(); } catch(e) {} }
+}
+function POMO_LEN_RESET(){ try { POMO_LEFT = pomoDuration(); pomoSave(); pomoPaint(); } catch(e) {} }
 function setAction(kind, val){
   if (kind === 'theme'){ setTheme(val); return; }
   if (kind === 'accent'){ setAccent(val); return; }
+  if (kind === 'name'){
+    const i = document.getElementById('sname');
+    SET.name = (((i && i.value) || '').trim() || SET_DEF.name).slice(0, 24);
+    setSave(); syncNativePrefs(); toast('اتحفظ'); render(); return;
+  }
+  if (kind === 'tlSnap'){ SET.tlSnap = Number(val) === 30 ? 30 : 15; setSave(); render(); return; }
+  if (kind === 'tlrange'){
+    const a = document.getElementById('tlfrom'), b = document.getElementById('tlto');
+    const f = toMins((a && a.value) || '00:00'), t = toMins((b && b.value) || '23:59');
+    SET.tlFrom = Math.max(0, Math.min(1380, f));
+    SET.tlTo = Math.min(1440, Math.max(SET.tlFrom + 60, t === 0 ? 1440 : t));
+    setSave(); render(); toast('اتحفظ'); return;
+  }
+  if (kind === 'recdays'){
+    const i = document.getElementById('recdays');
+    const a = String((i && i.value) || '').split(/[^0-9]+/).map(Number).filter(function(n){ return n > 0; }).slice(0, 5);
+    while (a.length < 5) a.push(a.length ? a[a.length - 1] : 1);
+    SET.recDays = a.join(','); setSave(); toast('اتحفظ'); render(); return;
+  }
   if (kind === 'stage'){
     const i = document.getElementById('sstage');
     SET.stage = ((i && i.value) || '').trim();
@@ -3276,32 +3607,27 @@ document.addEventListener('input', e => {
   else { POMO.brk = Math.min(60, v); if (!POMO_RUN && POMO_MODE === 'brk') POMO_LEFT = POMO.brk * 60; }
   pomoSave(); pomoPaint();
 });
+function tglBtn(key, label){
+  const on = SET[key] !== false;
+  return '<button class="btn ' + (on ? 'pri' : 'ghost') + '" data-settog="' + key + '">' + label + ' · ' + (on ? 'مفعّل ✓' : 'مقفول') + '</button>';
+}
+function rngRow(key, label, min, max, step, unit){
+  const v = Number(SET[key]);
+  return '<div class="rngrow"><div class="rlab"><span>' + label + '</span><b id="v-' + key + '">' + v + (unit || '') + '</b></div>' +
+    '<input type="range" class="rng" data-setnum="' + key + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + v + '"></div>';
+}
 function settingsView(){
   const subs = state.subjects;
   let h = '';
-  h += '<div class="toolcard"><div class="th">مواعيد المذاكرة<span class="grow"></span><span class="gcount">' + studyTimes().length + '</span></div>';
-  if (!studyTimes().length) h += '<div class="toolhint">ضيف وقت المذاكرة، وهفكرك قبله بساعة وقبلها بعشر دقايق، وفي الميعاد نفسه.</div>';
-  studyTimes().forEach(function(st){
-    h += '<div class="rrow"><span class="rt">' + esc(st.time) + '</span>' +
-      '<button class="gdel" data-stdel="' + esc(st.id) + '" aria-label="امسح">×</button></div>';
-  });
-  h += '<div class="toolrow"><input id="stime" type="time" value="16:00"></div>' +
-    '<div class="btnrow"><button class="btn" data-stadd="1">＋ ضيف وقت</button>' +
-    '<button class="btn ' + (notifState() === 'granted' ? '' : 'pri') + '" data-notif="1">' +
-    (notifState() === 'granted' ? 'الإشعارات مفعلة ✓' : 'فعّل الإشعارات') + '</button></div>' +
-    '<div class="toolhint">الإشعارات بتوصل والتطبيق شغال أو مثبت على الشاشة — لو قافله خالص مش هيوصلك. سيب الإشعارات مفعلة والصوت مفتوح.</div></div>';
-  h += '<div class="toolcard"><div class="th">الإصدار</div>' +
-    '<div class="aline">انت شغال على <b>' + esc(document.documentElement.getAttribute('data-version') || '—') + '</b>' +
-    (('serviceWorker' in navigator) ? (navigator.serviceWorker.controller ? ' · النسخة المحفوظة على الجهاز' : ' · من غير كاش لسه') : '') + '</div>' +
-    '<div class="btnrow"><button class="btn" data-refresh="1">حدّث لآخر نسخة</button></div></div>';
-  h += '<div class="toolcard"><div class="th">التطبيق على الجهاز</div>' +
-    '<div class="toolhint">ثبّته مرة واحدة وهيشتغل من غير نت خالص — أيقونة على الديسكتوب وتفتح في نافذة لوحدها.</div>' +
-    '<div class="btnrow"><button class="btn pri" data-install="1">ثبّت التطبيق</button></div>' +
-    '<div class="toolhint" id="insthint">على الكمبيوتر: من المتصفح ⋮ ← «تثبيت التطبيق» أو الأيقونة في شريط العنوان.</div></div>';
-  h += '<div class="toolcard"><div class="th">المرحلة / الصف</div>' +
+
+  /* 1 — who he is */
+  h += '<div class="toolcard"><div class="th">عنك</div>' +
+    '<div class="toolrow"><input id="sname" placeholder="الاسم اللي بيظهر في الترحيب" value="' + esc(SET.name) + '"></div>' +
     '<div class="toolrow"><input id="sstage" placeholder="مثال: ثانية بكالوريا · أولى إعدادي · كلية هندسة" value="' + esc(SET.stage) + '"></div>' +
-    '<div class="btnrow"><button class="btn pri" data-set="stage">احفظ</button></div>' +
-    '<div class="toolhint">البرنامج مش مربوط بمرحلة معينة — اكتب اللي انت فيه وهيبان جنب اسم البرنامج فوق.</div></div>';
+    '<div class="btnrow"><button class="btn pri" data-set="name">احفظ الاسم</button><button class="btn pri" data-set="stage">احفظ المرحلة</button></div>' +
+    '<div class="toolhint">الاسم ده اللي التطبيق بينادي بيه في التشجيع والتذكير.</div></div>';
+
+  /* 2 — subjects */
   h += '<div class="toolcard"><div class="th">المواد<span class="grow"></span><span class="gcount">' + subs.length + '</span></div>' +
     '<div class="rlist">' + subs.map((x, i) =>
       '<div class="rrow"><span class="mdot" style="background:' + esc(x.color) + '"></span>' +
@@ -3311,18 +3637,103 @@ function settingsView(){
       '<button class="gdel" data-set="down" data-v="' + i + '" aria-label="تحت">↓</button></div>').join('') +
     '</div>' +
     '<div class="btnrow" style="margin-top:10px"><button class="btn pri" data-set="subs">عدّل المواد — اسم ولون وإضافة ومسح</button></div>' +
-    '<div class="toolhint">أي مهمة مربوطة بمادة بتفضل شغالة لما تغيّر اسمها أو لونها. لو مادة اتمسحت، مهامها بتروح لمادة «بدون» مش بتتمسح.</div></div>';
-  h += '<div class="toolcard"><div class="th">المظهر</div>' +
-    '<div class="btnrow" style="margin-bottom:12px;flex-wrap:wrap">' +
+    '<div class="toolhint">أي عدد مواد، زي ما تحب. لو مادة اتمسحت، مهامها بتروح لمادة «بدون» مش بتتمسح.</div></div>';
+
+  /* 3 — look */
+  h += '<div class="toolcard"><div class="th">المظهر والخط</div>' +
+    '<div class="btnrow" style="margin-bottom:10px;flex-wrap:wrap">' +
       THEMES.map(function(t){ return '<button class="btn ' + (SET.theme === t ? 'pri' : 'ghost') + '" data-set="theme" data-v="' + t + '">' + THEME_LABEL[t] + '</button>'; }).join('') +
     '</div>' +
-    '<div class="th" style="margin-bottom:8px">لون الأكسنت</div><div class="swatches">' +
+    '<div class="th" style="margin-bottom:8px">لون الأكسنت</div><div class="swatches" style="margin-bottom:12px">' +
     ACCENTS.map(c => '<button class="sw' + (c === SET.accent ? ' on' : '') + '" data-set="accent" data-v="' + c + '" style="background:' + c + '" aria-label="لون"></button>').join('') +
-    '</div></div>';
+    '</div>' + rngRow('fs', 'حجم الخط', 80, 140, 5, '٪') + '</div>';
+
+  /* 4 — pomodoro */
+  h += '<div class="toolcard"><div class="th">البومودورو</div>' +
+    rngRow('pFocus', 'مدة الشغل', 5, 90, 5, ' د') +
+    rngRow('pBrk', 'مدة الراحة', 1, 30, 1, ' د') +
+    rngRow('pRounds', 'عدد الجلسات قبل الراحة الطويلة', 2, 8, 1, '') +
+    rngRow('pLong', 'مدة الراحة الطويلة', 5, 60, 5, ' د') + '</div>';
+
+  /* 5 — sounds */
+  h += '<div class="toolcard"><div class="th">الأصوات</div>' +
+    '<div class="btnrow" style="margin-bottom:10px;flex-wrap:wrap">' + tglBtn('sndOn', 'الصوت') + tglBtn('warmOn', 'صوت المكافأة') + tglBtn('gruffOn', 'صوت الغلط') + '</div>' +
+    rngRow('sndVol', 'مستوى المؤثرات', 0, 100, 5, '٪') +
+    rngRow('warmVol', 'مستوى المكافأة', 0, 100, 5, '٪') +
+    rngRow('gruffVol', 'مستوى الغلط', 0, 100, 5, '٪') +
+    '<div class="btnrow"><button class="btn ghost" data-setact="hearWarm">اسمع المكافأة</button>' +
+    '<button class="btn ghost" data-setact="hearGruff">اسمع الغلط</button></div></div>';
+
+  /* 6 — study times and notifications */
+  h += '<div class="toolcard"><div class="th">مواعيد المذاكرة والإشعارات<span class="grow"></span><span class="gcount">' + studyTimes().length + '</span></div>';
+  if (!studyTimes().length) h += '<div class="toolhint">ضيف وقت المذاكرة، وهفكرك قبله بساعة وقبلها بعشر دقايق، وفي الميعاد نفسه.</div>';
+  studyTimes().forEach(function(st){
+    h += '<div class="rrow"><span class="rt">' + esc(st.time) + '</span>' +
+      '<button class="gdel" data-stdel="' + esc(st.id) + '" aria-label="امسح">×</button></div>';
+  });
+  h += '<div class="toolrow"><input id="stime" type="time" value="16:00"></div>' +
+    '<div class="btnrow"><button class="btn" data-stadd="1">＋ ضيف وقت</button>' +
+    '<button class="btn ' + (notifState() === 'granted' ? '' : 'pri') + '" data-notif="1">' +
+    (notifState() === 'granted' ? 'الإشعارات مفعلة ✓' : 'فعّل الإشعارات') + '</button></div>' +
+    '<div class="btnrow" style="margin-top:8px;flex-wrap:wrap">' + tglBtn('notifOn', 'الإشعارات') +
+    '<select class="sel" data-setsel="chime">' +
+      '<option value="default"' + (SET.chime === 'default' ? ' selected' : '') + '>جرس</option>' +
+      '<option value="vibrate"' + (SET.chime === 'vibrate' ? ' selected' : '') + '>اهتزاز بس</option>' +
+      '<option value="silent"' + (SET.chime === 'silent' ? ' selected' : '') + '>صامت</option>' +
+    '</select></div>' +
+    '<div class="toolhint">' + (window.IS_NATIVE
+      ? 'الإشعارات في التطبيق بتوصل حتى وهو قافل، ومن غير نت — سيب الإشعارات مفعلة والصوت مفتوح.'
+      : 'الإشعارات بتوصل والتطبيق شغال أو مثبت على الشاشة — لو قافله خالص مش هيوصلك. سيب الإشعارات مفعلة والصوت مفتوح.') + '</div>' +
+    (window.IS_NATIVE
+      ? '<div class="btnrow"><button class="btn" data-notiftest="1">جرّب إشعار دلوقتي</button>' +
+        '<button class="btn" data-battery="1">من غير توفير بطارية</button></div>' +
+        '<div class="toolhint" id="alarminfo">' + alarmInfoText() + '</div>'
+      : '') + '</div>';
+
+  /* 7 — the timeline itself */
+  h += '<div class="toolcard"><div class="th">التايم لاين</div>' +
+    '<div class="btnrow" style="margin-bottom:10px"><button class="btn ' + (SET.tlSnap === 15 ? 'pri' : 'ghost') + '" data-set="tlSnap" data-v="15">خطوة ١٥ دقيقة</button>' +
+    '<button class="btn ' + (SET.tlSnap === 30 ? 'pri' : 'ghost') + '" data-set="tlSnap" data-v="30">خطوة ٣٠ دقيقة</button></div>' +
+    '<div class="toolrow"><label class="rlab"><span>يبدأ اليوم الساعة</span></label><input type="time" id="tlfrom" value="' + hhmm(SET.tlFrom) + '"></div>' +
+    '<div class="toolrow"><label class="rlab"><span>وينتهي الساعة</span></label><input type="time" id="tlto" value="' + hhmm(SET.tlTo % 1440 || 0) + '"></div>' +
+    '<div class="btnrow"><button class="btn pri" data-set="tlrange">احفظ المدى</button></div>' +
+    rngRow('tlH', 'ارتفاع الساعة', 40, 110, 2, 'px') + '</div>';
+
+  /* 8 — active recall */
+  h += '<div class="toolcard"><div class="th">الاستدعاء (Active Recall)</div>' +
+    '<div class="toolrow"><input id="recdays" placeholder="1,3,7,14,30" value="' + esc(SET.recDays) + '"></div>' +
+    '<div class="btnrow"><button class="btn pri" data-set="recdays">احفظ الفترات</button></div>' +
+    '<div class="toolhint">أيام المراجعة بعد كل مرة تفتكرها — ٥ أرقام بالترتيب.</div></div>';
+
+  /* 9 — goals */
+  h += '<div class="toolcard"><div class="th">الأهداف</div>' +
+    rngRow('goalW', 'عدد أهداف الأسبوع الجديد', 1, 8, 1, '') +
+    rngRow('goalM', 'عدد أهداف الشهر الجديد', 1, 8, 1, '') +
+    '<div class="btnrow" style="margin-top:8px">' + tglBtn('friOff', 'الجمعة إجازة') + '</div>' +
+    '<div class="toolhint">ده عدد الأهداف اللي بتتعمل تلقائيًا لما تبدأ أسبوع أو شهر جديد.</div></div>';
+
+  /* 10 — data */
   h += '<div class="toolcard"><div class="th">البيانات</div>' +
     '<div class="btnrow"><button class="btn ghost" data-set="export">تصدير نسخة</button>' +
     '<button class="btn ghost" data-set="import">استيراد نسخة</button></div>' +
-    '<div class="toolhint">نفس التصدير والاستيراد الموجودين في القائمة — بيسحبوا كل المهام والأهداف والمواد.</div></div>';
+    '<div class="btnrow" style="margin-top:8px"><button class="btn danger" data-setact="wipe">امسح كل البيانات</button></div>' +
+    '<div class="toolhint">المسح بيمسح المهام والأهداف والمواد والإعدادات من الجهاز — بيتأكد منك الأول، والتصدير أحسن حماية.</div></div>';
+
+  /* 11 — the calendar week */
+  h += '<div class="toolcard"><div class="th">الأسبوع</div>' +
+    '<div class="toolhint">الأسبوع عندك بيبدأ السبت وينتهي الجمعة — ده ثابت في التقويم كله.</div></div>';
+
+  /* version + install */
+  h += '<div class="toolcard"><div class="th">الإصدار</div>' +
+    '<div class="aline">انت شغال على <b>' + esc(document.documentElement.getAttribute('data-version') || '—') + '</b>' +
+    (window.IS_NATIVE ? ' · تطبيق أندرويد' : (('serviceWorker' in navigator) ? (navigator.serviceWorker.controller ? ' · النسخة المحفوظة على الجهاز' : ' · من غير كاش لسه') : '')) + '</div>' +
+    '<div class="btnrow"><button class="btn" data-refresh="1">حدّث لآخر نسخة</button></div></div>';
+  if (!window.IS_NATIVE){
+    h += '<div class="toolcard"><div class="th">التطبيق على الجهاز</div>' +
+      '<div class="toolhint">ثبّته مرة واحدة وهيشتغل من غير نت خالص — أيقونة على الديسكتوب وتفتح في نافذة لوحدها.</div>' +
+      '<div class="btnrow"><button class="btn pri" data-install="1">ثبّت التطبيق</button></div>' +
+      '<div class="toolhint" id="insthint">على الكمبيوتر: من المتصفح ⋮ ← «تثبيت التطبيق» أو الأيقونة في شريط العنوان.</div></div>';
+  }
   return h;
 }
 /* boot */
@@ -3353,6 +3764,12 @@ window.addEventListener('resize', () => {
 window.addEventListener('orientationchange', () => {
   setTimeout(() => { if (typeof fitDayBox === 'function') fitDayBox(); }, 150);
 });
+document.addEventListener('focusout', function(){
+  if (!RENDER_DEFER) return;
+  setTimeout(function(){
+    if (!editingField() && RENDER_DEFER){ RENDER_DEFER = false; try { render(); } catch(e) {} }
+  }, 60);
+});
 document.addEventListener('visibilitychange', () => { if (!document.hidden && POMO_RUN) pomoTick(); });
 setInterval(function(){ try { studyTick(); } catch(e) {} }, 30000);
 setTimeout(function(){ try { studyTick(); } catch(e) {} }, 2500);
@@ -3367,7 +3784,7 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); DEFE
 window.addEventListener('appinstalled', () => { DEFERRED = null; try { toast('اتثبت ✓ — افتحه من الأيقونة'); } catch (err) {} });
 
 const BUILD = document.documentElement.getAttribute('data-version') || '0';
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && !window.IS_NATIVE) {
   window.addEventListener('load', () => {
     /* a build query on the script URL: the browser treats each release as a new worker,
        so a cached sw.js can never keep the app on an old shell */
@@ -3388,9 +3805,24 @@ if ('serviceWorker' in navigator) {
     setInterval(updCheck, 120000);
   });
 }
+/* the app's own alarm clock needs the study times as soon as the page is up */
+try { syncNativeTimes(); } catch (e) {}
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) { try { syncNativeTimes(); } catch (e) {} } });
+
+/* the Android side calls this when its update check is done */
+window.__nativeUpdate = function(status){
+  spinStop();
+  if (status === 'uptodate') toast('انت على آخر نسخة ✓');
+  else if (status === 'offline') toast('مفيش نت دلوقتي — شغال على النسخة المحفوظة');
+  else if (status === 'busy') toast('بنجيب آخر نسخة… استنى لحظة');
+  else if (status === 'updated') toast('اتحدّث ✓');
+  else if (status === 'failed') toast('جبت النسخة بس مش قادر أحفظها');
+};
+
 let UPD_BUSY = false, UPD_LAST = 0;
 function updShow(){ const el = document.getElementById('upd'); if (el) el.classList.add('on'); }
 function updCheck(){
+  if (window.IS_NATIVE) return;         /* MainActivity does this check itself */
   /* compare the live data-version with the one this page was loaded with */
   if (UPD_BUSY || Date.now() - UPD_LAST < 30000) return;
   UPD_LAST = Date.now();
