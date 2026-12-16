@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-version="4.8.0">
+<html lang="ar" dir="rtl" data-version="4.8.1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -905,7 +905,7 @@
   .badge b{font-size:13.5px;font-weight:800;color:#fff;font-family:"Segoe UI","Tahoma",system-ui,sans-serif}
   .pstats{display:flex;gap:8px;justify-content:center;width:calc(100% - 36px);max-width:354px;margin:8px 0 0}
   .pst{flex:1 1 0;background:var(--fpill);border-radius:12px;padding:7px 3px;display:flex;flex-direction:column;align-items:center;gap:2px}
-  .pst b{font-size:14px;font-weight:900;color:var(--fnum);direction:ltr;font-variant-numeric:tabular-nums;letter-spacing:0}
+  .pst b{font-size:14px;font-weight:900;color:var(--fnum);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;letter-spacing:0}
   .pst span{font-size:9.5px;color:var(--fnum);opacity:.6;font-weight:700}
   .pround{font-size:11.5px;font-weight:800;color:var(--fnum);opacity:.65;margin-top:4px}
   .pbtns{display:flex;gap:37px;justify-content:center;align-items:center;margin:10px 0 0}
@@ -2716,7 +2716,11 @@ function pomoStatsBar(){
   const st = pomoStats();
   const cell = function(v, k){ return '<div class="pst"><b>' + hm(v) + '</b><span>' + k + '</span></div>'; };
   return '<div class="pstats">' + cell(st.today, 'النهارده') + cell(st.week, 'الأسبوع') + cell(st.year, 'السنة') + cell(st.total, 'الإجمالي') + '</div>' +
-    '<div class="pround">الدورة ' + arNum(pomoRound()) + ' · جلسة ' + arNum(pomoRoundPos()) + ' من ' + arNum(POMO_ROUND) + '</div>';
+    '<div class="pround">دي الدورة <bdi>' + arOrd(pomoRound()) + '</bdi> · جلسة <bdi>' + pomoRoundPos() + '</bdi> من <bdi>' + POMO_ROUND + '</bdi></div>';
+}
+function arOrd(n){
+  const w = ['الأولى','التانية','التالتة','الرابعة','الخامسة','السادسة','السابعة','التامنة','التاسعة','العاشرة'];
+  return w[n - 1] || ('رقم ' + n);
 }
 function arNum(n){
   const ar = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
@@ -2823,9 +2827,9 @@ function pomoFinish(quiet){
     if (wasFocus){
       const st = pomoStats();
       if (POMO.done % POMO_ROUND === 0){
-        say('خلصت الدورة ' + arNum(pomoRound() - 1) + ' — الدورة ' + arNum(pomoRound()) + ' جاية، خد راحة طويلة', 'warm');
+        say('خلصت الدورة ' + arOrd(pomoRound() - 1) + ' — الدورة ' + arOrd(pomoRound()) + ' جاية، خد راحة طويلة', 'warm');
       } else if (st.yest === 0){
-        say('شاطر يا عبد الحميد، ذاكرت النهارده ' + arNum(Math.round(st.today / 60 * 10) / 10) + ' ساعة، استمر', 'warm');
+        say('شاطر يا عبد الحميد، ذاكرت النهارده، استمر', 'warm');
       } else if (st.today > st.yest){
         say('شاطر يا عبد الحميد، ذاكرت أكتر من امبارح، استمر', 'warm');
       } else {

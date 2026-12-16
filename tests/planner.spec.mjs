@@ -477,8 +477,9 @@ test('P27 — the study hours count focus minutes only, today/week/year/total', 
 
 test('P28 — the round counter follows the finished sessions', async ({ page }) => {
   await pomo(page, { pomo: { focus: 50, brk: 10, done: 6, bg: 'g2', skin: 'black', font: 'inter', mode: 'focus', left: 3000, run: false, endAt: 0, log: [] } });
-  await expect(page.locator('.pround')).toContainText('٢');
-  await expect(page.locator('.pround')).toContainText('٣ من ٤');
+  await expect(page.locator('.pround')).toContainText('دي الدورة');
+  await expect(page.locator('.pround')).toContainText('التانية');
+  await expect(page.locator('.pround')).toContainText('3 من 4');
 });
 
 test('P29 — a study time is saved and the reminders carry the right words', async ({ page, context }) => {
